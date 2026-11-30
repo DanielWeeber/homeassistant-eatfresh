@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
 import time
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
@@ -55,7 +56,13 @@ from .departments import (
     department_name,
     match_category_name,
 )
-from .errors import EatFreshError, KitchenOwlAuthError, KitchenOwlError, RecipeNotFound
+from .errors import (
+    EatFreshError,
+    KitchenOwlAuthError,
+    KitchenOwlError,
+    RecipeNotFound,
+    SourceBlocked,
+)
 from .http import UnsafeAddress, check_public_url, host_matches, split_url
 from .kitchenowl import ingredient_key, item_rows, merge_items, normalize_source
 from .models import Ingredient, Recipe, SearchHit, split_key
@@ -74,6 +81,18 @@ from .store import (
     RememberedItem,
     TTLCache,
     cart_text_changed,
+)
+from .suggestions import (
+    MIN_SEARCH_BUDGET,
+    POOL_MIN_GROUPS,
+    POOL_MIN_UNUSED,
+    SEARCH_LIMIT,
+    SEARCH_TIMEOUT,
+    Candidate,
+    SuggestionPool,
+    choose,
+    is_dinner,
+    main_group,
 )
 
 if TYPE_CHECKING:
@@ -164,6 +183,13 @@ def week_start_of(day: date) -> date:
 def today() -> date:
     """Return today in the time zone of Home Assistant."""
     return dt_util.now().date()
+
+
+def _minutes(value: Any) -> int | None:
+    """Return a positive whole number (minutes, servings) or None."""
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        return None
+    return value
 
 
 def planner_date(entry: Mapping[str, Any]) -> date | None:
@@ -382,6 +408,10 @@ class EatFreshData:
     _shop_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # Running changes of servings (they finish even if the caller goes).
     _servings_tasks: set[asyncio.Task[None]] = field(default_factory=set)
+    # Dinner suggestions: new hits in memory and the limits per source.
+    suggestion_pool: SuggestionPool = field(default_factory=SuggestionPool)
+    # One selection at a time, so two panels never ask a page twice.
+    _suggest_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def __post_init__(self) -> None:
         """Let the memory of ingredients learn from KitchenOwl's answers.
@@ -1081,6 +1111,214 @@ class EatFreshData:
         """
         tags = await self.client.list_tags(self.household_id)
         return category_names(self.language), self.localize_tags(tags)
+
+    # ----- dinner suggestions ------------------------------------------
+
+    @callback
+    def suggestion_source_ids(self) -> list[str]:
+        """Return the enabled sources searched for suggestions.
+
+        Never Chefkoch, never the generic link source.
+        """
+        return [
+            sid for sid in self.searchable_ids(None) if sid not in (CHEFKOCH, JSONLD)
+        ]
+
+    async def async_suggestions(
+        self, count: int = 5, rng: random.Random | None = None
+    ) -> tuple[list[dict[str, Any]], bool]:
+        """Return up to ``count`` dinner suggestions and whether the pages were ok.
+
+        About 3 of 5 come from the visible collection, 2 are new hits of the
+        recipe pages (from the pool in memory). Recipes planned in the last
+        14 or the next 7 days, the recipes of the last two selections (while
+        enough remain) and new hits already in the collection, a favorite or
+        hidden are left out. Errors of KitchenOwl are raised; errors of the
+        recipe pages only set the second value to False.
+
+        Each entry has ``kind`` ("collection" or "new"), ``title``,
+        ``image`` (photo name of KitchenOwl or image address of the page,
+        not signed), ``total_time``, ``group`` and for the collection
+        ``recipe_id`` and ``servings``, for new ones ``key``, ``source``,
+        ``id`` and ``url``.
+        """
+        rng = rng or random.Random()
+        recipes = await self.async_collection(include_hidden=True)
+        try:
+            entries = await self.async_current_planner_entries()
+        except KitchenOwlAuthError:
+            raise
+        except EatFreshError as err:
+            # Without the plan nothing planned can be left out; the
+            # suggestions are still worth more than an error.
+            _LOGGER.warning("Meal plan not available for suggestions: %s", err)
+            entries = []
+        day = today()
+        first, last = day - timedelta(days=14), day + timedelta(days=7)
+        planned = {
+            entry["recipe_id"]
+            for entry in entries
+            if isinstance(entry.get("recipe_id"), int)
+            and (when := planner_date(entry)) is not None
+            and first <= when <= last
+        }
+
+        known_urls: set[str] = set()
+        known_keys: set[str] = set()
+        own: list[Candidate] = []
+        for recipe in recipes:
+            if isinstance(source := recipe.get("source"), str) and source:
+                known_urls.add(normalize_source(source))
+            if recipe.get("hidden") or recipe.get("id") in planned:
+                continue
+            name = str(recipe.get("name") or "")
+            if not is_dinner(name, recipe.get("tags") or []):
+                continue
+            own.append(
+                Candidate(
+                    kind="collection",
+                    ident=f"ko:{recipe['id']}",
+                    group=main_group(name, recipe.get("items") or []),
+                    data={
+                        "recipe_id": recipe["id"],
+                        "title": name,
+                        "image": recipe.get("photo"),
+                        "total_time": _minutes(recipe.get("time")),
+                        # Start value like the collection tab (None when the
+                        # servings cannot be changed), and the base number.
+                        "servings": scalable_start(
+                            _minutes(recipe.get("yields")), self.default_servings
+                        ),
+                        "base": _minutes(recipe.get("yields")),
+                    },
+                )
+            )
+        for key, favorite in self.store.items():
+            known_keys.add(key)
+            if favorite.get("url"):
+                known_urls.add(normalize_source(favorite["url"]))
+
+        def is_new(hit: SearchHit) -> bool:
+            return (
+                hit.key not in known_keys
+                and normalize_source(hit.url) not in known_urls
+                and is_dinner(hit.title)
+            )
+
+        async with self._suggest_lock:
+            sources_ok = await self._async_fill_suggestions(day, is_new)
+            wanted = set(self.suggestion_source_ids())
+            fresh = [
+                Candidate(
+                    kind="new",
+                    ident=hit.key,
+                    group=main_group(hit.title),
+                    data={
+                        "key": hit.key,
+                        "source": hit.source,
+                        "id": hit.id,
+                        "title": hit.title,
+                        "url": hit.url,
+                        "image": hit.image,
+                        "total_time": hit.total_time,
+                    },
+                )
+                for hit in self.suggestion_pool.hits()
+                if hit.source in wanted and is_new(hit)
+            ]
+            pool = self.suggestion_pool
+            chosen = choose(own, fresh, count, rng, pool.recent)
+            pool.remember_selection([item.ident for item in chosen])
+            pool.mark_used(item.ident for item in chosen if item.kind == "new")
+
+        result = []
+        for item in chosen:
+            if item.kind == "new":
+                # The heart ("Zur Sammlung") finds the address by the key.
+                self.hit_urls.set(item.data["key"], item.data["url"])
+                self.allow_image_of(item.data["source"], item.data["image"])
+            result.append({"kind": item.kind, **item.data, "group": item.group})
+        return result, sources_ok
+
+    async def _async_fill_suggestions(
+        self, day: date, is_new: Callable[[SearchHit], bool]
+    ) -> bool:
+        """Search the recipe pages if the pool is too small.
+
+        At most one search per source and call, one after the other, all
+        within one time budget (``SEARCH_TIMEOUT``); a search starts only
+        with ``MIN_SEARCH_BUDGET`` left, and a source that timed out after at
+        least that long rests for ``REST_AFTER_TIMEOUT``. Searched only while fewer
+        than ``POOL_MIN_UNUSED`` unused new hits are left or they all belong
+        to one main group.
+        Each search takes the next search word, so two sources get
+        different words. Return False if a page failed now or refused
+        requests today.
+        """
+        pool = self.suggestion_pool
+        source_ids = self.suggestion_source_ids()
+        ok = True
+
+        def enough() -> bool:
+            wanted = set(source_ids)
+            hits = [
+                hit
+                for hit in pool.hits()
+                if hit.source in wanted and not pool.is_used(hit.key) and is_new(hit)
+            ]
+            groups = {main_group(hit.title) for hit in hits}
+            return len(hits) >= POOL_MIN_UNUSED and len(groups) >= POOL_MIN_GROUPS
+
+        # One time budget for all searches of this call.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + SEARCH_TIMEOUT
+        for source_id in pool.in_turn(source_ids):
+            if enough():
+                break
+            if not pool.may_search(source_id, day):
+                continue
+            if deadline - loop.time() < MIN_SEARCH_BUDGET:
+                break
+            keyword = pool.next_keyword()
+            pool.count_search(source_id, day)
+            started = loop.time()
+            try:
+                async with asyncio.timeout_at(deadline):
+                    found = await self.sources[source_id].search(keyword, SEARCH_LIMIT)
+            except SourceBlocked as err:
+                _LOGGER.info(
+                    "Source %s refused requests, resting today: %s", source_id, err
+                )
+                pool.block(source_id, day)
+                ok = False
+            except TimeoutError:
+                _LOGGER.debug(
+                    "Source %s took too long for suggestions, resting a while",
+                    source_id,
+                )
+                # Only a page that really had its time rests; one cut off
+                # right away by the budget is asked again next time.
+                if loop.time() - started >= MIN_SEARCH_BUDGET:
+                    pool.rest(source_id)
+                ok = False
+            except EatFreshError as err:
+                _LOGGER.debug("Source %s failed for suggestions: %s", source_id, err)
+                ok = False
+            except Exception:
+                _LOGGER.exception("Unexpected error in source %s", source_id)
+                ok = False
+            else:
+                pool.add(
+                    hit
+                    for hit in found
+                    if hit.source == source_id and is_http_url(hit.url)
+                )
+        if any(
+            pool.is_blocked(source_id, day) or pool.is_resting(source_id)
+            for source_id in source_ids
+        ):
+            ok = False
+        return ok
 
     # ----- meal plan ----------------------------------------------------
 

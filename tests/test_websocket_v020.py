@@ -341,15 +341,17 @@ async def _check_current_week(ws: WS, mock_client: MagicMock) -> None:
 
 
 async def test_planner_given_week(ws: WS, mock_client: MagicMock) -> None:
-    mock_client.list_planner.return_value = plan((11, "Soup", date(2026, 12, 2)))
-    msg = await ws.call("eatfresh/planner", week_start="2026-11-30")
-    assert msg["result"]["week_start"] == "2026-11-30"
+    # A week far from today: the current week would reuse the cached plan.
+    expire_planner(ws)
+    mock_client.list_planner.return_value = plan((11, "Soup", date(2030, 12, 4)))
+    msg = await ws.call("eatfresh/planner", week_start="2030-12-02")
+    assert msg["result"]["week_start"] == "2030-12-02"
     # ``today`` is always the current day, whatever week was asked for.
     assert msg["result"]["today"] == dt_util.now().date().isoformat()
     assert msg["result"]["days"][2]["entries"][0]["kitchenowl_id"] == 11
     # Another day stands for its week.
-    msg = await ws.call("eatfresh/planner", week_start="2026-12-03")
-    assert msg["result"]["week_start"] == "2026-11-30"
+    msg = await ws.call("eatfresh/planner", week_start="2030-12-05")
+    assert msg["result"]["week_start"] == "2030-12-02"
     msg = await ws.call("eatfresh/planner", week_start="next week")
     assert msg["error"]["code"] == "invalid_format"
 

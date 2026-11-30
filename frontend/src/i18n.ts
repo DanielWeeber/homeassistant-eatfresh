@@ -294,6 +294,18 @@ const de = {
   shop_pick_short: "Produkt wählen",
   shop_open_v5: "Noch {n} Einträge ohne Produkt. Tippe beim Eintrag auf die Lupe.",
   shop_open_one_v5: "Noch 1 Eintrag ohne Produkt. Tippe beim Eintrag auf die Lupe.",
+  sugg_title: "Vorschläge fürs Abendessen",
+  sugg_more: "Andere Vorschläge",
+  sugg_from_collection: "Aus deiner Sammlung",
+  sugg_in_collection: "In der Sammlung",
+  sugg_plan: "In den Wochenplan",
+  sugg_plan_label: "„{name}“ in den Wochenplan",
+  sugg_save: "Zur Sammlung",
+  sugg_save_label: "„{name}“ zur Sammlung",
+  sugg_saving: "Wird gespeichert …",
+  sugg_empty: "Gerade gibt es keine Vorschläge. Schau später noch einmal vorbei.",
+  sugg_failed: "Die Vorschläge ließen sich gerade nicht laden.",
+  sugg_sources_down: "Neue Rezepte gerade nicht erreichbar. Du siehst nur Rezepte aus deiner Sammlung.",
 };
 
 export type Strings = typeof de;
@@ -593,6 +605,18 @@ const en: Strings = {
   shop_pick_short: "Choose product",
   shop_open_v5: "{n} entries still have no product. Tap the magnifier next to an entry.",
   shop_open_one_v5: "1 entry still has no product. Tap the magnifier next to an entry.",
+  sugg_title: "Dinner ideas",
+  sugg_more: "Other ideas",
+  sugg_from_collection: "From your collection",
+  sugg_in_collection: "In your collection",
+  sugg_plan: "Add to week plan",
+  sugg_plan_label: "Add “{name}” to the week plan",
+  sugg_save: "Add to collection",
+  sugg_save_label: "Add “{name}” to the collection",
+  sugg_saving: "Saving …",
+  sugg_empty: "There are no ideas right now. Have another look later.",
+  sugg_failed: "The ideas could not be loaded right now.",
+  sugg_sources_down: "New recipes cannot be reached right now. You only see recipes from your collection.",
 };
 
 export type Lang = "de" | "en";

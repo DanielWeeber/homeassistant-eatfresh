@@ -63,6 +63,7 @@ from .runtime import (
     get_runtime_data,
     today,
 )
+from .suggestions import DEFAULT_SUGGESTIONS, MAX_SUGGESTIONS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -232,6 +233,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_shopping_check,
         ws_shopping_uncheck,
         ws_shopping_set_department,
+        ws_suggestions,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -1131,3 +1133,37 @@ async def ws_shopping_set_department(
         msg["item_id"], msg["name"], msg["department"]
     )
     connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/suggestions",
+        vol.Optional("count", default=DEFAULT_SUGGESTIONS): vol.All(
+            whole_number, vol.Range(min=1, max=MAX_SUGGESTIONS)
+        ),
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_suggestions(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Return dinner suggestions: some of the collection, some new ones.
+
+    Errors of the recipe pages only set ``sources_ok`` to False; errors of
+    KitchenOwl are errors of the command.
+    """
+    items, sources_ok = await data.async_suggestions(msg["count"])
+    suggestions = []
+    for item in items:
+        if item["kind"] == "collection":
+            item["image"] = sign_photo(hass, item.get("image"))
+        else:
+            item["image"] = sign_image_url(hass, item.get("image"))
+        suggestions.append(item)
+    connection.send_result(
+        msg["id"], {"suggestions": suggestions, "sources_ok": sources_ok}
+    )

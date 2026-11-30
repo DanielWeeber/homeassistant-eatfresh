@@ -32,7 +32,16 @@ Das Suchlimit gilt **je Quelle**: Eine Suche liefert von jeder Quelle höchstens
 
 ### Sparsame Abrufe
 
-EatFresh ruft Rezeptseiten nur ab, wenn du suchst oder ein Rezept öffnest, nie im Hintergrund. Je Webseite läuft höchstens ein Abruf gleichzeitig, mit Pause dazwischen. Suchergebnisse bleiben eine Stunde, Rezepte 24 Stunden im Zwischenspeicher. Lehnt eine Seite ab (403, 429, Captcha), versucht EatFresh es nicht noch einmal.
+EatFresh ruft Rezeptseiten nur ab, wenn du suchst, ein Rezept öffnest oder das Panel mit den Vorschlägen öffnest, nie im Hintergrund. Je Webseite läuft höchstens ein Abruf gleichzeitig, mit Pause dazwischen. Suchergebnisse bleiben eine Stunde, Rezepte 24 Stunden im Zwischenspeicher. Lehnt eine Seite ab (403, 429, Captcha), versucht EatFresh es nicht noch einmal.
+
+### Vorschläge fürs Abendessen
+
+Oben im Reiter „Suchen“ stehen bei jedem Öffnen 5 Vorschläge fürs Abendessen, etwa 3 aus deiner Sammlung („In den Wochenplan“) und 2 neue von den Rezeptseiten („Zur Sammlung“). „Andere Vorschläge“ holt eine neue Auswahl.
+
+- Nur Abendessen: Desserts, Kuchen, Plätzchen, Frühstück, Getränke, Brot und Dips werden aussortiert. Herzhaftes mit Teig (Pizza, Quiche, Lasagne) bleibt.
+- Abwechslung: jede Karte eine andere Hauptzutat (Geflügel, Fisch, Nudeln, Gemüse, …). Rezepte, die in den letzten 14 oder nächsten 7 Tagen im Wochenplan stehen, und die Vorschläge der letzten zwei Auswahlen kommen nicht.
+- Neue Rezepte kommen nur aus Suchtreffern von Gaumenfreundin, Emmi kocht einfach und Küchengötter, nie von Chefkoch. EatFresh hält einen Vorrat für 24 Stunden und sucht höchstens 12 Mal je Seite und Tag, nacheinander, und wartet je Öffnen höchstens 10 Sekunden. Ist eine Seite nicht erreichbar, kommen nur Vorschläge aus der Sammlung.
+- WebSocket-Befehl: `eatfresh/suggestions` (`count` 1 bis 10, Standard 5).
 
 ### Sammlung, Kategorien und Ausblenden
 
@@ -179,7 +188,16 @@ The search limit applies **per source**: a search returns at most 20 hits from e
 
 ### Gentle on websites
 
-EatFresh only loads recipe pages when you search or open a recipe, never in the background. Only one request per website runs at a time, with a pause between requests. Search results are cached for one hour, recipes for 24 hours. When a site refuses (403, 429, captcha), EatFresh does not retry.
+EatFresh only loads recipe pages when you search, open a recipe or open the panel with its dinner ideas, never in the background. Only one request per website runs at a time, with a pause between requests. Search results are cached for one hour, recipes for 24 hours. When a site refuses (403, 429, captcha), EatFresh does not retry.
+
+### Dinner ideas
+
+Each time you open EatFresh, the "Search" tab shows 5 dinner ideas at the top: about 3 from your collection ("Add to week plan") and 2 new ones from the recipe sites ("Add to collection"). "Other ideas" picks again.
+
+- Dinner only: desserts, cakes, cookies, breakfast, drinks, bread and dips are left out. Savory dishes with dough (pizza, quiche, lasagne) stay.
+- Variety: each card has a different main ingredient (poultry, fish, pasta, vegetables, ...). Recipes planned in the last 14 or next 7 days, and the ideas of the last two picks, are left out.
+- New recipes come only from search hits of Gaumenfreundin, Emmi kocht einfach and Küchengötter, never from Chefkoch. EatFresh keeps a pool for 24 hours, searches at most 12 times per site and day, one request after the other, and waits at most 10 seconds per opening. If a site cannot be reached, only ideas from the collection are shown.
+- WebSocket command: `eatfresh/suggestions` (`count` 1 to 10, default 5).
 
 ### Collection, categories and hiding
 

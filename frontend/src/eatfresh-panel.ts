@@ -15,6 +15,7 @@ import {
   mdiChevronRight,
   mdiClockOutline,
   mdiClose,
+  mdiCloudOffOutline,
   mdiDotsVertical,
   mdiEyeOffOutline,
   mdiEyeOutline,
@@ -64,6 +65,8 @@ import type {
   ShoppingResponse,
   SourceErrorInfo,
   SourceInfo,
+  Suggestion,
+  SuggestionsResponse,
   Tab,
   TagsResponse,
   View,
@@ -280,6 +283,13 @@ export class EatFreshPanel extends LitElement {
   /** Servings of week plan entries changed a moment ago, by "<id>|<date>", until the core has them. */
   @state() private _planServings = new Map<string, number>();
 
+  /** Dinner ideas (0.6.0). "off": the core has no `eatfresh/suggestions` (older integration), the block stays away. */
+  @state() private _sugg: Suggestion[] = [];
+  @state() private _suggState: Load | "off" = "idle";
+  @state() private _suggSourcesOk = true;
+  /** Ideas that were saved from the panel and became recipes of the collection. */
+  @state() private _suggSaved = new Set<number>();
+
   @query("dialog") private _dialogEl?: HTMLDialogElement;
 
   private _hass?: HomeAssistant;
@@ -317,6 +327,10 @@ export class EatFreshPanel extends LitElement {
   private _koServingsTimer?: number;
   private _planTimers = new Map<string, number>();
   private _planInflight = new Set<string>();
+  private _suggSeq = 0;
+  private _suggTimer?: number;
+  /** True once the ideas were asked for since the panel was opened; switching tabs does not ask again. */
+  private _suggAsked = false;
 
   get hass(): HomeAssistant | undefined {
     return this._hass;
@@ -346,6 +360,8 @@ export class EatFreshPanel extends LitElement {
       if (roomy !== this._roomy) this._roomy = roomy;
     });
     this._resize.observe(this);
+    // Opening the panel again brings a new choice of ideas.
+    this._wantSuggestions();
   }
 
   disconnectedCallback(): void {
@@ -354,6 +370,7 @@ export class EatFreshPanel extends LitElement {
     window.removeEventListener("popstate", this._onPopState);
     this._resize?.disconnect();
     this._clearToast();
+    this._suggAsked = false;
     this._cancelKoServings();
     // Servings of plan entries that still wait are sent now, like the quantities below.
     for (const [key, timer] of this._planTimers) {
@@ -457,6 +474,8 @@ export class EatFreshPanel extends LitElement {
       this._tab = view.name;
     else if (view.name === "korecipe" && this._tab === "search") this._tab = "collection";
     if (!this._hass) return;
+    // Ideas are asked for once per opening of the panel, when the search tab is shown first.
+    if (view.name === "search") this._wantSuggestions();
     if (view.name === "recipe") this._loadRecipe(view);
     if (view.name === "korecipe") {
       // Nothing is remembered: a recipe opens again with its start value, or with the number of the plan entry.
@@ -556,6 +575,68 @@ export class EatFreshPanel extends LitElement {
       this._searchError = this._err(err);
       this._searchState = "error";
     }
+  }
+
+  /**
+   * Ask for ideas once the panel is open on the search tab. Home Assistant sets `hass` before `route`,
+   * so the check waits for the end of the current task; a panel opened on another tab asks nothing yet.
+   */
+  private _wantSuggestions(): void {
+    if (this._suggAsked || this._suggTimer != null) return;
+    this._suggTimer = window.setTimeout(() => {
+      this._suggTimer = undefined;
+      if (this._hass && this.isConnected && this._view.name === "search" && !this._suggAsked) void this._loadSuggestions();
+    }, 0);
+  }
+
+  /** Ask the core for dinner ideas (0.6.0). Errors stay small; an older core hides the block. */
+  private async _loadSuggestions(): Promise<void> {
+    this._suggAsked = true;
+    if (this._suggState === "off") return;
+    const seq = ++this._suggSeq;
+    this._suggState = "loading";
+    try {
+      const res = await this._ws<SuggestionsResponse>({ type: "eatfresh/suggestions" });
+      if (seq !== this._suggSeq) return;
+      this._sugg = Array.isArray(res?.suggestions)
+        ? res.suggestions.filter((s) => s && (s.kind === "collection" || s.kind === "new"))
+        : [];
+      this._suggSourcesOk = res?.sources_ok !== false;
+      this._suggState = "done";
+    } catch (err) {
+      if (seq !== this._suggSeq) return;
+      this._suggState = (err as WsError | undefined)?.code === "unknown_command" ? "off" : "error";
+    }
+  }
+
+  /** "Zur Sammlung" on a new idea: the usual favorite path; the card then becomes a card of the collection. */
+  private async _saveSuggestion(key: string, title: string): Promise<void> {
+    const card = (this.renderRoot as ShadowRoot).activeElement?.closest<HTMLElement>(".sugg-card");
+    const hadFocus = card?.dataset.sugg === `n:${key}`;
+    const id = await this._toggleFav(key, false, title);
+    if (id == null) {
+      // Saved without a recipe number, or failed: the card stays; keep the focus on its button or status.
+      if (hadFocus) await this._focusSuggestion(`n:${key}`);
+      return;
+    }
+    this._suggSaved = new Set(this._suggSaved).add(id);
+    this._sugg = this._sugg.map((s) =>
+      s.kind === "new" && s.key === key
+        ? { kind: "collection", recipe_id: id, title: s.title, image: s.image, total_time: s.total_time, group: s.group }
+        : s,
+    );
+    // The card is drawn anew as a card of the collection; keep the focus on its button.
+    if (hadFocus) await this._focusSuggestion(`c:${id}`);
+  }
+
+  /** Focus the button (or the "In der Sammlung" status) of an idea card, else its link. */
+  private async _focusSuggestion(ref: string): Promise<void> {
+    await this.updateComplete;
+    const card = this.renderRoot.querySelector<HTMLElement>(`.sugg-card[data-sugg="${CSS.escape(ref)}"]`);
+    if (!card) return;
+    const root = this.renderRoot as ShadowRoot;
+    if (root.activeElement && card.contains(root.activeElement)) return;
+    (card.querySelector<HTMLElement>(".sugg-btn") ?? card.querySelector<HTMLElement>("a.card-link"))?.focus();
   }
 
   private _submitLink(raw: string): void {
@@ -942,8 +1023,9 @@ export class EatFreshPanel extends LitElement {
   }
 
   /** Toggle a favorite at once and roll back if the server call fails. */
-  private async _toggleFav(key: string, current: boolean, title: string): Promise<void> {
-    if (this._favBusy.has(key)) return;
+  private async _toggleFav(key: string, current: boolean, title: string): Promise<number | undefined> {
+    if (this._favBusy.has(key)) return undefined;
+    let saved: number | undefined;
     const next = !current;
     this._favs = new Map(this._favs).set(key, next);
     this._favBusy = new Set(this._favBusy).add(key);
@@ -953,6 +1035,7 @@ export class EatFreshPanel extends LitElement {
           type: "eatfresh/favorite",
           key,
         });
+        saved = res.kitchenowl_id;
         if (this._recipe?.recipe.key === key) {
           this._recipe = { ...this._recipe, favorite: true, kitchenowl_id: res.kitchenowl_id };
         }
@@ -984,6 +1067,7 @@ export class EatFreshPanel extends LitElement {
       busy.delete(key);
       this._favBusy = busy;
     }
+    return saved;
   }
 
   /**
@@ -2283,8 +2367,134 @@ export class EatFreshPanel extends LitElement {
             })}
           </fieldset>`
         : nothing}
+      ${this._renderSuggestions()}
       ${this._renderResults()}
     `;
+  }
+
+  // ---- dinner ideas (0.6.0)
+
+  private _renderSuggestions(): TemplateResult | typeof nothing {
+    const state = this._suggState;
+    if (state === "off" || state === "idle") return nothing;
+    const loading = state === "loading";
+    let body: TemplateResult;
+    if (loading) {
+      body = html`<div class="sugg-loading" role="status" aria-live="polite">
+        <span class="sr">${this._t("loading")}</span>
+        <div class="sugg-list" aria-busy="true" aria-hidden="true">
+        ${Array.from(
+          { length: 5 },
+          () => html`<div class="card sugg-card skel-card">
+            <div class="photo skel" style="border-radius:0"></div>
+            <div class="card-body">
+              <div class="skel line"></div>
+              <div class="skel line short"></div>
+              <div class="skel sugg-skel-btn"></div>
+            </div>
+          </div>`,
+        )}
+        </div>
+      </div>`;
+    } else if (state === "error") {
+      body = html`<div class="sugg-note" role="status">
+        ${icon(mdiAlertCircleOutline)}<span>${this._t("sugg_failed")}</span>
+        <button class="btn small" @click=${() => this._loadSuggestions()}>${this._t("again")}</button>
+      </div>`;
+    } else {
+      const down = this._suggSourcesOk
+        ? nothing
+        : html`<p class="sugg-down">${icon(mdiCloudOffOutline)}<span>${this._t("sugg_sources_down")}</span></p>`;
+      body = this._sugg.length
+        ? html`${down}
+            <ul class="sugg-list" role="list">
+              ${repeat(
+                this._sugg,
+                (s) => (s.kind === "collection" ? `c:${s.recipe_id}` : `n:${s.key}`),
+                (s) => html`<li class="sugg-item">${this._renderSuggestion(s)}</li>`,
+              )}
+            </ul>`
+        : html`${down}
+            <div class="sugg-note">${icon(mdiSilverwareForkKnife)}<span>${this._t("sugg_empty")}</span></div>`;
+    }
+    const more = html`<button
+      class="btn small sugg-more"
+      aria-disabled=${loading ? "true" : "false"}
+      aria-busy=${loading ? "true" : "false"}
+      @click=${() => {
+        if (this._suggState !== "loading") void this._loadSuggestions();
+      }}
+    >
+      ${icon(mdiRefresh)}<span>${this._t("sugg_more")}</span>
+    </button>`;
+    // On the phone the button sits under the swipe row, so the heading keeps one line.
+    // After an error the hint has its own "Nochmal"; a second button would say the same.
+    const showMore = state !== "error";
+    return html`<section class="sugg" aria-labelledby="sugg-title">
+      <div class="sugg-head">
+        <h2 id="sugg-title">${this._t("sugg_title")}</h2>
+        ${this._wide && showMore ? more : nothing}
+      </div>
+      ${body}
+      ${!this._wide && showMore ? html`<div class="sugg-foot">${more}</div>` : nothing}
+    </section>`;
+  }
+
+  private _renderSuggestion(s: Suggestion): TemplateResult {
+    const time = formatMinutes(this._lang, s.total_time);
+    let link: { href: string; click: (e: MouseEvent) => void };
+    let origin: TemplateResult;
+    let action: TemplateResult;
+    if (s.kind === "collection") {
+      const saved = this._suggSaved.has(s.recipe_id);
+      link = this._viewLink({ name: "korecipe", id: s.recipe_id });
+      origin = saved
+        ? html`<span class="src sugg-saved">${icon(mdiCheck)}${this._t("sugg_in_collection")}</span>`
+        : html`<span class="src">${this._t("sugg_from_collection")}</span>`;
+      action = html`<button
+        class="btn small sugg-btn"
+        aria-label=${this._t("sugg_plan_label", { name: s.title })}
+        aria-haspopup="dialog"
+        @click=${() => this._openPlan(s.recipe_id, s.title, s.image, s.servings ?? undefined)}
+      >
+        ${icon(mdiCalendarPlus)}<span>${this._t("sugg_plan")}</span>
+      </button>`;
+    } else {
+      const busy = this._favBusy.has(s.key);
+      const fav = this._isFav(s.key, false);
+      link = this._viewLink({ name: "recipe", key: s.key });
+      origin = html`<span class="src">${this._sourceName(s.source)}</span>`;
+      action =
+        fav && !busy
+          ? html`<span class="sugg-btn sugg-done" tabindex="-1" role="status">${icon(mdiCheck)}<span
+                >${this._t("sugg_in_collection")}</span
+              ></span>`
+          : html`<button
+              class="btn small sugg-btn ${busy ? "busy" : ""}"
+              aria-label=${this._t("sugg_save_label", { name: s.title })}
+              aria-busy=${busy ? "true" : "false"}
+              aria-disabled=${busy ? "true" : "false"}
+              @click=${() => {
+                if (!busy) void this._saveSuggestion(s.key, s.title);
+              }}
+            >
+              ${icon(busy ? mdiRefresh : mdiHeartOutline)}<span>${this._t(busy ? "sugg_saving" : "sugg_save")}</span>
+            </button>`;
+    }
+    const ref = s.kind === "collection" ? `c:${s.recipe_id}` : `n:${s.key}`;
+    return html`<article class="card sugg-card" data-sugg=${ref}>
+      <a class="card-link" href=${link.href} @click=${link.click}>
+        ${this._photo(s.image)}
+        <div class="card-body">
+          <h3 class="card-title">${s.title}</h3>
+          <div class="meta">
+            ${time ? html`<span>${icon(mdiClockOutline)}${time}</span>` : nothing}
+            ${origin}
+          </div>
+        </div>
+      </a>
+      <div class="sugg-act">${action}</div>
+    </article>`;
   }
 
   private _renderResults(): TemplateResult {
@@ -2298,7 +2508,10 @@ export class EatFreshPanel extends LitElement {
       return html`<div class="banner info">${icon(mdiAlertCircleOutline)}<span>${this._t("search_no_sources")}</span></div>`;
     switch (this._searchState) {
       case "idle":
-        return this._note(this._t("search_start"), mdiMagnify);
+        // The dinner ideas fill the start page; the hint is only shown without them.
+        return this._suggState === "off" || this._suggState === "error"
+          ? this._note(this._t("search_start"), mdiMagnify)
+          : html``;
       case "loading":
         return this._skeletonCards();
       case "error":

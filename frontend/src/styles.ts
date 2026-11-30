@@ -932,4 +932,71 @@ export const panelStyles = css`
   @media (prefers-reduced-motion: reduce) {
     .done-toggle .chev, .done-btn .ring, .done-btn .ring svg.i { transition: none; }
   }
+
+  /* Dinner ideas (0.6.0): a swipe row on the phone, a grid on wide screens */
+  .sugg { margin-top: 20px; }
+  .sugg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+  .sugg-head h2 { margin: 0; font-size: 1.1em; font-weight: 500; line-height: 1.3; }
+  .sugg-more { min-height: 40px; padding: 0 12px 0 10px; margin-right: -4px; border-color: transparent; background: transparent; color: var(--ef-primary); }
+  .sugg-more:hover { background: var(--ef-tint); }
+  .sugg-more svg.i { width: 20px; height: 20px; }
+  .sugg-more[aria-busy="true"] svg.i { animation: sugg-spin 1s linear infinite; }
+  @keyframes sugg-spin { to { transform: rotate(360deg); } }
+  .sugg-list {
+    display: flex;
+    gap: 12px;
+    margin: 10px -16px 0;
+    padding: 2px 16px 10px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 16px;
+    scrollbar-width: none;
+  }
+  .sugg-list::-webkit-scrollbar { display: none; }
+  .sugg-list > .sugg-item, .sugg-list > .sugg-card { flex: 0 0 min(60%, 220px); min-width: 0; scroll-snap-align: start; display: flex; }
+  .sugg-card .photo { aspect-ratio: 16 / 10; }
+  .sugg-foot { margin-top: 2px; }
+  .sugg-foot .sugg-more { margin: 0 0 0 -10px; }
+  .sugg-item > .sugg-card { flex: 1; }
+  .wide .sugg-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 12px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .wide:not(.mid) .sugg-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sugg-card .card-body { flex: 1; }
+  .sugg-card .meta .src { display: inline-block; max-width: 100%; }
+  .sugg-saved { color: var(--ef-success); }
+  .sugg-saved svg.i { vertical-align: -3px; margin-right: 2px; }
+  .sugg-act { padding: 0 12px 12px; }
+  .btn.sugg-btn, .sugg-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 8px;
+    gap: 6px;
+    font-size: 0.94em;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .sugg-btn svg.i { flex: none; width: 20px; height: 20px; }
+  .sugg-btn.busy svg.i { animation: sugg-spin 1s linear infinite; }
+  .sugg-done { display: flex; align-items: center; gap: 6px; color: var(--ef-success); font-size: 0.92em; }
+  .sugg-skel-btn { height: 44px; margin-top: 8px; border-radius: 22px; }
+  .skel-card .card-body { padding-bottom: 12px; }
+  .sugg-note, .sugg-down { display: flex; align-items: center; gap: 8px; color: var(--ef-text2); font-size: 0.92em; }
+  .sugg-note { flex-wrap: wrap; margin-top: 10px; padding: 12px 14px; border: 1px dashed var(--ef-divider); border-radius: var(--ef-radius); }
+  .sugg-note > span { flex: 1 1 12em; }
+  .sugg-note svg.i, .sugg-down svg.i { flex: none; width: 20px; height: 20px; opacity: 0.8; }
+  .sugg-down { margin: 8px 0 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .sugg-more[aria-busy="true"] svg.i, .sugg-btn.busy svg.i { animation: none; }
+    .sugg-list { scroll-behavior: auto; }
+  }
 `;

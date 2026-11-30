@@ -261,3 +261,36 @@ export type View =
   | { name: "recipe"; key?: string; url?: string }
   /** `servings`: open with this number (from the week plan); not part of the URL. */
   | { name: "korecipe"; id: number; servings?: number };
+
+/** Dinner idea from the collection (0.6.0, `eatfresh/suggestions`). */
+export interface CollectionSuggestion {
+  kind: "collection";
+  recipe_id: number;
+  title: string;
+  image: string | null;
+  total_time: number | null;
+  /** Start servings for the plan; absent when the core does not send them. */
+  servings?: number | null;
+  group: string;
+}
+
+/** Dinner idea that is not in the collection yet: a search hit of a recipe site (0.6.0). */
+export interface NewSuggestion {
+  kind: "new";
+  key: string;
+  source: string;
+  id: string;
+  title: string;
+  url: string;
+  image: string | null;
+  total_time: number | null;
+  group: string;
+}
+
+export type Suggestion = CollectionSuggestion | NewSuggestion;
+
+export interface SuggestionsResponse {
+  suggestions: Suggestion[];
+  /** False when the recipe sites could not be asked; then only the collection is in the list. */
+  sources_ok: boolean;
+}
