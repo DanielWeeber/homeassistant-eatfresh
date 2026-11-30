@@ -256,10 +256,13 @@
       "message": "Diese Kategorie gibt es nicht."
     },
     "unscheduled_entry": {
-      "message": "Dieses Rezept steht zusätzlich ohne Tag im Wochenplan. KitchenOwl würde diesen Eintrag beim Ändern der Portionen entfernen. Plane das Rezept ohne Tag zuerst an einem Tag ein oder nimm es heraus."
+      "message": "Dieses Rezept steht zusätzlich ohne Tag im Wochenplan. KitchenOwl würde diesen Eintrag beim Ändern der Portionen oder beim Verschieben entfernen. Plane das Rezept ohne Tag zuerst an einem Tag ein oder nimm es heraus."
     },
     "plan_entry_lost": {
-      "message": "Die Portionen ließen sich nicht ändern, und der Eintrag fehlt jetzt im Wochenplan. Plane das Rezept an diesem Tag bitte neu ein."
+      "message": "Die Änderung hat nicht geklappt, und der Eintrag fehlt jetzt im Wochenplan. Plane das Rezept bitte neu ein."
+    },
+    "already_planned": {
+      "message": "Dieses Rezept steht an diesem Tag schon im Wochenplan."
     }
   },
   "entity": {

@@ -2,6 +2,7 @@ import {
   mdiAlertCircleOutline,
   mdiArrowLeft,
   mdiBookOpenPageVariantOutline,
+  mdiCalendarArrowRight,
   mdiCalendarPlus,
   mdiCalendarWeek,
   mdiCancel,
@@ -111,6 +112,10 @@ interface Toast {
   onExpire?: () => void;
 }
 
+/** Date limits of the core for plan entries (const.py MIN/MAX_PLANNER_YEAR). */
+const PLANNER_YEAR_MIN = 2000;
+const PLANNER_YEAR_MAX = 2100;
+
 type Dialog =
   | { kind: "link" }
   | {
@@ -141,7 +146,11 @@ type Dialog =
   /** Choose the group of a shopping list entry (0.5.0). */
   | { kind: "department"; item_id: number }
   | { kind: "send"; n: number }
-  | { kind: "forget_missing"; id: number };
+  | { kind: "forget_missing"; id: number }
+  /** Menu of a plan entry with a day (0.6.1). */
+  | { kind: "entry_menu"; entry: PlannerEntry; date: string }
+  /** Move a plan entry to another day (0.6.1); `week` is the Monday shown when it opened. */
+  | { kind: "move"; entry: PlannerEntry; date: string; week: string; invalid?: "invalid" | "same" };
 
 const WIDE_MIN = 600;
 const ROOMY_MIN = 960;
@@ -251,6 +260,14 @@ export class EatFreshPanel extends LitElement {
   @state() private _shoppingBusy = false;
   @state() private _busy = new Set<number>();
   @state() private _toast?: Toast;
+  /** A move (0.6.1) is on its way: further taps wait. */
+  @state() private _moveBusy = false;
+  /** The entry being moved (0.6.1): its controls are locked at both places until the core answers. */
+  @state() private _moving?: { id: number; from: string; to: string };
+  /** "Undo" tapped while another move was on its way: runs once that one is done. */
+  private _moveQueued?: () => void;
+  /** Kind of the dialog at the last update, to move the focus when the dialog changes while open. */
+  private _dialogKind?: string;
 
   @state() private _shop?: ShoppingResponse;
   @state() private _shopState: Load = "idle";
@@ -393,14 +410,23 @@ export class EatFreshPanel extends LitElement {
   protected updated(): void {
     const dlg = this._dialogEl;
     if (!dlg) return;
+    const kind = this._dialog?.kind;
     if (this._dialog && !dlg.open) {
       dlg.showModal();
       // Focus the first text field, so the keyboard comes up at once.
-      dlg.querySelector<HTMLInputElement>("input")?.focus();
+      dlg.querySelector<HTMLInputElement>("input:not([data-nofocus])")?.focus();
+    } else if (this._dialog && kind !== this._dialogKind) {
+      // Another dialog in the open one (menu to move, menu to group, ...): the old focus is gone with its button.
+      const first =
+        dlg.querySelector<HTMLElement>("input:not([data-nofocus])") ??
+        dlg.querySelector<HTMLElement>(".dlg-body button:not([disabled])") ??
+        dlg.querySelector<HTMLElement>(".dlg-head button");
+      first?.focus();
     } else if (!this._dialog && dlg.open) {
       this._closeEvents++;
       dlg.close();
     }
+    this._dialogKind = kind;
   }
 
   /** The native close event: Escape or a late event of our own close(). */
@@ -1476,6 +1502,142 @@ export class EatFreshPanel extends LitElement {
       this._insertEntry(date, entry);
       this._showToast(this._t("remove_failed", { message: this._err(err) }), "error");
     }
+  }
+
+  // ---- move a plan entry to another day (0.6.1)
+
+  /** "Mi, 3.12." / "Wed, 3/12". */
+  private _dayShort(date: string): string {
+    const wd = weekdayName(this._lang, date, "short").replace(/\.$/, "");
+    return `${wd}, ${formatDay(this._lang, date, "short").replace(/^[^\d]+/, "")}`;
+  }
+
+  private _openMove(entry: PlannerEntry, date: string): void {
+    this._dialog = { kind: "move", entry, date, week: this._weekStart };
+    this._ensureToday();
+  }
+
+  /**
+   * Move a plan entry from one day to another in one call. The view changes at once;
+   * "Undo" moves it back. A second tap while a move is on its way is ignored.
+   */
+  private async _move(entry: PlannerEntry, from: string, to: string, back = false): Promise<void> {
+    if (this._moveBusy) {
+      // A second tap on a day is dropped; "Undo" waits for the move on its way and runs then.
+      if (back) {
+        this._moveQueued = () => void this._move(entry, from, to, true);
+        this._showToast(this._t("move_undo_wait"), "ok");
+      }
+      return;
+    }
+    if (from === to) {
+      this._dialog = undefined;
+      return;
+    }
+    const id = entry.kitchenowl_id;
+    const key = this._planKey(id, from);
+    // Servings of this entry are still being saved: moving now could bring back the old number.
+    if (this._planTimers.has(key) || this._planInflight.has(key)) {
+      this._dialog = undefined;
+      this._showToast(this._t("move_wait"), "error");
+      return;
+    }
+    this._moveBusy = true;
+    this._moving = { id: entry.kitchenowl_id, from, to };
+    this._dialog = undefined;
+    const moved: PlannerEntry = { ...entry, servings: this._entryServings(entry, from) ?? entry.servings ?? null };
+    const already = !!this._planner?.days.find((d) => d.date === to)?.entries.some((e) => e.kitchenowl_id === id);
+    const fromShown = !!this._planner?.days.find((d) => d.date === from)?.entries.some((e) => e.kitchenowl_id === id);
+    if (!already) {
+      this._dropEntry(from, id);
+      this._insertEntry(to, moved);
+    }
+    try {
+      await this._ws({ type: "eatfresh/planner/move", kitchenowl_id: id, from_date: from, to_date: to });
+      this._plannerStale = true;
+      const day = this._dayShort(to);
+      if (back) this._showToast(this._t("moved_back", { day }), "ok");
+      else
+        this._showToast(this._t("moved", { day }), "ok", {
+          action: { label: this._t("undo"), run: () => void this._move(moved, to, from, true) },
+          ms: UNDO_MS,
+        });
+      // The focus follows the entry: its menu at the new day (after the week is read again), else "Undo".
+      if (this._view.name === "planner") await this._loadPlanner();
+      await this._focusAfterMove(id, to);
+    } catch (err) {
+      const e = (err ?? {}) as { code?: string; translation_key?: string };
+      const code = [e.code, e.translation_key].find(
+        (c) => c === "already_planned" || c === "unscheduled_entry" || c === "plan_entry_lost" || c === "not_found",
+      );
+      if (!already) {
+        this._dropEntry(to, id);
+        if (fromShown && code !== "plan_entry_lost" && code !== "not_found") this._insertEntry(from, entry);
+      }
+      switch (code) {
+        case "already_planned":
+          this._showToast(this._t("move_already_planned"), "error");
+          break;
+        case "unscheduled_entry":
+          this._showToast(this._t("move_unscheduled_entry"), "error");
+          break;
+        case "plan_entry_lost":
+          this._showToast(this._t("move_entry_lost"), "error", {
+            action: {
+              label: this._t("move_plan_again"),
+              run: () => this._openPlan(id, entry.name, entry.image, moved.servings ?? undefined),
+            },
+            ms: UNDO_MS * 3,
+          });
+          break;
+        case "not_found":
+          this._showToast(this._t("move_not_found"), "error");
+          break;
+        default:
+          this._showToast(this._t("move_failed", { message: this._err(err) }), "error");
+      }
+      // Read the week again: what KitchenOwl has now is what counts.
+      this._plannerStale = true;
+      if (this._view.name === "planner") await this._loadPlanner();
+      await this._focusAfterMove(id, from);
+    } finally {
+      this._moveBusy = false;
+      this._moving = undefined;
+    }
+    const next = this._moveQueued;
+    this._moveQueued = undefined;
+    next?.();
+  }
+
+  /**
+   * After a move the button that had the focus is gone with its entry (the closed dialog would give the
+   * focus back to it). Focus the menu of the entry at `date`; when that day is not shown, the toast's
+   * action ("Undo"), else its close button. Nothing happens when another dialog is open meanwhile.
+   */
+  private async _focusAfterMove(id: number, date: string): Promise<void> {
+    await this.updateComplete;
+    const root = this.shadowRoot;
+    if (!root || this._dialog) return;
+    const target =
+      root.querySelector<HTMLElement>(`.entry-menu[data-id="${id}"][data-date="${date}"]`) ??
+      root.querySelector<HTMLElement>(".toast .toast-action") ??
+      root.querySelector<HTMLElement>(".toast .close");
+    target?.focus();
+  }
+
+  private _submitMoveDate(d: Dialog & { kind: "move" }, value: string): void {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    const year = m ? Number(m[1]) : 0;
+    const valid = !!m && year >= PLANNER_YEAR_MIN && year <= PLANNER_YEAR_MAX && addDays(value, 0) === value;
+    if (!valid) {
+      this._dialog = { ...d, invalid: "invalid" };
+      return;
+    }
+    if (value === d.date) {
+      this._dialog = { ...d, invalid: "same" };
+      return;
+    }
+    void this._move(d.entry, d.date, value);
   }
 
   private _openPick(date: string): void {
@@ -2585,6 +2747,7 @@ export class EatFreshPanel extends LitElement {
     labels: { group: string; less: string; more: string; text: string; sr?: string },
     step: (delta: number) => void,
     compact = false,
+    locked = false,
   ): TemplateResult {
     const btn = (delta: number, label: string, path: string, locked: boolean) =>
       html`<button
@@ -2600,11 +2763,11 @@ export class EatFreshPanel extends LitElement {
         ${icon(path)}
       </button>`;
     return html`<div class="stepper counter ${compact ? "compact" : ""}" role="group" aria-label=${labels.group}>
-      ${btn(-1, labels.less, mdiMinus, value <= min)}
+      ${btn(-1, labels.less, mdiMinus, locked || value <= min)}
       <output aria-live="polite" aria-atomic="true"
         >${labels.text}${labels.sr ? html`<span class="sr"> ${labels.sr}</span>` : nothing}</output
       >
-      ${btn(1, labels.more, mdiPlus, value >= max)}
+      ${btn(1, labels.more, mdiPlus, locked || value >= max)}
     </div>`;
   }
 
@@ -3105,6 +3268,9 @@ export class EatFreshPanel extends LitElement {
   private _renderEntry(e: PlannerEntry, date: string | null): TemplateResult {
     // Entries without a day and without a number have no counter (0.5.0).
     const servings = this._entryServings(e, date);
+    // While this entry is being moved (0.6.1), its buttons wait at the old and the new day.
+    const mv = this._moving;
+    const locked = !!mv && !!date && mv.id === e.kitchenowl_id && (date === mv.from || date === mv.to);
     const link = this._viewLink(
       servings != null ? { name: "korecipe", id: e.kitchenowl_id, servings } : { name: "korecipe", id: e.kitchenowl_id },
     );
@@ -3124,20 +3290,40 @@ export class EatFreshPanel extends LitElement {
               },
               (delta) => this._stepPlanServings(e, date, delta),
               true,
+              locked,
             )}
             <span class="entry-servings-label" aria-hidden="true">${this._t(servings === 1 ? "portions_word_one" : "portions_word")}</span>
           </div>`
         : nothing;
-    return html`<li class="entry ${counter === nothing ? "" : "has-servings"}">
+    return html`<li class="entry ${counter === nothing ? "" : "has-servings"}" aria-busy=${locked ? "true" : "false"}>
       <a class="entry-link" href=${link.href} @click=${link.click}>
         ${this._photo(e.image, "thumb")}
         <span class="entry-name">${e.name}</span>
       </a>
+      ${date
+        ? html`<button
+            class="icon-btn entry-menu"
+            data-id=${String(e.kitchenowl_id)}
+            data-date=${date}
+            aria-label=${this._t("entry_menu", { name: e.name })}
+            title=${this._t("entry_menu", { name: e.name })}
+            aria-haspopup="dialog"
+            aria-disabled=${locked ? "true" : "false"}
+            @click=${() => {
+              if (!locked) this._dialog = { kind: "entry_menu", entry: { ...e, servings: this._entryServings(e, date) }, date };
+            }}
+          >
+            ${icon(mdiDotsVertical)}
+          </button>`
+        : nothing}
       <button
         class="icon-btn"
         aria-label=${this._t("planner_remove", { name: e.name })}
         title=${this._t("planner_remove", { name: e.name })}
-        @click=${() => this._unplan(e, date)}
+        aria-disabled=${locked ? "true" : "false"}
+        @click=${() => {
+          if (!locked) void this._unplan(e, date);
+        }}
       >
         ${icon(mdiClose)}
       </button>
@@ -3789,6 +3975,10 @@ export class EatFreshPanel extends LitElement {
         return this._t("send_title");
       case "forget_missing":
         return this._t("miss_forget_title");
+      case "entry_menu":
+        return d.entry.name;
+      case "move":
+        return this._t("move_title", { name: d.entry.name });
     }
   }
 
@@ -3826,6 +4016,10 @@ export class EatFreshPanel extends LitElement {
         return this._renderSendDialog(d);
       case "forget_missing":
         return this._renderForgetMissingDialog(d);
+      case "entry_menu":
+        return this._renderEntryMenu(d);
+      case "move":
+        return this._renderMoveDialog(d);
     }
   }
 
@@ -3953,6 +4147,100 @@ export class EatFreshPanel extends LitElement {
           ${icon(mdiCartPlus)}<span>${this._t("week_again_button")}</span>
         </button>`,
     );
+  }
+
+  private _renderEntryMenu(d: Dialog & { kind: "entry_menu" }): TemplateResult {
+    return this._dialogFrame(html`<div class="menu-list">
+      <button class="menu-item move-item" @click=${() => this._openMove(d.entry, d.date)}>
+        ${icon(mdiCalendarArrowRight)}<span>${this._t("move_item")}</span>
+      </button>
+      <button
+        class="menu-item"
+        @click=${() => {
+          this._dialog = undefined;
+          void this._unplan(d.entry, d.date);
+        }}
+      >
+        ${icon(mdiClose)}<span>${this._t("planner_remove", { name: d.entry.name })}</span>
+      </button>
+    </div>`);
+  }
+
+  /** Days of the week shown and the next one as buttons, plus a date field (0.6.1). */
+  private _renderMoveDialog(d: Dialog & { kind: "move" }): TemplateResult {
+    const today = this._today;
+    const current = mondayOf(today);
+    const weekLabel = (monday: string) =>
+      monday === current
+        ? this._t("planner_this")
+        : monday === addDays(current, 7)
+          ? this._t("planner_next")
+          : formatWeek(this._lang, monday);
+    const weeks = [d.week, addDays(d.week, 7)];
+    const busy = this._moveBusy;
+    return this._dialogFrame(html`<p class="dlg-hint">${this._t("move_hint")}</p>
+      ${weeks.map(
+        (monday) => html`<h3 class="dlg-sub">${weekLabel(monday)}</h3>
+          <div class="day-picks move-picks">
+            ${Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((day) => {
+              const own = day === d.date;
+              const isToday = day === today;
+              const long = formatDay(this._lang, day);
+              const label = own
+                ? this._t("move_current", { day: long })
+                : this._t(isToday ? "move_to_today" : "move_to", { day: long });
+              return html`<button
+                class="btn day-pick ${isToday ? "today" : ""} ${own ? "own" : ""}"
+                data-date=${day}
+                aria-label=${label}
+                title=${label}
+                aria-current=${isToday ? "date" : "false"}
+                ?disabled=${own || busy}
+                @click=${() => void this._move(d.entry, d.date, day)}
+              >
+                <span class="wd">${weekdayName(this._lang, day, "short").replace(/\.$/, "")}</span>
+                <span class="dt">${formatDay(this._lang, day, "short").replace(/^[^\d]+/, "")}</span>
+                ${isToday
+                  ? html`<span class="mark" aria-hidden="true">${this._t("planner_today")}</span>`
+                  : own
+                    ? html`<span class="mark" aria-hidden="true">${this._t("move_now_here")}</span>`
+                    : nothing}
+              </button>`;
+            })}
+          </div>`,
+      )}
+      <h3 class="dlg-sub">${this._t("move_other")}</h3>
+      <form
+        class="search-form move-date"
+        novalidate
+        @submit=${(e: Event) => {
+          e.preventDefault();
+          const input = (e.target as HTMLFormElement).querySelector("input");
+          this._submitMoveDate(d, input?.value ?? "");
+        }}
+      >
+        <label class="field">
+          <span class="sr">${this._t("move_date_label")}</span>
+          <input
+            type="date"
+            data-nofocus
+            min=${`${PLANNER_YEAR_MIN}-01-01`}
+            max=${`${PLANNER_YEAR_MAX}-12-31`}
+            aria-invalid=${d.invalid ? "true" : "false"}
+            @input=${() => {
+              if (d.invalid && this._dialog?.kind === "move") this._dialog = { ...this._dialog, invalid: undefined };
+            }}
+          />
+        </label>
+        <button class="btn primary" type="submit" ?disabled=${busy}>
+          ${icon(mdiCalendarArrowRight)}<span>${this._t("move_button")}</span>
+        </button>
+      </form>
+      ${d.invalid
+        ? html`<p class="error-text" role="alert">
+            ${this._t(d.invalid === "same" ? "move_same_day" : "move_date_invalid")}
+          </p>`
+        : nothing}`);
   }
 
   private _renderPickDialog(d: Dialog & { kind: "pick" }): TemplateResult {

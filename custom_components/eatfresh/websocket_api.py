@@ -221,6 +221,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_planner_add,
         ws_planner_remove,
         ws_planner_set_servings,
+        ws_planner_move,
         ws_planner_shopping_list,
         ws_shopping,
         ws_picnic_search,
@@ -745,6 +746,34 @@ async def ws_planner_set_servings(
     """
     await data.async_planner_set_servings(
         msg["kitchenowl_id"], msg["date"], msg["servings"]
+    )
+    connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/planner/move",
+        vol.Required("kitchenowl_id"): KITCHENOWL_ID,
+        vol.Required("from_date"): _iso_date,
+        vol.Required("to_date"): _iso_date,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_planner_move(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Move a recipe planned on a day to another day, servings kept.
+
+    Errors: ``not_found`` (not planned on ``from_date``), ``already_planned``
+    (planned on ``to_date`` already), ``unscheduled_entry`` (in the plan
+    without a day as well), ``plan_entry_lost``. The shopping list stays.
+    """
+    await data.async_planner_move(
+        msg["kitchenowl_id"], msg["from_date"], msg["to_date"]
     )
     connection.send_result(msg["id"], {})
 

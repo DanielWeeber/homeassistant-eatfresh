@@ -32,6 +32,7 @@ from .const import (
     DEFAULT_WRITE_CATEGORIES,
     DOMAIN,
     DONE_DAYS,
+    ERR_ALREADY_PLANNED,
     ERR_ITEM_GONE,
     ERR_NOT_DONE,
     ERR_NOT_ON_LIST,
@@ -389,7 +390,9 @@ class EatFreshData:
     # so each one reads what the one before it wrote.
     _restore_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # One change of the servings of a meal plan entry at a time (it removes
-    # the entry and plans it again).
+    # the entry and plans it again); moving an entry to another day,
+    # planning and taking off use the same lock. Holders write through the
+    # client only, never through the locked methods (no deadlock).
     _servings_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # Categories of the household as last read: (monotonic time, rows).
     # Dropped after a category was created.
@@ -406,7 +409,8 @@ class EatFreshData:
     # One ticking off or putting back at a time, so two calls never write
     # the same entry twice.
     _shop_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    # Running changes of servings (they finish even if the caller goes).
+    # Running changes of servings and moves (they finish even if the caller
+    # goes).
     _servings_tasks: set[asyncio.Task[None]] = field(default_factory=set)
     # Dinner suggestions: new hits in memory and the limits per source.
     suggestion_pool: SuggestionPool = field(default_factory=SuggestionPool)
@@ -1387,17 +1391,13 @@ class EatFreshData:
         # Not scalable (base unknown or above 99): a number given is dropped,
         # the recipe is planned without one.
         servings = None if start is None else servings or start
-        try:
-            if servings is None:
-                await self.client.add_planner_entry(
-                    self.household_id, kitchenowl_id, day
-                )
-            else:
-                await self.client.add_planner_entry(
-                    self.household_id, kitchenowl_id, day, yields=servings
-                )
-        finally:
-            await self._async_refresh_planner()
+        # Under the lock of changes of servings and moves, so they never
+        # see the plan change halfway (they write through the client).
+        async with self._servings_lock:
+            try:
+                await self._async_plan_entry(kitchenowl_id, day, servings)
+            finally:
+                await self._async_refresh_planner()
 
     async def async_planner_set_servings(
         self, kitchenowl_id: int, day: date, servings: int
@@ -1475,36 +1475,168 @@ class EatFreshData:
             finally:
                 await self._async_refresh_planner()
 
-    async def _async_plan_again(self, kitchenowl_id: int, day: date, old: Any) -> None:
+    async def _async_plan_again(
+        self,
+        kitchenowl_id: int,
+        day: date,
+        old: Any,
+        text: str = "plan_entry_lost",
+    ) -> None:
         """Plan an entry removed by a change of servings again, with ``old``.
 
-        Raises ``plan_entry_lost`` if that fails too: the entry is gone.
+        Raises ``plan_entry_lost`` (message ``text``) if that fails too: the
+        entry is gone.
         """
         try:
-            if isinstance(old, int) and not isinstance(old, bool):
-                await self.client.add_planner_entry(
-                    self.household_id, kitchenowl_id, day, yields=old
-                )
-            else:
-                await self.client.add_planner_entry(
-                    self.household_id, kitchenowl_id, day
-                )
+            await self._async_plan_entry(kitchenowl_id, day, old)
         except Exception as err:
             _LOGGER.warning(
                 "Could not plan recipe %s on %s again: %s", kitchenowl_id, day, err
             )
-            raise PlannerEntryError(
-                ERR_PLAN_ENTRY_LOST, self._text("plan_entry_lost")
-            ) from err
+            raise PlannerEntryError(ERR_PLAN_ENTRY_LOST, self._text(text)) from err
 
-    async def async_planner_remove(self, kitchenowl_id: int, day: date | None) -> None:
-        """Take a recipe off a day (or off the plan without a day)."""
+    async def _async_plan_entry(
+        self, kitchenowl_id: int, day: date, servings: Any
+    ) -> None:
+        """Plan a recipe on a day, with ``servings`` when it is a number."""
+        if isinstance(servings, int) and not isinstance(servings, bool):
+            await self.client.add_planner_entry(
+                self.household_id, kitchenowl_id, day, yields=servings
+            )
+        else:
+            await self.client.add_planner_entry(self.household_id, kitchenowl_id, day)
+
+    async def async_planner_move(
+        self, kitchenowl_id: int, from_day: date, to_day: date
+    ) -> None:
+        """Move the entry of a recipe from one day of the meal plan to another.
+
+        KitchenOwl has no way to change the day of an entry (PATCH and PUT
+        give 405, measured 30.11.2026), but it keeps one entry per recipe
+        and day. So the entry is planned on the new day first, with the
+        same servings, and only then taken off the old day: if planning
+        fails, nothing is lost. If taking it off fails, the plan is read
+        again: the entry on the new day is taken out again while the old
+        one is still there; if both are gone, the old one is planned again,
+        and if that fails as well, ``plan_entry_lost`` says so. The
+        shopping list stays as it is. Calendar and sensor are refreshed
+        once, at the end.
+
+        Refused, nothing written: ``not_found`` without an entry on
+        ``from_day``; ``already_planned`` when the recipe is on ``to_day``
+        already (KitchenOwl would keep that entry and the move would lose
+        one); ``unscheduled_entry`` while the recipe is in the plan without
+        a day as well (KitchenOwl drops that entry when it is planned on a
+        day). The same day as before changes nothing.
+
+        Runs in a task of its own under the lock of the servings: should
+        the caller be cancelled, the move still finishes.
+        """
+        await self.async_require_own([kitchenowl_id])
+        task = asyncio.ensure_future(
+            self._async_move_locked(kitchenowl_id, from_day, to_day)
+        )
+        self._servings_tasks.add(task)
+        task.add_done_callback(self._servings_task_done)
+        await asyncio.shield(task)
+
+    async def _async_move_locked(
+        self, kitchenowl_id: int, from_day: date, to_day: date
+    ) -> None:
+        async with self._servings_lock:
+            try:
+                entries = await self.client.list_planner(self.household_id)
+                entry = _plan_entry(entries, kitchenowl_id, from_day)
+                if entry is None:
+                    raise RecipeNotFound("The recipe is not planned on this day")
+                if to_day == from_day:
+                    return
+                if _plan_entry(entries, kitchenowl_id, to_day) is not None:
+                    raise PlannerEntryError(
+                        ERR_ALREADY_PLANNED, self._text("already_planned")
+                    )
+                if any(
+                    item["recipe_id"] == kitchenowl_id
+                    for item in unscheduled_entries(entries)
+                ):
+                    raise PlannerEntryError(
+                        ERR_UNSCHEDULED_ENTRY, self._text("move_unscheduled_entry")
+                    )
+                servings = entry.get("yields")
+                try:
+                    await self._async_plan_entry(kitchenowl_id, to_day, servings)
+                except Exception:
+                    # The old entry is untouched. An entry the failed request
+                    # may still have written on the new day goes again.
+                    await self._async_try_remove(kitchenowl_id, to_day)
+                    raise
+                try:
+                    await self.client.remove_planner_entry(
+                        self.household_id, kitchenowl_id, from_day
+                    )
+                except Exception:
+                    if await self._async_undo_move(
+                        kitchenowl_id, from_day, to_day, servings
+                    ):
+                        return
+                    raise
+            finally:
+                await self._async_refresh_planner()
+
+    async def _async_try_remove(self, kitchenowl_id: int, day: date) -> bool:
+        """Take a recipe off a day; False (logged) when that fails."""
         try:
             await self.client.remove_planner_entry(
                 self.household_id, kitchenowl_id, day
             )
-        finally:
-            await self._async_refresh_planner()
+        except Exception as err:
+            _LOGGER.warning(
+                "Could not take recipe %s off %s: %s", kitchenowl_id, day, err
+            )
+            return False
+        return True
+
+    async def _async_undo_move(
+        self, kitchenowl_id: int, from_day: date, to_day: date, servings: Any
+    ) -> bool:
+        """Clean up after taking the entry off the old day failed.
+
+        Return True when the plan shows the move done after all (the old
+        entry is gone, the new one there). Else the old state is put back as
+        far as that is safe; an entry planned twice is better than none.
+        Raises ``plan_entry_lost`` when both entries are gone and planning
+        the old one again fails.
+        """
+        try:
+            entries = await self.client.list_planner(self.household_id)
+        except Exception as err:
+            # State unknown: touch nothing, nothing can get lost this way.
+            _LOGGER.warning("Could not read the meal plan after a move: %s", err)
+            return False
+        old = _plan_entry(entries, kitchenowl_id, from_day)
+        new = _plan_entry(entries, kitchenowl_id, to_day)
+        if old is None and new is not None:
+            return True
+        if old is not None and new is not None:
+            await self._async_try_remove(kitchenowl_id, to_day)
+        elif old is None:
+            await self._async_plan_again(
+                kitchenowl_id, from_day, servings, "move_entry_lost"
+            )
+        return False
+
+    async def async_planner_remove(self, kitchenowl_id: int, day: date | None) -> None:
+        """Take a recipe off a day (or off the plan without a day).
+
+        Under the lock of changes of servings and moves, like planning.
+        """
+        async with self._servings_lock:
+            try:
+                await self.client.remove_planner_entry(
+                    self.household_id, kitchenowl_id, day
+                )
+            finally:
+                await self._async_refresh_planner()
 
     async def async_planner_shopping_list(
         self, week_start: date | None, *, confirm: bool = False
@@ -2482,7 +2614,39 @@ _SHOP_TEXTS: dict[str, tuple[str, str]] = {
         "The servings could not be changed, and the entry is now missing "
         "from the meal plan. Please plan the recipe on this day again.",
     ),
+    "already_planned": (
+        "Dieses Rezept steht an diesem Tag schon im Wochenplan.",
+        "This recipe is already in the meal plan on this day.",
+    ),
+    "move_unscheduled_entry": (
+        "Dieses Rezept steht zusätzlich ohne Tag im Wochenplan. KitchenOwl "
+        "würde diesen Eintrag beim Verschieben entfernen. Plane das Rezept "
+        "ohne Tag zuerst an einem Tag ein oder nimm es heraus.",
+        "This recipe is in the meal plan without a day as well. KitchenOwl "
+        "would remove that entry when moving. Plan the recipe without a day "
+        "on a day first, or take it out.",
+    ),
+    "move_entry_lost": (
+        "Das Verschieben hat nicht geklappt, und der Eintrag fehlt jetzt im "
+        "Wochenplan. Plane das Rezept bitte neu ein.",
+        "The move did not work, and the entry is now missing from the meal "
+        "plan. Please plan the recipe again.",
+    ),
 }
+
+
+def _plan_entry(
+    entries: Iterable[Mapping[str, Any]], kitchenowl_id: int, day: date
+) -> Mapping[str, Any] | None:
+    """Return the entry of a recipe on a day of the meal plan, if any."""
+    return next(
+        (
+            item
+            for item in entries
+            if item.get("recipe_id") == kitchenowl_id and planner_date(item) == day
+        ),
+        None,
+    )
 
 
 def category_department(category: Mapping[str, Any] | None) -> str | None:

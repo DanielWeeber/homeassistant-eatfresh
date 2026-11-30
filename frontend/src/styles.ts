@@ -624,6 +624,13 @@ export const panelStyles = css`
   .btn.day-pick { flex-direction: column; gap: 0; min-height: 56px; padding: 6px 8px; border-radius: 12px; line-height: 1.25; }
   .day-pick .dt { color: var(--ef-text2); font-size: 0.85em; font-weight: 400; }
   .btn.day-pick.today { border-color: var(--ef-primary); }
+  .day-pick .mark { font-size: 0.75em; font-weight: 500; color: var(--ef-primary); text-transform: lowercase; }
+  .btn.day-pick.today .wd { color: var(--ef-primary); }
+  .btn.day-pick.own { border-style: dashed; opacity: 1; color: var(--ef-text2); background: transparent; }
+  .btn.day-pick.own .mark { color: var(--ef-text2); }
+  .move-picks .btn.day-pick { min-width: 0; }
+  .move-date { margin-top: 0; }
+  .move-date input[type="date"] { min-width: 0; }
   .custom-tag { margin-top: 16px; }
   .custom-tag .field { min-height: 44px; padding-left: 14px; }
   .custom-tag .field input { height: 42px; }

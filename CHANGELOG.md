@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 (2026-11-30)
+
+- Week plan: "Move to another day …" in the menu of an entry with a day (days of the shown and the next week, or a date), with "Undo". The servings stay, the shopping list is not touched; another recipe may be on the target day. New WebSocket command `eatfresh/planner/move` (`kitchenowl_id`, `from_date`, `to_date`). KitchenOwl has no way to change the day (measured: no PATCH/PUT), so the entry is created on the new day first and then removed from the old one, under the same lock as the servings; if removing fails, the new entry is taken out again (at worst the recipe stays on both days, never lost); `plan_entry_lost` only if both are gone and planning again fails. New error code `already_planned` (the recipe is already on the target day); `unscheduled_entry` also applies to moving. KitchenOwl's recipe history shows a move as added and removed. Planning and taking off a recipe (panel and the actions `plan_recipe`, `unplan_recipe`) now wait while a move or a change of servings runs.
+
 ## 0.6.0 (2026-11-30)
 
 - Dinner ideas: the "Search" tab shows 5 ideas at the top, picked anew each time the panel opens and with "Other ideas". 3 come from the collection (button "Add to week plan", opens the plan dialog with the start servings) and 2 are new search hits from Gaumenfreundin, Emmi kocht einfach and Küchengötter (button "Add to collection", the usual favorite path); only when one side has nothing left does the other fill up. Never Chefkoch, never pasted links.

@@ -256,10 +256,13 @@
       "message": "This category does not exist."
     },
     "unscheduled_entry": {
-      "message": "This recipe is in the meal plan without a day as well. KitchenOwl would remove that entry when the servings change. Plan the recipe without a day on a day first, or take it out."
+      "message": "This recipe is in the meal plan without a day as well. KitchenOwl would remove that entry when the servings change or the recipe is moved. Plan the recipe without a day on a day first, or take it out."
     },
     "plan_entry_lost": {
-      "message": "The servings could not be changed, and the entry is now missing from the meal plan. Please plan the recipe on this day again."
+      "message": "The change did not work, and the entry is now missing from the meal plan. Please plan the recipe again."
+    },
+    "already_planned": {
+      "message": "This recipe is already in the meal plan on this day."
     }
   },
   "entity": {

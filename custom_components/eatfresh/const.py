@@ -7,7 +7,7 @@ from typing import Final
 
 DOMAIN: Final = "eatfresh"
 NAME: Final = "EatFresh"
-VERSION: Final = "0.6.0"
+VERSION: Final = "0.6.1"
 
 REPOSITORY_URL: Final = "https://github.com/DanielWeeber/homeassistant-eatfresh"
 USER_AGENT: Final = f"EatFresh/{VERSION} (+{REPOSITORY_URL})"
@@ -136,6 +136,8 @@ ERR_UNKNOWN_DEPARTMENT: Final = "unknown_department"
 # servings were changed (removing worked, planning again twice not).
 ERR_UNSCHEDULED_ENTRY: Final = "unscheduled_entry"
 ERR_PLAN_ENTRY_LOST: Final = "plan_entry_lost"
+# 0.6.1: moving a meal plan entry to a day the same recipe is planned on.
+ERR_ALREADY_PLANNED: Final = "already_planned"
 
 # Picnic
 # Ingredients with a remembered product, excluded ingredients and marks of

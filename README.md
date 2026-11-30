@@ -70,6 +70,8 @@ Jeder Eintrag mit Tag hat eigene Portionen und einen kleinen Zähler mit **−**
 
 KitchenOwl ändert die Zahl eines vorhandenen Eintrags nicht direkt. Deshalb nimmt EatFresh ihn heraus und legt ihn mit der neuen Zahl wieder an. Klappt das Anlegen nicht, kommt er mit der alten Zahl zurück. Scheitert auch das, meldet EatFresh, dass der Eintrag fehlt, und du planst das Rezept neu ein. Steht dasselbe Rezept zusätzlich „Ohne Tag“ im Plan, lassen sich die Portionen nicht ändern, denn KitchenOwl würde den Eintrag ohne Tag dabei entfernen. Plane ihn zuerst an einem Tag ein oder nimm ihn heraus.
 
+Verschieben: Im Menü eines Eintrags mit Tag führt „Auf anderen Tag …“ zu den Tagen dieser und der nächsten Woche, dazu ein Datumsfeld. Ein Tipp verschiebt, die Portionen bleiben, die Einkaufsliste bleibt unberührt, „Rückgängig“ verschiebt zurück. Am Zieltag darf schon ein anderes Rezept stehen. Steht dasselbe Rezept dort schon oder zusätzlich „Ohne Tag“, verschiebt EatFresh nicht. KitchenOwl kann den Tag nicht direkt ändern: EatFresh legt den Eintrag am neuen Tag an und nimmt ihn am alten heraus, im Verlauf von KitchenOwl steht das als neu geplant und entfernt. Geht dabei etwas schief, bleibt der Eintrag am alten Tag (im ungünstigsten Fall steht er an beiden Tagen, verloren geht er nie still).
+
 ### Einkauf
 
 Der Reiter „Einkauf“ zeigt die Einkaufsliste aus KitchenOwl, in Kategorien sortiert und zum Abhaken. Wer bei Picnic einkauft, kann von dort außerdem Produkte in den Picnic-Warenkorb legen.
@@ -225,6 +227,8 @@ The "Week plan" tab shows Monday to Sunday (time zone of Home Assistant). "Plan"
 Every entry with a day has its own servings and a small counter with **−** and **+**. "Plan" takes the number from the open recipe along. KitchenOwl stores the servings per entry. When the week goes to the shopping list, each entry counts with its own number. An entry without a number takes the start value of its recipe, and without servings in the recipe there is no counter. If the week is already on the list, EatFresh says after a change: "The week is already on the shopping list. The list does not change." A recipe you open from the week plan opens with the number of the entry.
 
 KitchenOwl does not change the number of an existing entry directly. So EatFresh takes the entry out and creates it again with the new number. If creating fails, the entry comes back with the old number. If that fails too, EatFresh says the entry is missing, and you plan the recipe again. If the same recipe is in the plan under "No day" as well, the servings cannot be changed, because KitchenOwl would remove the entry without a day. Plan it on a day first or take it out.
+
+Moving: in the menu of an entry with a day, "Move to another day …" shows the days of this and the next week and a date field. One tap moves it; the servings stay, the shopping list is not touched, "Undo" moves it back. Another recipe may already be on the target day. If the same recipe is already there or also under "No day", EatFresh does not move it. KitchenOwl cannot change the day directly: EatFresh creates the entry on the new day and takes it off the old one, which KitchenOwl's history shows as planned and removed. If something fails, the entry stays on the old day (at worst it is on both days; it is never lost silently).
 
 ### Shopping
 
