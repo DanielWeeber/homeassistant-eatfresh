@@ -566,6 +566,29 @@ export const panelStyles = css`
   .chips.scroll::-webkit-scrollbar { display: none; }
   .chips.scroll .chip { flex: none; }
   .empty-day { margin: 0 0 4px; color: var(--ef-text2); font-size: 0.93em; }
+  /* Own note of a day (0.6.2): above the recipes, no photo, no servings. */
+  .day-head .note-btn svg.i { color: var(--ef-text2); }
+  .day-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: calc(100% - 10px);
+    min-height: 44px;
+    margin: 0 10px 6px 0;
+    padding: 10px 12px;
+    border: 1px dashed var(--ef-divider);
+    border-radius: 8px;
+    background: var(--ef-tint);
+    text-align: start;
+    line-height: 1.35;
+  }
+  .day-note:hover { background: var(--ef-hover); }
+  .day-note svg.i { margin-top: 1px; color: var(--ef-primary); }
+  .day-note-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-style: italic; }
+  .note-form { display: flex; flex-direction: column; gap: 4px; }
+  .note-count { margin: 0 12px; color: var(--ef-text2); font-size: 0.85em; text-align: end; }
+  .note-count.full { color: var(--ef-error); }
+  .dlg-foot .note-delete { margin-inline-end: auto; }
   .entries { margin: 0; padding: 0; list-style: none; }
   .entry { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .entry + .entry { border-top: 1px solid var(--ef-divider); }

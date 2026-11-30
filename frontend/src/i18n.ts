@@ -329,6 +329,19 @@ const de = {
   move_plan_again: "Neu einplanen",
   move_wait: "Einen Moment, die Portionen werden noch gespeichert.",
   move_undo_wait: "Einen Moment, gleich wird zurückgeschoben.",
+  note_label: "Notiz",
+  note_title: "Notiz für {day}",
+  note_hint: "Eine Zeile für den Tag, z. B. „Wir essen auswärts“. Sie steht nur hier im Wochenplan.",
+  note_placeholder: "Notiz für den Tag",
+  note_count: "{n} von {max} Zeichen",
+  note_too_long: "{n} von {max} Zeichen, bitte kürzen",
+  note_add_day: "Notiz für {day} schreiben",
+  note_edit_day: "Notiz für {day} ändern",
+  note_delete: "Löschen",
+  note_saved: "Notiz gespeichert",
+  note_deleted: "Notiz gelöscht",
+  note_restored: "Notiz wiederhergestellt",
+  note_failed: "Die Notiz wurde nicht gespeichert: {message}",
 };
 
 export type Strings = typeof de;
@@ -663,6 +676,19 @@ const en: Strings = {
   move_plan_again: "Plan again",
   move_wait: "One moment, the servings are still being saved.",
   move_undo_wait: "One moment, it will be moved back right after.",
+  note_label: "Note",
+  note_title: "Note for {day}",
+  note_hint: "One line for the day, e.g. “We eat out”. It is shown only here in the week plan.",
+  note_placeholder: "Note for the day",
+  note_count: "{n} of {max} characters",
+  note_too_long: "{n} of {max} characters, please shorten it",
+  note_add_day: "Write a note for {day}",
+  note_edit_day: "Change the note for {day}",
+  note_delete: "Delete",
+  note_saved: "Note saved",
+  note_deleted: "Note deleted",
+  note_restored: "Note restored",
+  note_failed: "The note was not saved: {message}",
 };
 
 export type Lang = "de" | "en";

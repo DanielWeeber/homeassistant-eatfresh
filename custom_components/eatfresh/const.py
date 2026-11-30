@@ -7,7 +7,7 @@ from typing import Final
 
 DOMAIN: Final = "eatfresh"
 NAME: Final = "EatFresh"
-VERSION: Final = "0.6.1"
+VERSION: Final = "0.6.2"
 
 REPOSITORY_URL: Final = "https://github.com/DanielWeeber/homeassistant-eatfresh"
 USER_AGENT: Final = f"EatFresh/{VERSION} (+{REPOSITORY_URL})"
@@ -43,7 +43,8 @@ STORAGE_VERSION: Final = 1
 # 1.5: EatFresh 0.5.0 adds list_exact (exact pack counts of the list), the
 #      optional smaller Picnic product ("small") in picnic_map and picnic_sent,
 #      shop_done (entries ticked off) and shop_departments (own groups).
-STORAGE_MINOR_VERSION: Final = 5
+# 1.6: EatFresh 0.6.2 adds planner_notes (own note per day of the meal plan).
+STORAGE_MINOR_VERSION: Final = 6
 STORAGE_KEY: Final = "eatfresh.favorites"
 STORAGE_SAVE_DELAY: Final = 2
 

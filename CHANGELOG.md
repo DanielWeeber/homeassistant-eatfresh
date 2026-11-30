@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 (2026-11-30)
+
+- Week plan: a note per day. Every day card has a "Note" button for one line of your own (at most 120 characters, with a counter), shown at the top of the day; it may stand next to recipes, and a day with only a note no longer looks empty. "Delete" can be taken back with "Undo". Moving a recipe leaves notes where they are. Line breaks and runs of spaces become one space; 120 characters count like the core (an emoji is one). A new note for a day more than 60 days back is refused (`invalid_format`); deleting always works.
+- Notes stay in EatFresh only: nothing goes to KitchenOwl, the calendar, the sensor or `eatfresh.get_planner`. Store version 1.6 (`planner_notes`); notes for days more than 60 days ago are dropped when saving. Going back to 0.6.1 still loads the file, but the notes are lost with the next save.
+- `eatfresh/planner` additionally returns `notes` (`{date: text}`) for the requested week. New WebSocket command `eatfresh/planner/note` (`date`, `text`; an empty text deletes).
+
 ## 0.6.1 (2026-11-30)
 
 - Week plan: "Move to another day …" in the menu of an entry with a day (days of the shown and the next week, or a date), with "Undo". The servings stay, the shopping list is not touched; another recipe may be on the target day. New WebSocket command `eatfresh/planner/move` (`kitchenowl_id`, `from_date`, `to_date`). KitchenOwl has no way to change the day (measured: no PATCH/PUT), so the entry is created on the new day first and then removed from the old one, under the same lock as the servings; if removing fails, the new entry is taken out again (at worst the recipe stays on both days, never lost); `plan_entry_lost` only if both are gone and planning again fails. New error code `already_planned` (the recipe is already on the target day); `unscheduled_entry` also applies to moving. KitchenOwl's recipe history shows a move as added and removed. Planning and taking off a recipe (panel and the actions `plan_recipe`, `unplan_recipe`) now wait while a move or a change of servings runs.

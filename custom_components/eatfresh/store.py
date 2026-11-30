@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections import OrderedDict
 from collections.abc import Iterable, Mapping
@@ -45,6 +46,11 @@ _LOGGER = logging.getLogger(__name__)
 # Limits of the memory of ingredients: beyond them nothing new is remembered.
 MAX_REMEMBERED_ITEMS = 300
 MAX_REMEMBERED_RECIPES = 3000
+# Notes of the meal plan (0.6.2): one line per day, kept 60 days after it.
+MAX_PLANNER_NOTE = 120
+MAX_PLANNER_NOTES = 1000
+PLANNER_NOTE_KEEP_DAYS = 60
+_NOTE_BREAKS = re.compile(r"[\x00-\x1f\x7f\u0085\u2028\u2029]")
 # A recipe is forgotten once it has been in no recipe list for this long.
 FORGET_RECIPE_AFTER = timedelta(days=30)
 
@@ -79,6 +85,8 @@ class _EatFreshStore(Store[dict[str, Any]]):
         ticked off (``shop_done``) and the own groups of ingredients
         (``shop_departments``). The optional smaller product (``small``) in
         ``picnic_map`` and ``picnic_sent`` needs no change of older data.
+        1.6 (EatFresh 0.6.2) adds the notes of the meal plan days
+        (``planner_notes``).
         """
         data = dict(old_data or {})
         if old_major_version == 1 and old_minor_version < 2:
@@ -93,6 +101,8 @@ class _EatFreshStore(Store[dict[str, Any]]):
             data.setdefault("list_exact", {})
             data.setdefault("shop_done", {})
             data.setdefault("shop_departments", {})
+        if old_major_version == 1 and old_minor_version < 6:
+            data.setdefault("planner_notes", {})
         return data
 
 
@@ -205,6 +215,26 @@ class ShopDone(TypedDict):
     at: str
 
 
+class PlannerNote(TypedDict):
+    """The own note of a day of the meal plan (0.6.2).
+
+    ``text`` is one line of at most :data:`MAX_PLANNER_NOTE` characters,
+    ``updated`` when it was last written (ISO time, UTC).
+    """
+
+    text: str
+    updated: str
+
+
+def clean_note(text: str) -> str:
+    """Return a note as it is kept: one line, trimmed.
+
+    Line breaks (and other control characters) become spaces, and each run
+    of white space becomes a single space.
+    """
+    return " ".join(_NOTE_BREAKS.sub(" ", str(text)).split())
+
+
 def picnic_key(name: str) -> str:
     """Return the key of an ingredient: lower case, single spaces."""
     return " ".join(str(name).split()).lower()
@@ -245,6 +275,7 @@ class FavoritesStore:
         self._list_exact: dict[str, ListExact] = {}
         self._shop_done: dict[str, ShopDone] = {}
         self._shop_departments: dict[str, str] = {}
+        self._planner_notes: dict[str, PlannerNote] = {}
 
     async def async_load(self) -> None:
         """Load the favorites and hidden recipes from disk.
@@ -318,6 +349,7 @@ class FavoritesStore:
         self._shop_departments = dict(
             list(self._shop_departments.items())[-MAX_SHOP_DEPARTMENTS:]
         )
+        self._planner_notes = _planner_notes(_section(data, "planner_notes"))
         self._ingredients = {}
         for key, value in _section(data, "ingredients").items():
             if not str(key).isdigit() or not isinstance(value, list):
@@ -373,6 +405,7 @@ class FavoritesStore:
             "ingredient_meta": {
                 key: dict(value) for key, value in self._ingredient_meta.items()
             },
+            "planner_notes": self._kept_planner_notes(),
         }
 
     async def async_save_now(self) -> None:
@@ -694,6 +727,71 @@ class FavoritesStore:
             self._week_list_done.pop(old, None)
         self._schedule_save()
         return when
+
+    # ----- notes of the meal plan (0.6.2) --------------------------------
+
+    @callback
+    def planner_notes(self, days: Iterable[date]) -> dict[str, str]:
+        """Return the notes of some days as ``{YYYY-MM-DD: text}``."""
+        notes: dict[str, str] = {}
+        for day in days:
+            key = day.isoformat()
+            if (note := self._planner_notes.get(key)) is not None:
+                notes[key] = note["text"]
+        return notes
+
+    @callback
+    def planner_note(self, day: date) -> str | None:
+        """Return the note of a day or None."""
+        note = self._planner_notes.get(day.isoformat())
+        return None if note is None else note["text"]
+
+    @callback
+    def async_set_planner_note(self, day: date, text: str) -> bool:
+        """Write the note of a day; an empty text removes it.
+
+        The text is cleaned with :func:`clean_note` and must then have at
+        most :data:`MAX_PLANNER_NOTE` characters. A day more than 60 days
+        before today takes no new note (it would be dropped at the next
+        save); removing one is always allowed. Both raise ValueError.
+        Returns True if something changed.
+        """
+        clean = clean_note(text)
+        if len(clean) > MAX_PLANNER_NOTE:
+            raise ValueError(f"A note has at most {MAX_PLANNER_NOTE} characters")
+        key = day.isoformat()
+        if clean and key < _note_limit():
+            raise ValueError(
+                f"A note is kept only up to {PLANNER_NOTE_KEEP_DAYS} days back"
+            )
+        if not clean:
+            if self._planner_notes.pop(key, None) is None:
+                return False
+            self._schedule_save()
+            return True
+        old = self._planner_notes.get(key)
+        if old is not None and old["text"] == clean:
+            return False
+        self._planner_notes[key] = {
+            "text": clean,
+            "updated": dt_util.utcnow().isoformat(),
+        }
+        if len(self._planner_notes) > MAX_PLANNER_NOTES:
+            # Far beyond any real use: the earliest days go first.
+            self._planner_notes = dict(
+                sorted(self._planner_notes.items())[-MAX_PLANNER_NOTES:]
+            )
+        self._schedule_save()
+        return True
+
+    @callback
+    def _kept_planner_notes(self) -> dict[str, dict[str, str]]:
+        """Drop notes of days more than 60 days before today; return the rest."""
+        limit = _note_limit()
+        self._planner_notes = {
+            key: note for key, note in self._planner_notes.items() if key >= limit
+        }
+        return {key: dict(note) for key, note in self._planner_notes.items()}
 
     # ----- Picnic -------------------------------------------------------
 
@@ -1344,6 +1442,35 @@ def _picnic_sent(value: Any) -> PicnicSent | None:
     if isinstance(value.get("description"), str):
         mark["description"] = value["description"]
     return mark
+
+
+def _note_limit() -> str:
+    """Return the earliest day (``YYYY-MM-DD``) a note is kept for."""
+    return (dt_util.now().date() - timedelta(days=PLANNER_NOTE_KEEP_DAYS)).isoformat()
+
+
+def _planner_note(value: Any) -> PlannerNote | None:
+    """Return a stored note if it has the right shape, cleaned, else None."""
+    if not isinstance(value, dict):
+        return None
+    text = value.get("text")
+    if not isinstance(text, str):
+        return None
+    clean = clean_note(text)[:MAX_PLANNER_NOTE]
+    if not clean:
+        return None
+    updated = value.get("updated")
+    return {"text": clean, "updated": updated if isinstance(updated, str) else ""}
+
+
+def _planner_notes(section: Mapping[Any, Any]) -> dict[str, PlannerNote]:
+    """Return the stored notes of the meal plan that have the right shape."""
+    notes = {
+        str(key): note
+        for key, value in section.items()
+        if _is_iso_date(key) and (note := _planner_note(value)) is not None
+    }
+    return dict(sorted(notes.items())[-MAX_PLANNER_NOTES:])
 
 
 def _section(data: dict[str, Any], name: str) -> dict[Any, Any]:

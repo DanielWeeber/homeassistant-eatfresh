@@ -63,6 +63,7 @@ from .runtime import (
     get_runtime_data,
     today,
 )
+from .store import MAX_PLANNER_NOTE, clean_note
 from .suggestions import DEFAULT_SUGGESTIONS, MAX_SUGGESTIONS
 
 _LOGGER = logging.getLogger(__name__)
@@ -105,6 +106,22 @@ def _iso_date(value: Any) -> date:
                 f"Expected a day in the years {MIN_PLANNER_YEAR} to {MAX_PLANNER_YEAR}"
             )
     raise vol.Invalid("Expected a date as YYYY-MM-DD")
+
+
+def _note_text(value: Any) -> str:
+    """Validate the text of a day note: one line, trimmed, at most 120 chars.
+
+    Line breaks become spaces; an empty text (after trimming) removes the
+    note.
+    """
+    if not isinstance(value, str):
+        raise vol.Invalid("Expected a text")
+    if len(value) > 4 * MAX_PLANNER_NOTE:
+        raise vol.Invalid(f"A note has at most {MAX_PLANNER_NOTE} characters")
+    clean = clean_note(value)
+    if len(clean) > MAX_PLANNER_NOTE:
+        raise vol.Invalid(f"A note has at most {MAX_PLANNER_NOTE} characters")
+    return clean
 
 
 type Handler = Callable[
@@ -222,6 +239,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_planner_remove,
         ws_planner_set_servings,
         ws_planner_move,
+        ws_planner_note,
         ws_planner_shopping_list,
         ws_shopping,
         ws_picnic_search,
@@ -658,6 +676,8 @@ def _week_result(
 
     ``shopping_list_at`` is when the week went to the shopping list (ISO
     time, UTC) or None. ``default_servings`` is the option of the entry.
+    ``notes`` holds the own notes of the days of the week (``{date: text}``,
+    0.6.2); they live only in EatFresh.
     """
     default = data.default_servings
     return {
@@ -675,6 +695,7 @@ def _week_result(
         "unscheduled": [
             _planner_item(hass, entry, default) for entry in week.unscheduled
         ],
+        "notes": data.planner_notes(day for day, _entries in week.days),
     }
 
 
@@ -775,6 +796,36 @@ async def ws_planner_move(
     await data.async_planner_move(
         msg["kitchenowl_id"], msg["from_date"], msg["to_date"]
     )
+    connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/planner/note",
+        vol.Required("date"): _iso_date,
+        vol.Required("text"): _note_text,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_planner_note(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Write the own note of a day; an empty text removes it (0.6.2).
+
+    One note per day, one line of at most 120 characters. Only in EatFresh:
+    nothing goes to KitchenOwl, the calendar and the sensor stay. A note for
+    a day more than 60 days back is refused (``invalid_format``); removing
+    one is always allowed.
+    """
+    try:
+        data.async_set_planner_note(msg["date"], msg["text"])
+    except ValueError as err:
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
+        return
     connection.send_result(msg["id"], {})
 
 

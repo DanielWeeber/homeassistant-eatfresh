@@ -17,6 +17,7 @@ import {
   mdiClockOutline,
   mdiClose,
   mdiCloudOffOutline,
+  mdiDeleteOutline,
   mdiDotsVertical,
   mdiEyeOffOutline,
   mdiEyeOutline,
@@ -28,6 +29,9 @@ import {
   mdiMagnify,
   mdiMenu,
   mdiMinus,
+  mdiNoteEditOutline,
+  mdiNotePlusOutline,
+  mdiNoteTextOutline,
   mdiOpenInNew,
   mdiPlus,
   mdiRefresh,
@@ -150,7 +154,9 @@ type Dialog =
   /** Menu of a plan entry with a day (0.6.1). */
   | { kind: "entry_menu"; entry: PlannerEntry; date: string }
   /** Move a plan entry to another day (0.6.1); `week` is the Monday shown when it opened. */
-  | { kind: "move"; entry: PlannerEntry; date: string; week: string; invalid?: "invalid" | "same" };
+  | { kind: "move"; entry: PlannerEntry; date: string; week: string; invalid?: "invalid" | "same" }
+  /** The own note of a day (0.6.2); `original` is the note when the dialog opened, or null. */
+  | { kind: "note"; date: string; text: string; original: string | null; busy: boolean; error: string };
 
 const WIDE_MIN = 600;
 const ROOMY_MIN = 960;
@@ -169,6 +175,16 @@ const SERVINGS_MIN = 1;
 const SERVINGS_MAX = 99;
 const KO_SERVINGS_MS = 250;
 const PLAN_SERVINGS_MS = 400;
+/** A note of a day (0.6.2): one line of at most 120 characters (`eatfresh/planner/note`). */
+const NOTE_MAX = 120;
+/** As the core keeps a note: line breaks, control characters and runs of white space become one space, trimmed. */
+const cleanNote = (s: string) =>
+  s
+    .replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+/** Length as the core counts it: code points, not UTF-16 units (an emoji is one). */
+const noteLength = (s: string) => [...s].length;
 /** `rest` and `main_unit_quantity` of `eatfresh/picnic/search`: at most 30 characters. */
 const REST_MAX = 30;
 
@@ -1501,6 +1517,119 @@ export class EatFreshPanel extends LitElement {
     } catch (err) {
       this._insertEntry(date, entry);
       this._showToast(this._t("remove_failed", { message: this._err(err) }), "error");
+    }
+  }
+
+  // ---- note of a day (0.6.2)
+
+  private _openNote(date: string): void {
+    const original = this._planner?.notes?.[date] ?? null;
+    this._dialog = { kind: "note", date, text: original ?? "", original, busy: false, error: "" };
+  }
+
+  /**
+   * Put a note into the week shown (null removes it) at once. A read of the week still on its way (for
+   * example the quiet one after servings) would bring the old notes back: it is dropped (new number) and
+   * the week is read again, quietly, with the note in it.
+   */
+  private _setNoteLocal(date: string, text: string | null): void {
+    const p = this._planner;
+    if (p && p.days.some((d) => d.date === date)) {
+      const notes = { ...(p.notes ?? {}) };
+      if (text) notes[date] = text;
+      else delete notes[date];
+      this._planner = { ...p, notes };
+    }
+    this._plannerSeq++;
+    this._plannerStale = true;
+    if (this._view.name === "planner") void this._loadPlanner();
+  }
+
+  /** The open note dialog of `date`, if it is still open. */
+  private _noteDialog(date: string): (Dialog & { kind: "note" }) | undefined {
+    const d = this._dialog;
+    return d?.kind === "note" && d.date === date ? d : undefined;
+  }
+
+  private async _saveNote(d: Dialog & { kind: "note" }): Promise<void> {
+    if (d.busy) return;
+    const text = cleanNote(d.text);
+    if (!text) {
+      // An empty note removes the one there was.
+      if (d.original) void this._deleteNote(d);
+      else this._dialog = undefined;
+      return;
+    }
+    if (text === d.original) {
+      this._dialog = undefined;
+      return;
+    }
+    if (noteLength(text) > NOTE_MAX) return;
+    this._dialog = { ...d, busy: true, error: "" };
+    try {
+      await this._ws({ type: "eatfresh/planner/note", date: d.date, text });
+      this._setNoteLocal(d.date, text);
+      if (this._noteDialog(d.date)) this._dialog = undefined;
+      this._showToast(this._t("note_saved"), "ok");
+      await this._focusNote(d.date);
+    } catch (err) {
+      this._noteFailed(d.date, err);
+    }
+  }
+
+  private async _deleteNote(d: Dialog & { kind: "note" }): Promise<void> {
+    const old = d.original;
+    if (d.busy || !old) return;
+    this._dialog = { ...d, busy: true, error: "" };
+    try {
+      await this._ws({ type: "eatfresh/planner/note", date: d.date, text: "" });
+      this._setNoteLocal(d.date, null);
+      if (this._noteDialog(d.date)) this._dialog = undefined;
+      this._showToast(this._t("note_deleted"), "ok", {
+        action: { label: this._t("undo"), run: () => void this._restoreNote(d.date, old) },
+        ms: UNDO_MS,
+      });
+      await this._focusNote(d.date, true);
+    } catch (err) {
+      this._noteFailed(d.date, err);
+    }
+  }
+
+  /** "Undo" of a deleted note: write it again. */
+  private async _restoreNote(date: string, text: string): Promise<void> {
+    try {
+      await this._ws({ type: "eatfresh/planner/note", date, text });
+      this._setNoteLocal(date, text);
+      this._showToast(this._t("note_restored"), "ok");
+      await this._focusNote(date);
+    } catch (err) {
+      this._showToast(this._t("note_failed", { message: this._err(err) }), "error");
+    }
+  }
+
+  private _noteFailed(date: string, err: unknown): void {
+    const message = this._t("note_failed", { message: this._err(err) });
+    const open = this._noteDialog(date);
+    if (open) this._dialog = { ...open, busy: false, error: message };
+    else this._showToast(message, "error");
+  }
+
+  /**
+   * After the dialog closes, focus the note of the day (or its button when the note is gone). After a
+   * delete the toast's "Undo" comes first. Nothing happens when another dialog is open meanwhile.
+   */
+  private async _focusNote(date: string, toastFirst = false): Promise<void> {
+    await this.updateComplete;
+    const root = this.shadowRoot;
+    if (!root || this._dialog) return;
+    const day = [`.day-note[data-date="${date}"]`, `.note-btn[data-date="${date}"]`];
+    const order = toastFirst ? [".toast .toast-action", ...day] : [...day, ".toast .toast-action"];
+    for (const sel of order) {
+      const el = root.querySelector<HTMLElement>(sel);
+      if (el) {
+        el.focus();
+        return;
+      }
     }
   }
 
@@ -3233,14 +3362,28 @@ export class EatFreshPanel extends LitElement {
       <div class="days">
         ${data.days.map((day) => {
           const isToday = day.date === now;
+          const note = data.notes?.[day.date];
+          const long = formatDay(this._lang, day.date);
           return html`<section class="day ${isToday ? "today" : ""}" aria-current=${isToday ? "date" : "false"}>
             <header class="day-head">
               <h3>
                 <span class="wd">${weekdayName(this._lang, day.date)}</span>
                 <span class="dt">${formatDay(this._lang, day.date, "short").replace(/^[^\d]+/, "")}</span>
                 ${isToday ? html`<span class="today-badge">${this._t("planner_today")}</span>` : nothing}
-                ${day.entries.length ? nothing : html`<span class="empty-inline">${this._t("planner_empty_day")}</span>`}
+                ${day.entries.length || note
+                  ? nothing
+                  : html`<span class="empty-inline">${this._t("planner_empty_day")}</span>`}
               </h3>
+              <button
+                class="icon-btn note-btn"
+                data-date=${day.date}
+                aria-label=${this._t(note ? "note_edit_day" : "note_add_day", { day: long })}
+                title=${this._t(note ? "note_edit_day" : "note_add_day", { day: long })}
+                aria-haspopup="dialog"
+                @click=${() => this._openNote(day.date)}
+              >
+                ${icon(note ? mdiNoteEditOutline : mdiNotePlusOutline)}
+              </button>
               <button
                 class="icon-btn add"
                 aria-label=${this._t("planner_add", { day: formatDay(this._lang, day.date) })}
@@ -3250,6 +3393,18 @@ export class EatFreshPanel extends LitElement {
                 ${icon(mdiPlus)}
               </button>
             </header>
+            ${note
+              ? html`<button
+                  class="day-note"
+                  data-date=${day.date}
+                  title=${this._t("note_edit_day", { day: long })}
+                  aria-haspopup="dialog"
+                  @click=${() => this._openNote(day.date)}
+                >
+                  ${icon(mdiNoteTextOutline, "i s")}<span class="sr">${this._t("note_label")}: </span
+                  ><span class="day-note-text">${note}</span>
+                </button>`
+              : nothing}
             ${day.entries.length
               ? html`<ul class="entries">${day.entries.map((e) => this._renderEntry(e, day.date))}</ul>`
               : nothing}
@@ -3979,6 +4134,8 @@ export class EatFreshPanel extends LitElement {
         return d.entry.name;
       case "move":
         return this._t("move_title", { name: d.entry.name });
+      case "note":
+        return this._t("note_title", { day: formatDay(this._lang, d.date) });
     }
   }
 
@@ -4020,6 +4177,8 @@ export class EatFreshPanel extends LitElement {
         return this._renderEntryMenu(d);
       case "move":
         return this._renderMoveDialog(d);
+      case "note":
+        return this._renderNoteDialog(d);
     }
   }
 
@@ -4164,6 +4323,55 @@ export class EatFreshPanel extends LitElement {
         ${icon(mdiClose)}<span>${this._t("planner_remove", { name: d.entry.name })}</span>
       </button>
     </div>`);
+  }
+
+  /** Note of a day (0.6.2): one line, counter, "Save" and, for a note there is, "Delete". */
+  private _renderNoteDialog(d: Dialog & { kind: "note" }): TemplateResult {
+    const used = noteLength(cleanNote(d.text));
+    const over = used > NOTE_MAX;
+    return this._dialogFrame(
+      html`<p class="dlg-hint">${this._t("note_hint")}</p>
+        <form
+          class="note-form"
+          novalidate
+          @submit=${(e: Event) => {
+            e.preventDefault();
+            void this._saveNote(d);
+          }}
+        >
+          <label class="field">
+            ${icon(mdiNoteTextOutline)}
+            <span class="sr">${this._t("note_label")}</span>
+            <input
+              type="text"
+              enterkeyhint="done"
+              autocomplete="off"
+              .value=${live(d.text)}
+              placeholder=${this._t("note_placeholder")}
+              aria-describedby="note-count"
+              aria-invalid=${d.error || over ? "true" : "false"}
+              ?readonly=${d.busy}
+              @input=${(e: Event) => {
+                const cur = this._noteDialog(d.date);
+                if (cur) this._dialog = { ...cur, text: (e.target as HTMLInputElement).value, error: "" };
+              }}
+            />
+          </label>
+          <p id="note-count" class="note-count ${used >= NOTE_MAX ? "full" : ""}">
+            ${this._t(over ? "note_too_long" : "note_count", { n: used, max: NOTE_MAX })}
+          </p>
+        </form>
+        ${d.error ? html`<p class="error-text" role="alert">${d.error}</p>` : nothing}`,
+      html`${d.original
+          ? html`<button class="btn note-delete" ?disabled=${d.busy} @click=${() => void this._deleteNote(d)}>
+              ${icon(mdiDeleteOutline)}<span>${this._t("note_delete")}</span>
+            </button>`
+          : nothing}
+        <button class="btn" @click=${() => (this._dialog = undefined)}>${this._t("cancel")}</button>
+        <button class="btn primary note-save" ?disabled=${d.busy || over} @click=${() => void this._saveNote(d)}>
+          ${icon(mdiCheck)}<span>${this._t("save")}</span>
+        </button>`,
+    );
   }
 
   /** Days of the week shown and the next one as buttons, plus a date field (0.6.1). */

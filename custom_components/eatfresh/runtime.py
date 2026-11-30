@@ -1715,6 +1715,20 @@ class EatFreshData:
         """Return when the week of a day went to the shopping list, or None."""
         return self.store.week_list_time(week_start_of(week_start))
 
+    @callback
+    def planner_notes(self, days: Iterable[date]) -> dict[str, str]:
+        """Return the own notes of some days of the meal plan (0.6.2)."""
+        return self.store.planner_notes(days)
+
+    @callback
+    def async_set_planner_note(self, day: date, text: str) -> bool:
+        """Write or (empty text) remove the note of a day; only in EatFresh.
+
+        Nothing goes to KitchenOwl; the calendar and the sensor stay as
+        they are. Raises ValueError for a text that is too long.
+        """
+        return self.store.async_set_planner_note(day, text)
+
     async def _async_refresh_planner(self) -> None:
         """Refresh the calendar and the sensor after a change."""
         if self.coordinator is not None:

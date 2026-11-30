@@ -152,6 +152,8 @@ export interface PlannerResponse {
   shopping_list_at?: string | null;
   /** Option of the integration (0.5.0). */
   default_servings?: number;
+  /** Own notes of the days of this week, `{date: text}` (0.6.2). */
+  notes?: Record<string, string>;
 }
 
 export interface WeekShoppingResponse {

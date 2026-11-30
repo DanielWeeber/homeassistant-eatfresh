@@ -72,6 +72,8 @@ KitchenOwl ändert die Zahl eines vorhandenen Eintrags nicht direkt. Deshalb nim
 
 Verschieben: Im Menü eines Eintrags mit Tag führt „Auf anderen Tag …“ zu den Tagen dieser und der nächsten Woche, dazu ein Datumsfeld. Ein Tipp verschiebt, die Portionen bleiben, die Einkaufsliste bleibt unberührt, „Rückgängig“ verschiebt zurück. Am Zieltag darf schon ein anderes Rezept stehen. Steht dasselbe Rezept dort schon oder zusätzlich „Ohne Tag“, verschiebt EatFresh nicht. KitchenOwl kann den Tag nicht direkt ändern: EatFresh legt den Eintrag am neuen Tag an und nimmt ihn am alten heraus, im Verlauf von KitchenOwl steht das als neu geplant und entfernt. Geht dabei etwas schief, bleibt der Eintrag am alten Tag (im ungünstigsten Fall steht er an beiden Tagen, verloren geht er nie still).
 
+Notiz: Im Reiter „Wochenplan“ hat jeder Tag einen Knopf „Notiz“ für eine eigene Zeile (höchstens 120 Zeichen), z. B. wenn ihr auswärts esst. Sie darf neben Rezepten stehen. Die Notiz steht nur in EatFresh (nicht in KitchenOwl, im Kalender oder im Sensor); „Löschen“ lässt sich mit „Rückgängig“ zurücknehmen.
+
 ### Einkauf
 
 Der Reiter „Einkauf“ zeigt die Einkaufsliste aus KitchenOwl, in Kategorien sortiert und zum Abhaken. Wer bei Picnic einkauft, kann von dort außerdem Produkte in den Picnic-Warenkorb legen.
@@ -229,6 +231,8 @@ Every entry with a day has its own servings and a small counter with **−** and
 KitchenOwl does not change the number of an existing entry directly. So EatFresh takes the entry out and creates it again with the new number. If creating fails, the entry comes back with the old number. If that fails too, EatFresh says the entry is missing, and you plan the recipe again. If the same recipe is in the plan under "No day" as well, the servings cannot be changed, because KitchenOwl would remove the entry without a day. Plan it on a day first or take it out.
 
 Moving: in the menu of an entry with a day, "Move to another day …" shows the days of this and the next week and a date field. One tap moves it; the servings stay, the shopping list is not touched, "Undo" moves it back. Another recipe may already be on the target day. If the same recipe is already there or also under "No day", EatFresh does not move it. KitchenOwl cannot change the day directly: EatFresh creates the entry on the new day and takes it off the old one, which KitchenOwl's history shows as planned and removed. If something fails, the entry stays on the old day (at worst it is on both days; it is never lost silently).
+
+Note: in the "Week plan" tab every day has a "Note" button for one line of your own (at most 120 characters), for example when you eat out. It may stand next to recipes. The note stays in EatFresh only (not in KitchenOwl, the calendar or the sensor); "Delete" can be taken back with "Undo".
 
 ### Shopping
 
