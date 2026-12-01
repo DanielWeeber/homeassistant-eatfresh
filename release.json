@@ -1,0 +1,15 @@
+{
+  "version": "0.6.3",
+  "date": "2026-12-01",
+  "surface_only": false,
+  "core_changed": true,
+  "storage_version": "1.6",
+  "storage_changed": false,
+  "new_requirements": [],
+  "new_outbound_hosts": [],
+  "new_services": [],
+  "new_ws_commands": [],
+  "new_entities": ["sensor.eatfresh_version"],
+  "kitchenowl_rights_changed": false,
+  "summary": "Adds a diagnostic Version sensor, a release workflow that publishes the GitHub release once all checks are green, and pins the Node version of the panel build."
+}

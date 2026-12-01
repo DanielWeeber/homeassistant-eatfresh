@@ -282,6 +282,20 @@
             "name": "Week"
           }
         }
+      },
+      "version": {
+        "name": "Version",
+        "state_attributes": {
+          "storage_version": {
+            "name": "Store version"
+          },
+          "planner_fetch_ok": {
+            "name": "Last meal plan fetch worked"
+          },
+          "started": {
+            "name": "Started"
+          }
+        }
       }
     }
   }

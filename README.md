@@ -103,6 +103,8 @@ Das Gerät „EatFresh“ hat zwei Entitäten:
 
 EatFresh holt den Essensplan jede Minute (einstellbar unter **Konfigurieren**) und sofort nach jeder Änderung in EatFresh. Eine Änderung in der KitchenOwl-App ist so nach etwa einer Minute in Kalender, Sensor und Karten zu sehen. Jeder Abgleich ist eine einzige Anfrage an KitchenOwl. Ist KitchenOwl nicht erreichbar, sind beide Entitäten nicht verfügbar. Lehnt KitchenOwl den Zugangsschlüssel ab, fragt Home Assistant nach einem neuen.
 
+Zur Diagnose gibt es den Sensor `sensor.eatfresh_version` (unter Diagnose am Gerät EatFresh): Sein Zustand ist die installierte Version. Die Attribute nennen die Speicher-Version, ob der letzte Abruf des Essensplans geklappt hat, und die Startzeit.
+
 ### Karten fürs Dashboard
 
 EatFresh lädt zwei Karten automatisch auf allen Dashboards. Antippen öffnet das Rezept in EatFresh.
@@ -157,6 +159,10 @@ sequence:
             {% for item in plan.entries %}{{ item.date }}: {{ item.name }} ({{ item.servings }})
             {% endfor %}
 ```
+
+### Für Entwickler
+
+Release: Version in `manifest.json` und `const.py` setzen, den Abschnitt `## X.Y.Z (Datum)` in `CHANGELOG.md` ergänzen, `release.json` anpassen, nach `main` schieben und danach den Tag `vX.Y.Z` schieben. Der Workflow `release.yaml` veröffentlicht das GitHub-Release, sobald `pytest`, `panel`, `hassfest` und `hacs` grün sind. Ist ein geplanter Lauf von `hassfest` oder `hacs` am selben Commit rot: den Lauf neu starten und den Workflow danach von Hand mit dem Tag wiederholen. Bau des Panels: Node-Version aus `frontend/.nvmrc`, dann `npm ci` und `npm run build` im Ordner `frontend`. Die gebauten Dateien müssen dabei unverändert bleiben.
 
 ### Lizenz
 
@@ -263,6 +269,8 @@ The device "EatFresh" has two entities:
 
 EatFresh fetches the meal plan every minute (adjustable under **Configure**) and right after every change made in EatFresh. A change made in the KitchenOwl app shows up in the calendar, the sensor and the cards after about a minute. Each fetch is a single request to KitchenOwl. If KitchenOwl cannot be reached, both entities are unavailable. If KitchenOwl rejects the access token, Home Assistant asks for a new one.
 
+For diagnostics there is the sensor `sensor.eatfresh_version` (under Diagnostic on the EatFresh device): its state is the installed version. The attributes give the store version, whether the last fetch of the meal plan worked, and the start time.
+
 ### Dashboard cards
 
 EatFresh loads two cards on all dashboards automatically. Tapping a recipe opens it in EatFresh.
@@ -317,6 +325,10 @@ sequence:
             {% for item in plan.entries %}{{ item.date }}: {{ item.name }} ({{ item.servings }})
             {% endfor %}
 ```
+
+### For developers
+
+Release: set the version in `manifest.json` and `const.py`, add the section `## X.Y.Z (date)` to `CHANGELOG.md`, update `release.json`, push to `main` and then push the tag `vX.Y.Z`. The workflow `release.yaml` publishes the GitHub release once `pytest`, `panel`, `hassfest` and `hacs` are green. If a scheduled run of `hassfest` or `hacs` on the same commit is red, re-run that run and then start the workflow again by hand with the tag. Panel build: Node version from `frontend/.nvmrc`, then `npm ci` and `npm run build` in the `frontend` folder. The built files must stay unchanged.
 
 ### License
 

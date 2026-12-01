@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3 (2026-12-01)
+
+- New diagnostic sensor Version (`sensor.eatfresh_version`): the state is the version of EatFresh; attributes `storage_version` (store version, "1.6"), `planner_fetch_ok` (whether the last fetch of the meal plan worked) and `started` (when the entry was set up, ISO time). No extra request; it follows the meal plan fetch and stays available when a fetch fails.
+- Releases publish themselves: pushing a tag `vX.Y.Z` runs `.github/workflows/release.yaml`. It waits up to 5 minutes for the tag commit to reach `main`, checks that `manifest.json` has the version, waits 90 s and then up to 40 minutes for the checks `pytest`, `panel`, `hassfest` and `hacs` (the newest run of each must be green; an older failed run that was re-run green does not block), and publishes the release "EatFresh X.Y.Z" with this section of the changelog. A published release is left alone, a draft or pre-release stops the run; `workflow_dispatch` with `tag` runs it again.
+- The panel build uses the Node version from `frontend/.nvmrc` (24). New `release.json` describes each release for automated checks. The version in `pyproject.toml` is fixed at 0; the version lives in `manifest.json`. No change in behaviour, no new store version.
+
 ## 0.6.2 (2026-11-30)
 
 - Week plan: a note per day. Every day card has a "Note" button for one line of your own (at most 120 characters, with a counter), shown at the top of the day; it may stand next to recipes, and a day with only a note no longer looks empty. "Delete" can be taken back with "Undo". Moving a recipe leaves notes where they are. Line breaks and runs of spaces become one space; 120 characters count like the core (an emoji is one). A new note for a day more than 60 days back is refused (`invalid_format`); deleting always works.

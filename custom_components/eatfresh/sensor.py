@@ -1,4 +1,4 @@
-"""Sensor "Today": the meals planned for today."""
+"""Sensors: "Today" (the meals planned for today) and "Version" (diagnostic)."""
 
 from __future__ import annotations
 
@@ -6,11 +6,14 @@ from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.util import dt as dt_util
 
-from .const import WEEK_DAYS
+from .const import STORAGE_MINOR_VERSION, STORAGE_VERSION, VERSION, WEEK_DAYS
+from .coordinator import PlannerCoordinator
 from .entity import EatFreshEntity
 from .image_proxy import sign_photo
 from .portions import DEFAULT_SERVINGS
@@ -35,10 +38,15 @@ async def async_setup_entry(
     entry: EatFreshConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the today sensor."""
+    """Add the today sensor and the diagnostic version sensor."""
     coordinator = entry.runtime_data.coordinator
     assert coordinator is not None
-    async_add_entities([EatFreshTodaySensor(coordinator, "today")])
+    async_add_entities(
+        [
+            EatFreshTodaySensor(coordinator, "today"),
+            EatFreshVersionSensor(coordinator, "version"),
+        ]
+    )
 
 
 def todays_entries(entries: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
@@ -114,4 +122,35 @@ class EatFreshTodaySensor(EatFreshEntity, SensorEntity):
                 }
                 for entry in todays_entries(self.coordinator.data)
             ],
+        }
+
+
+class EatFreshVersionSensor(EatFreshEntity, SensorEntity):
+    """Version of the integration, for diagnostics.
+
+    The attributes tell the store version, whether the last fetch of the
+    meal plan worked and when this entry was set up. Nothing is fetched for
+    them: they follow the meal plan coordinator that runs anyway.
+    """
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_native_value = VERSION
+
+    def __init__(self, coordinator: PlannerCoordinator, key: str) -> None:
+        """Remember when the entry was set up."""
+        super().__init__(coordinator, key)
+        self._started = dt_util.utcnow().isoformat()
+
+    @property
+    def available(self) -> bool:
+        """Stay available when a fetch fails; the attribute tells it."""
+        return True
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the store version, the last fetch result and the start."""
+        return {
+            "storage_version": f"{STORAGE_VERSION}.{STORAGE_MINOR_VERSION}",
+            "planner_fetch_ok": self.coordinator.last_update_success,
+            "started": self._started,
         }

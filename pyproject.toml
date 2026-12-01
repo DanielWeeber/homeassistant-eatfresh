@@ -1,6 +1,8 @@
 [project]
 name = "homeassistant-eatfresh"
-version = "0.6.2"
+# Fixed on purpose: the version of EatFresh lives in
+# custom_components/eatfresh/manifest.json (and const.py), not here.
+version = "0"
 description = "EatFresh: find recipes and save them in KitchenOwl from Home Assistant."
 requires-python = ">=3.14"
 

@@ -282,6 +282,20 @@
             "name": "Woche"
           }
         }
+      },
+      "version": {
+        "name": "Version",
+        "state_attributes": {
+          "storage_version": {
+            "name": "Speicher-Version"
+          },
+          "planner_fetch_ok": {
+            "name": "Letzter Abruf des Essensplans geklappt"
+          },
+          "started": {
+            "name": "Gestartet"
+          }
+        }
       }
     }
   }

@@ -1,0 +1,147 @@
+name: Release
+
+# Publishes the GitHub release "EatFresh X.Y.Z" for a tag vX.Y.Z, once the
+# tag commit is on main, manifest.json carries the version and the checks
+# pytest, panel, hassfest and hacs are green on that commit.
+# If a scheduled hassfest or hacs run on the same commit is red, re-run it
+# and then run this workflow again with workflow_dispatch (input: tag).
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to publish again, for example v1.2.3"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  checks: read
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the tag
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Tag must look like vX.Y.Z"
+            exit 1
+          fi
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned 2026-11-15
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Tag commit is on main
+        run: |
+          SHA="$(git rev-parse "refs/tags/$TAG^{commit}")"
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+          # A mirror may push the tag before main: ask again for 5 minutes.
+          deadline=$(( $(date +%s) + 5 * 60 ))
+          while :; do
+            git fetch --quiet origin main || true
+            if git merge-base --is-ancestor "$SHA" origin/main; then
+              echo "$SHA is on main"
+              break
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::Tag commit $SHA is not on main"
+              exit 1
+            fi
+            echo "Tag commit not on main yet, asking again in 20 s"
+            sleep 20
+          done
+
+      - name: manifest.json carries the version
+        run: |
+          MANIFEST="$(python3 -c 'import json; print(json.load(open("custom_components/eatfresh/manifest.json"))["version"])')"
+          if [ "$MANIFEST" != "$VERSION" ]; then
+            echo "::error::manifest.json has $MANIFEST, tag has $VERSION"
+            exit 1
+          fi
+
+      - name: Release exists already
+        id: existing
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if out="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --json isDraft,isPrerelease \
+              --jq '"\(.isDraft) \(.isPrerelease)"' 2>"$RUNNER_TEMP/view.err")"; then
+              if [ "$out" = "false false" ]; then
+                echo "Release $TAG is published already, nothing to do."
+                echo "exists=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "::error::Release $TAG exists as draft or pre-release (isDraft isPrerelease: $out)"
+              exit 1
+            fi
+            if grep -qi "release not found" "$RUNNER_TEMP/view.err"; then
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "GitHub API error (attempt $attempt):"
+            cat "$RUNNER_TEMP/view.err"
+            sleep 15
+          done
+          echo "::error::Could not ask GitHub whether release $TAG exists"
+          exit 1
+
+      - name: Release notes from CHANGELOG.md
+        if: steps.existing.outputs.exists == 'false'
+        run: python3 .github/scripts/release_notes.py "$VERSION" CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+
+      - name: Wait for green checks
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          deadline=$(( $(date +%s) + 40 * 60 ))
+          # Give the runs started by the tag push time to show up.
+          sleep 90
+          while :; do
+            if runs="$(gh api --paginate \
+              "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" \
+              --jq '.check_runs[]' | jq -s '.')"; then
+              result="$(printf '%s' "$runs" | python3 .github/scripts/checks_state.py)"
+            else
+              result="wait (GitHub API error)"
+            fi
+            case "$result" in
+              ok)
+                echo "All checks green on $SHA"
+                break
+                ;;
+              fail:*)
+                echo "::error::Check failed on $SHA: ${result#fail: }"
+                exit 1
+                ;;
+            esac
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::Checks not green after 40 minutes ($result)"
+              exit 1
+            fi
+            echo "Waiting: $result"
+            sleep 20
+          done
+
+      - name: Publish the release
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "EatFresh $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --verify-tag
