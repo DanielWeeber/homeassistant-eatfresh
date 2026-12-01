@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import timedelta
 import logging
 import time
@@ -53,6 +54,9 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerEntries]):
         self.household_id = household_id
         # Monotonic time of the last successful fetch (see ``fresh_data``).
         self.fetched_at: float | None = None
+        # Called with every plan it fetches itself (1.0.0: EatFresh forgets
+        # "on the list" of entries that left the plan).
+        self.on_entries: Callable[[PlannerEntries], None] | None = None
 
     @callback
     def async_set_updated_data(self, data: PlannerEntries) -> None:
@@ -90,4 +94,6 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerEntries]):
                 translation_key="kitchenowl_unavailable",
             ) from err
         self.fetched_at = time.monotonic()
+        if self.on_entries is not None:
+            self.on_entries(entries)
         return entries

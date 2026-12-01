@@ -135,7 +135,7 @@ async def test_upgrade_from_0_4_1_keeps_everything(
     store.async_set_picnic_skip("Zucker", True)
     await _save(hass)
     saved = hass_storage[STORAGE_KEY]
-    assert saved["minor_version"] == 6  # 0.6.2
+    assert saved["minor_version"] == 7  # 1.0.0
     for key in ("hidden", "picnic_map", "picnic_sent", "ingredients"):
         assert saved["data"][key] == old[key]
     assert saved["data"]["list_exact"] == {}

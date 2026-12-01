@@ -7,7 +7,7 @@ from typing import Final
 
 DOMAIN: Final = "eatfresh"
 NAME: Final = "EatFresh"
-VERSION: Final = "0.6.3"
+VERSION: Final = "1.0.0.dev1"
 
 REPOSITORY_URL: Final = "https://github.com/DanielWeeber/homeassistant-eatfresh"
 USER_AGENT: Final = f"EatFresh/{VERSION} (+{REPOSITORY_URL})"
@@ -44,7 +44,9 @@ STORAGE_VERSION: Final = 1
 #      optional smaller Picnic product ("small") in picnic_map and picnic_sent,
 #      shop_done (entries ticked off) and shop_departments (own groups).
 # 1.6: EatFresh 0.6.2 adds planner_notes (own note per day of the meal plan).
-STORAGE_MINOR_VERSION: Final = 6
+# 1.7: EatFresh 1.0.0 adds planner_on_list (meal plan entries whose
+#      ingredients EatFresh put on the shopping list).
+STORAGE_MINOR_VERSION: Final = 7
 STORAGE_KEY: Final = "eatfresh.favorites"
 STORAGE_SAVE_DELAY: Final = 2
 
@@ -85,6 +87,11 @@ PANEL_TITLE: Final = "EatFresh"
 PANEL_ICON: Final = "mdi:silverware-fork-knife"
 PANEL_ELEMENT: Final = "eatfresh-panel"
 PANEL_FILENAME: Final = "eatfresh-panel.js"
+# 1.0.0 (until the last stage): the new surface next to the old one.
+APP_URL_PATH: Final = "eatfresh-neu"
+APP_TITLE: Final = "EatFresh neu"
+APP_ELEMENT: Final = "eatfresh-app"
+APP_FILENAME: Final = "eatfresh-app.js"
 CARDS_FILENAME: Final = "eatfresh-cards.js"
 STATIC_URL_PATH: Final = "/eatfresh_static"
 
@@ -95,6 +102,18 @@ IMAGE_SIGN_EXPIRATION: Final = timedelta(hours=24)
 IMAGE_SIGN_RENEW_BEFORE: Final = timedelta(hours=12)
 IMAGE_MAX_BYTES: Final = 10 * 1024 * 1024
 IMAGE_FETCH_TIMEOUT: Final = 15
+# 1.0.0: photos in two fixed widths (pixels), kept in a cache on disk.
+IMAGE_WIDTH_SMALL: Final = 480
+IMAGE_WIDTH_LARGE: Final = 1200
+IMAGE_WIDTHS: Final = (IMAGE_WIDTH_SMALL, IMAGE_WIDTH_LARGE)
+IMAGE_CACHE_DIR: Final = "eatfresh"
+IMAGE_CACHE_MAX_BYTES: Final = 300 * 1024 * 1024
+
+# Meal plan over several weeks (eatfresh/planner/range).
+DEFAULT_RANGE_WEEKS: Final = 4
+MAX_RANGE_WEEKS: Final = 6
+# Entries of the meal plan sent to the list in one go (eatfresh/planner/shopping_list).
+MAX_LIST_ENTRIES: Final = 42
 
 # Actions
 SERVICE_IMPORT_RECIPE: Final = "import_recipe"

@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 
 from . import picnic
 from .const import (
+    DEFAULT_RANGE_WEEKS,
     DEFAULT_SEARCH_LIMIT,
     DOMAIN,
     ERR_KITCHENOWL_AUTH,
@@ -25,6 +26,7 @@ from .const import (
     ERR_PICNIC_UNAVAILABLE,
     ERR_SOURCE_BLOCKED,
     ERR_SOURCE_ERROR,
+    MAX_LIST_ENTRIES,
     MAX_PICNIC_AMOUNT,
     MAX_PICNIC_NAME_LENGTH,
     MAX_PICNIC_QUERY_LENGTH,
@@ -32,6 +34,7 @@ from .const import (
     MAX_PICNIC_SEND_ITEMS,
     MAX_PICNIC_SMALL_AMOUNT,
     MAX_PLANNER_YEAR,
+    MAX_RANGE_WEEKS,
     MAX_SEARCH_LIMIT,
     MAX_TAG_LENGTH,
     MAX_TAGS,
@@ -47,7 +50,7 @@ from .errors import (
     SourceBlocked,
     SourceError,
 )
-from .image_proxy import sign_image_url, sign_photo
+from .image_proxy import image_fields, sign_image_url
 from .kitchenowl import MAX_ITEM_NAME
 from .picnic_amount import fits_rest
 from .portions import MAX_SERVINGS, MIN_SERVINGS
@@ -64,7 +67,12 @@ from .runtime import (
     today,
 )
 from .store import MAX_PLANNER_NOTE, clean_note
-from .suggestions import DEFAULT_SUGGESTIONS, MAX_SUGGESTIONS
+from .suggestions import (
+    DEFAULT_SUGGESTIONS,
+    MAX_SUGGESTIONS,
+    OTHER_GROUP,
+    main_group,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -241,7 +249,9 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_planner_move,
         ws_planner_note,
         ws_planner_shopping_list,
+        ws_planner_range,
         ws_shopping,
+        ws_shopping_summary,
         ws_picnic_search,
         ws_picnic_map,
         ws_picnic_map_small,
@@ -304,7 +314,7 @@ async def ws_search(
     hits = []
     for hit in result.hits:
         item = hit.as_dict()
-        item["image"] = sign_image_url(hass, hit.image)
+        item.update(image_fields(hass, url=hit.image))
         item["favorite"] = data.is_favorite(hit.key, hit.url)
         hits.append(item)
     connection.send_result(msg["id"], {"hits": hits, "errors": result.errors})
@@ -336,7 +346,7 @@ async def ws_recipe(
         )
         return
     item = recipe.as_dict()
-    item["image"] = sign_image_url(hass, recipe.image)
+    item.update(image_fields(hass, url=recipe.image))
     kitchenowl_id = data.kitchenowl_id_of(recipe.key, recipe.url)
     connection.send_result(
         msg["id"],
@@ -435,22 +445,33 @@ async def ws_collection(
     """Return the recipes stored in KitchenOwl (hidden ones only on request).
 
     ``missing`` is the number of remembered ingredients a recipe no longer
-    has in KitchenOwl.
+    has in KitchenOwl. 1.0.0 adds ``items`` (names of the ingredients, the
+    remembered missing ones included), ``group`` (main group of the dish,
+    None when none fits) and the image fields of :func:`image_fields`.
     """
-    recipes = [
-        {
-            "kitchenowl_id": recipe["id"],
-            "name": recipe.get("name"),
-            "image": sign_photo(hass, recipe.get("photo")),
-            "source": recipe.get("source"),
-            "time": recipe.get("time"),
-            "yields": recipe.get("yields"),
-            "tags": list(recipe.get("tags") or []),
-            "hidden": recipe["hidden"],
-            "missing": recipe.get("missing", 0),
-        }
-        for recipe in await data.async_collection(msg["include_hidden"])
-    ]
+    recipes = []
+    for recipe in await data.async_collection(msg["include_hidden"]):
+        items = [str(name) for name in recipe.get("items") or [] if name]
+        group = main_group(str(recipe.get("name") or ""), items)
+        fields = image_fields(hass, photo=recipe.get("photo"))
+        recipes.append(
+            {
+                "kitchenowl_id": recipe["id"],
+                "name": recipe.get("name"),
+                "image": fields["image"],
+                "source": recipe.get("source"),
+                "time": recipe.get("time"),
+                "yields": recipe.get("yields"),
+                "tags": list(recipe.get("tags") or []),
+                "hidden": recipe["hidden"],
+                "missing": recipe.get("missing", 0),
+                "items": items,
+                "group": None if group == OTHER_GROUP else group,
+                "image_small": fields["image_small"],
+                "image_large": fields["image_large"],
+                "color": fields["color"],
+            }
+        )
     connection.send_result(msg["id"], {"recipes": recipes})
 
 
@@ -481,7 +502,7 @@ async def ws_collection_recipe(
         kitchenowl_id, msg.get("servings")
     )
     item = recipe.as_dict()
-    item["image"] = sign_photo(hass, recipe.image)
+    item.update(image_fields(hass, photo=recipe.image))
     for ingredient, mark in zip(item["ingredients"], marks, strict=False):
         ingredient["portion"] = mark
     connection.send_result(
@@ -652,21 +673,48 @@ async def ws_shopping_list_add(
 
 
 def _planner_item(
-    hass: HomeAssistant, entry: dict[str, Any], default: int
+    hass: HomeAssistant,
+    entry: dict[str, Any],
+    default: int,
+    day: date | None,
+    data: EatFreshData,
 ) -> dict[str, Any]:
     """Return one meal plan entry as the panel and the cards read it.
 
     ``servings`` is the number of the entry, else the start value of the
     recipe, else None; ``base`` the ``yields`` of the recipe or None.
+    1.0.0 adds the image fields and ``on_list`` (EatFresh put the
+    ingredients of this entry on the list; never for an entry without day).
     """
     base = entry.get("base")
+    fields = image_fields(hass, photo=entry.get("photo"))
     return {
         "kitchenowl_id": entry["recipe_id"],
         "name": entry.get("name"),
-        "image": sign_photo(hass, entry.get("photo")),
+        "image": fields["image"],
         "servings": entry_servings(entry, default),
         "base": base if isinstance(base, int) else None,
+        "image_small": fields["image_small"],
+        "image_large": fields["image_large"],
+        "color": fields["color"],
+        "on_list": day is not None and data.is_on_list(day, entry["recipe_id"]),
     }
+
+
+def _week_days(
+    hass: HomeAssistant, week: PlannerWeek, data: EatFreshData
+) -> list[dict[str, Any]]:
+    """Return the 7 days of a week with their entries."""
+    default = data.default_servings
+    return [
+        {
+            "date": day.isoformat(),
+            "entries": [
+                _planner_item(hass, entry, default, day, data) for entry in entries
+            ],
+        }
+        for day, entries in week.days
+    ]
 
 
 def _week_result(
@@ -685,15 +733,10 @@ def _week_result(
         "today": today().isoformat(),
         "shopping_list_at": data.week_list_time(week.week_start),
         "default_servings": default,
-        "days": [
-            {
-                "date": day.isoformat(),
-                "entries": [_planner_item(hass, entry, default) for entry in entries],
-            }
-            for day, entries in week.days
-        ],
+        "days": _week_days(hass, week, data),
         "unscheduled": [
-            _planner_item(hass, entry, default) for entry in week.unscheduled
+            _planner_item(hass, entry, default, None, data)
+            for entry in week.unscheduled
         ],
         "notes": data.planner_notes(day for day, _entries in week.days),
     }
@@ -851,9 +894,65 @@ async def ws_planner_remove(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "eatfresh/planner/range",
+        vol.Optional("start"): _iso_date,
+        vol.Optional("weeks", default=DEFAULT_RANGE_WEEKS): vol.All(
+            whole_number, vol.Range(min=1, max=MAX_RANGE_WEEKS)
+        ),
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_planner_range(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Return several weeks of the meal plan in one answer (1.0.0, reads only).
+
+    ``start`` stands for its week (default: the current week in the time
+    zone of Home Assistant); ``weeks`` 1 to 6 (default 4). Entries as in
+    ``eatfresh/planner``; ``notes`` covers all days of the range.
+    """
+    weeks = await data.async_planner_range(msg.get("start"), msg["weeks"])
+    default = data.default_servings
+    days = [day for week in weeks for day, _entries in week.days]
+    connection.send_result(
+        msg["id"],
+        {
+            "today": today().isoformat(),
+            "default_servings": default,
+            "weeks": [
+                {
+                    "week_start": week.week_start.isoformat(),
+                    "shopping_list_at": data.week_list_time(week.week_start),
+                    "days": _week_days(hass, week, data),
+                }
+                for week in weeks
+            ],
+            "unscheduled": [
+                _planner_item(hass, entry, default, None, data)
+                for entry in weeks[0].unscheduled
+            ],
+            "notes": data.planner_notes(days),
+        },
+    )
+
+
+PLAN_ENTRY = vol.Schema(
+    {vol.Required("kitchenowl_id"): KITCHENOWL_ID, vol.Required("date"): _iso_date}
+)
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "eatfresh/planner/shopping_list",
         vol.Optional("week_start"): _iso_date,
         vol.Optional("confirm", default=False): bool,
+        vol.Optional("entries"): vol.All(
+            [PLAN_ENTRY], vol.Length(min=1, max=MAX_LIST_ENTRIES)
+        ),
     }
 )
 @websocket_api.async_response
@@ -868,7 +967,26 @@ async def ws_planner_shopping_list(
 
     If the week went to the list before (on any device), nothing is sent
     unless ``confirm`` is set; the answer then carries ``already_added_at``.
+
+    1.0.0: with ``entries`` (1 to 42 of ``{kitchenowl_id, date}``) only these
+    planned entries go, each with its own servings; ``week_start`` and
+    ``confirm`` do not count. Entries already on the list are skipped. The
+    answer is ``added`` and ``results`` (per entry ``kitchenowl_id``,
+    ``date``, ``status`` added/skipped/failed and ``error``, a code or None).
     """
+    if "entries" in msg:
+        added, results = await data.async_planner_entries_to_list(
+            [(item["kitchenowl_id"], item["date"]) for item in msg["entries"]]
+        )
+        reauth = False
+        for result in results:
+            if (err := result["error"]) is not None:
+                if not reauth and isinstance(err, KitchenOwlAuthError):
+                    async_reauth_on_auth_error(hass, err)
+                    reauth = True
+                result["error"] = error_code(err)
+        connection.send_result(msg["id"], {"added": added, "results": results})
+        return
     result = await data.async_planner_shopping_list(
         msg.get("week_start"), confirm=msg["confirm"]
     )
@@ -943,6 +1061,22 @@ async def ws_shopping(
 ) -> None:
     """Return the shopping list with Picnic products. Never calls Picnic."""
     connection.send_result(msg["id"], await data.async_shopping(hass))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "eatfresh/shopping/summary"})
+@websocket_api.async_response
+@_with_data
+async def ws_shopping_summary(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Return the number of open entries of the list (1.0.0, reads only).
+
+    Nothing is tidied: no entry leaves the list, no mark is dropped.
+    """
+    connection.send_result(msg["id"], {"open": await data.async_shopping_summary()})
 
 
 @websocket_api.websocket_command(
@@ -1240,9 +1374,9 @@ async def ws_suggestions(
     suggestions = []
     for item in items:
         if item["kind"] == "collection":
-            item["image"] = sign_photo(hass, item.get("image"))
+            item.update(image_fields(hass, photo=item.get("image")))
         else:
-            item["image"] = sign_image_url(hass, item.get("image"))
+            item.update(image_fields(hass, url=item.get("image")))
         suggestions.append(item)
     connection.send_result(
         msg["id"], {"suggestions": suggestions, "sources_ok": sources_ok}

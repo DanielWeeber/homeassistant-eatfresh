@@ -42,7 +42,8 @@ def test_fields_and_types() -> None:
     assert set(RELEASE) == set(FIELDS)
     for key, kind in FIELDS.items():
         assert isinstance(RELEASE[key], kind), key
-    assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", RELEASE["version"])
+    # 1.0.0: a working branch carries ".devN" (never tagged or released).
+    assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.dev[0-9]+)?", RELEASE["version"])
     date.fromisoformat(RELEASE["date"])
     assert RELEASE["summary"].strip()
     for key, kind in FIELDS.items():

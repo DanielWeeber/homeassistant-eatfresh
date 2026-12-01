@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 from .const import STORAGE_MINOR_VERSION, STORAGE_VERSION, VERSION, WEEK_DAYS
 from .coordinator import PlannerCoordinator
 from .entity import EatFreshEntity
-from .image_proxy import sign_photo
+from .image_proxy import image_fields, sign_photo
 from .portions import DEFAULT_SERVINGS
 from .runtime import (
     EatFreshConfigEntry,
@@ -119,6 +119,10 @@ class EatFreshTodaySensor(EatFreshEntity, SensorEntity):
                         self.hass, entry.get("photo"), content_user=True
                     ),
                     "servings": entry_servings(entry, default),
+                    # 1.0.0: the photo 480 px wide (the original without Pillow).
+                    "image_small": image_fields(
+                        self.hass, photo=entry.get("photo"), content_user=True
+                    )["image_small"],
                 }
                 for entry in todays_entries(self.coordinator.data)
             ],

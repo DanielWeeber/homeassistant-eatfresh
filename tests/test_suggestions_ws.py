@@ -150,6 +150,10 @@ async def test_answer_form(
             "servings",
             "base",
             "group",
+            # 1.0.0: photos in two widths and the average colour.
+            "image_small",
+            "image_large",
+            "color",
         }
         assert item["image"].startswith("/api/eatfresh/image?")
         assert item["total_time"] == 30
@@ -168,6 +172,10 @@ async def test_answer_form(
             "image",
             "total_time",
             "group",
+            # 1.0.0: photos in two widths and the average colour.
+            "image_small",
+            "image_large",
+            "color",
         }
         assert item["key"] == f"{item['source']}:{item['id']}"
         assert item["image"].startswith("/api/eatfresh/image?")

@@ -183,7 +183,7 @@ async def test_store_migrates_13_to_14(
     hass.bus.async_fire(EVENT_HOMEASSISTANT_FINAL_WRITE)
     await hass.async_block_till_done()
     saved = hass_storage[STORAGE_KEY]
-    assert saved["minor_version"] == 6  # 0.6.2
+    assert saved["minor_version"] == 7  # 1.0.0
     for key, value in old.items():
         assert saved["data"][key] == value
     assert saved["data"]["ingredients"] == {"11": [row(1, "Mehl", "500 g")]}

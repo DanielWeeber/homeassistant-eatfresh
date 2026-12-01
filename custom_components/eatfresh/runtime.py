@@ -82,6 +82,7 @@ from .store import (
     RememberedItem,
     TTLCache,
     cart_text_changed,
+    planner_key,
 )
 from .suggestions import (
     MIN_SEARCH_BUDGET,
@@ -412,6 +413,9 @@ class EatFreshData:
     # Running changes of servings and moves (they finish even if the caller
     # goes).
     _servings_tasks: set[asyncio.Task[None]] = field(default_factory=set)
+    # One transfer of single meal plan entries to the list at a time (1.0.0);
+    # a transfer of a whole week takes it as well, so no entry goes twice.
+    _entry_list_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # Dinner suggestions: new hits in memory and the limits per source.
     suggestion_pool: SuggestionPool = field(default_factory=SuggestionPool)
     # One selection at a time, so two panels never ask a page twice.
@@ -1331,7 +1335,30 @@ class EatFreshData:
         entries = await self.client.list_planner(self.household_id)
         if self.coordinator is not None:
             self.coordinator.async_set_updated_data(entries)
+        self.prune_on_list(entries)
         return entries
+
+    @callback
+    def prune_on_list(self, entries: Iterable[Mapping[str, Any]]) -> None:
+        """Forget "on the list" of entries no longer in the meal plan (1.0.0).
+
+        Skipped while a change of the plan runs (servings, move, planning,
+        taking off): it removes and plans entries one after the other, and
+        a plan read in between would drop a mark that is still needed.
+        """
+        if self._servings_lock.locked():
+            return
+        self.store.async_prune_on_list(
+            planner_key(day, entry["recipe_id"])
+            for entry in entries
+            if isinstance(entry.get("recipe_id"), int)
+            and (day := planner_date(entry)) is not None
+        )
+
+    @callback
+    def is_on_list(self, day: date, recipe_id: int) -> bool:
+        """Return True if EatFresh put this entry's ingredients on the list."""
+        return self.store.is_on_list(day, recipe_id)
 
     async def async_current_planner_entries(self) -> list[dict[str, Any]]:
         """Return the plan of the coordinator while it is younger than
@@ -1340,6 +1367,7 @@ class EatFreshData:
         if self.coordinator is not None:
             cached = self.coordinator.fresh_data(PLANNER_MAX_AGE)
             if cached is not None:
+                self.prune_on_list(cached)
                 return cached
         # Many callers at once (cards, scripts) share one running fetch.
         if (task := self._planner_fetch) is None or task.done():
@@ -1578,8 +1606,11 @@ class EatFreshData:
                     if await self._async_undo_move(
                         kitchenowl_id, from_day, to_day, servings
                     ):
+                        self.store.async_move_on_list(kitchenowl_id, from_day, to_day)
                         return
                     raise
+                # "On the list" goes with the entry (1.0.0).
+                self.store.async_move_on_list(kitchenowl_id, from_day, to_day)
             finally:
                 await self._async_refresh_planner()
 
@@ -1635,6 +1666,9 @@ class EatFreshData:
                 await self.client.remove_planner_entry(
                     self.household_id, kitchenowl_id, day
                 )
+                if day is not None:
+                    # The entry left the plan: "on the list" ends (1.0.0).
+                    self.store.async_drop_on_list(day, kitchenowl_id)
             finally:
                 await self._async_refresh_planner()
 
@@ -1661,7 +1695,7 @@ class EatFreshData:
         lock = self._week_locks.setdefault(monday, asyncio.Lock())
         self._week_users[monday] = self._week_users.get(monday, 0) + 1
         try:
-            async with lock:
+            async with lock, self._entry_list_lock:
                 return await self._async_planner_shopping_list_locked(
                     week_start, confirm=confirm
                 )
@@ -1706,9 +1740,129 @@ class EatFreshData:
                 week.week_start,
                 done=[*done, *(key for key, _id in planned[: err.done])],
             )
+            self.store.async_mark_on_list(key for key, _id in planned[: err.done])
             raise
         at = self.store.async_set_week_list_time(week.week_start)
+        self.store.async_mark_on_list(key for key, _id in planned)
         return {"added": added, "recipes": len(recipe_ids), "at": at}
+
+    async def async_planner_range(
+        self, start: date | None, weeks: int
+    ) -> list[PlannerWeek]:
+        """Return ``weeks`` weeks of the meal plan from the week of ``start``.
+
+        One plan for all weeks: the plan of the coordinator while it is
+        younger than ``PLANNER_MAX_AGE``, else one fetch shared with the
+        calendar and the sensor. Default start: the current week.
+        """
+        first = week_start_of(start or today())
+        entries = await self.async_current_planner_entries()
+        return [
+            build_week(entries, first + timedelta(weeks=offset))
+            for offset in range(weeks)
+        ]
+
+    async def async_planner_entries_to_list(
+        self, wanted: Sequence[tuple[int, date]]
+    ) -> tuple[int, list[dict[str, Any]]]:
+        """Put the ingredients of single meal plan entries on the list (1.0.0).
+
+        Each entry goes with its own servings from the plan (read fresh).
+        Returns the number of items and one result per requested entry, in
+        order: ``status`` ``added``, ``skipped`` (already on the list, or the
+        same entry earlier in the request) or ``failed`` with ``error`` (the
+        exception; ``RecipeNotFound`` when the entry is not in the plan or
+        the recipe is not in the collection). One failed entry does not stop
+        the others; after a rejected login the rest fail without a request.
+        An entry that went through is remembered at once (``on_list``).
+        """
+        async with self._entry_list_lock:
+            entries = await self.async_planner_entries()
+            plan: dict[str, dict[str, Any]] = {}
+            for entry in entries:
+                day = planner_date(entry)
+                if day is not None and isinstance(entry.get("recipe_id"), int):
+                    plan.setdefault(planner_key(day, entry["recipe_id"]), entry)
+            # Like ``async_require_own``: a missing id is looked up once more
+            # in a fresh list. Nothing is sent for a recipe of another household.
+            candidates = {rid for rid, day in wanted if planner_key(day, rid) in plan}
+            own: set[int] = set()
+            if candidates:
+                own = set(await self.client.recipe_ids(self.household_id))
+                if candidates - own:
+                    own |= await self.client.recipe_ids(self.household_id, fresh=True)
+            default = self.default_servings
+            results: list[dict[str, Any]] = []
+            added = 0
+            seen: set[str] = set()
+            prepared = False
+            stop: EatFreshError | None = None
+            try:
+                for recipe_id, day in wanted:
+                    key = planner_key(day, recipe_id)
+                    result: dict[str, Any] = {
+                        "kitchenowl_id": recipe_id,
+                        "date": day.isoformat(),
+                        "status": "failed",
+                        "error": None,
+                    }
+                    results.append(result)
+                    if key in seen or self.store.is_on_list(day, recipe_id):
+                        result["status"] = "skipped"
+                        seen.add(key)
+                        continue
+                    seen.add(key)
+                    if stop is not None:
+                        result["error"] = stop
+                        continue
+                    if key not in plan:
+                        result["error"] = RecipeNotFound(
+                            "The recipe is not planned on this day"
+                        )
+                        continue
+                    if recipe_id not in own:
+                        result["error"] = RecipeNotFound(NOT_IN_COLLECTION)
+                        continue
+                    if not prepared:
+                        await self.async_before_list_transfer()
+                        prepared = True
+                    try:
+                        added += await self._async_add_recipe_to_list(
+                            recipe_id, entry_servings(plan[key], default)
+                        )
+                    except KitchenOwlAuthError as err:
+                        result["error"] = stop = err
+                        continue
+                    except EatFreshError as err:
+                        result["error"] = err
+                        continue
+                    self.store.async_mark_on_list([key])
+                    result["status"] = "added"
+            finally:
+                if prepared:
+                    # In the background: the transfer never waits for it.
+                    self._start_category_writes()
+            return added, results
+
+    async def async_shopping_summary(self) -> int:
+        """Return the number of open entries of the shopping list (1.0.0).
+
+        Reads the list only: nothing is taken off, no mark is dropped.
+        Entries surely in the Picnic cart with the amount text that was sent
+        are not open; an unclear mark or a changed amount counts as open.
+        """
+        rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
+        open_count = 0
+        for row in rows:
+            mark = self.store.picnic_sent(row["id"])
+            if (
+                mark is not None
+                and not mark.get("uncertain")
+                and not cart_text_changed(mark, row.get("description") or "")
+            ):
+                continue
+            open_count += 1
+        return open_count
 
     @callback
     def week_list_time(self, week_start: date) -> str | None:

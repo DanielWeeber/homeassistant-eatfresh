@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -29,7 +31,11 @@ from custom_components.eatfresh.errors import KitchenOwlAuthError, KitchenOwlErr
 CALENDAR = "calendar.eatfresh_week_plan"
 SENSOR = "sensor.eatfresh_today"
 TODAY = date(2026, 11, 18)
-CARDS_URL = f"/eatfresh_static/eatfresh-cards.js?v={VERSION}"
+# 1.0.0: the address carries the first 8 signs of the SHA-256 sum of the file.
+CARDS_URL = (
+    "/eatfresh_static/eatfresh-cards.js?v="
+    f"{VERSION}-{hashlib.sha256(b'export {};\n').hexdigest()[:8]}"
+)
 
 
 def plan(*entries: tuple[int, str, date | None]) -> list[dict[str, Any]]:

@@ -51,6 +51,11 @@ MAX_PLANNER_NOTE = 120
 MAX_PLANNER_NOTES = 1000
 PLANNER_NOTE_KEEP_DAYS = 60
 _NOTE_BREAKS = re.compile(r"[\x00-\x1f\x7f\u0085\u2028\u2029]")
+# Meal plan entries whose ingredients went to the list (1.0.0): kept while
+# the entry is in the plan, at most this many, at most this long after the day.
+MAX_PLANNER_ON_LIST = 1000
+PLANNER_ON_LIST_KEEP_DAYS = 60
+_ON_LIST_KEY = re.compile(r"(\d{4}-\d{2}-\d{2}):([1-9][0-9]{0,9})")
 # A recipe is forgotten once it has been in no recipe list for this long.
 FORGET_RECIPE_AFTER = timedelta(days=30)
 
@@ -86,7 +91,10 @@ class _EatFreshStore(Store[dict[str, Any]]):
         (``shop_departments``). The optional smaller product (``small``) in
         ``picnic_map`` and ``picnic_sent`` needs no change of older data.
         1.6 (EatFresh 0.6.2) adds the notes of the meal plan days
-        (``planner_notes``).
+        (``planner_notes``). 1.7 (EatFresh 1.0.0) adds the meal plan entries
+        whose ingredients went to the shopping list (``planner_on_list``);
+        the entries a partial transfer of a week remembered
+        (``week_list_done``) are the first of them.
         """
         data = dict(old_data or {})
         if old_major_version == 1 and old_minor_version < 2:
@@ -103,6 +111,19 @@ class _EatFreshStore(Store[dict[str, Any]]):
             data.setdefault("shop_departments", {})
         if old_major_version == 1 and old_minor_version < 6:
             data.setdefault("planner_notes", {})
+        if old_major_version == 1 and old_minor_version < 7:
+            on_list: dict[str, str] = {}
+            week_lists = data.get("week_lists")
+            done = data.get("week_list_done")
+            if isinstance(done, dict) and isinstance(week_lists, dict):
+                for monday, keys in done.items():
+                    when = week_lists.get(monday)
+                    if not isinstance(when, str) or not isinstance(keys, list):
+                        continue
+                    for key in keys:
+                        if isinstance(key, str) and _on_list_key(key):
+                            on_list[key] = when
+            data.setdefault("planner_on_list", on_list)
         return data
 
 
@@ -276,6 +297,8 @@ class FavoritesStore:
         self._shop_done: dict[str, ShopDone] = {}
         self._shop_departments: dict[str, str] = {}
         self._planner_notes: dict[str, PlannerNote] = {}
+        # "YYYY-MM-DD:<id>" -> when the ingredients went to the list (1.0.0).
+        self._planner_on_list: dict[str, str] = {}
 
     async def async_load(self) -> None:
         """Load the favorites and hidden recipes from disk.
@@ -350,6 +373,14 @@ class FavoritesStore:
             list(self._shop_departments.items())[-MAX_SHOP_DEPARTMENTS:]
         )
         self._planner_notes = _planner_notes(_section(data, "planner_notes"))
+        self._planner_on_list = {
+            str(key): value
+            for key, value in _section(data, "planner_on_list").items()
+            if isinstance(key, str) and _on_list_key(key) and isinstance(value, str)
+        }
+        self._planner_on_list = dict(
+            sorted(self._planner_on_list.items())[-MAX_PLANNER_ON_LIST:]
+        )
         self._ingredients = {}
         for key, value in _section(data, "ingredients").items():
             if not str(key).isdigit() or not isinstance(value, list):
@@ -406,6 +437,7 @@ class FavoritesStore:
                 key: dict(value) for key, value in self._ingredient_meta.items()
             },
             "planner_notes": self._kept_planner_notes(),
+            "planner_on_list": self._kept_planner_on_list(),
         }
 
     async def async_save_now(self) -> None:
@@ -792,6 +824,70 @@ class FavoritesStore:
             key: note for key, note in self._planner_notes.items() if key >= limit
         }
         return {key: dict(note) for key, note in self._planner_notes.items()}
+
+    # ----- meal plan entries on the shopping list (1.0.0) ----------------
+
+    @callback
+    def is_on_list(self, day: date, recipe_id: int) -> bool:
+        """Return True if EatFresh put the entry's ingredients on the list."""
+        return planner_key(day, recipe_id) in self._planner_on_list
+
+    @callback
+    def async_mark_on_list(self, keys: Iterable[str]) -> None:
+        """Remember planned entries (``YYYY-MM-DD:<id>``) as on the list."""
+        when = dt_util.utcnow().isoformat()
+        changed = False
+        for key in keys:
+            if _on_list_key(key) and key not in self._planner_on_list:
+                self._planner_on_list[key] = when
+                changed = True
+        if not changed:
+            return
+        if len(self._planner_on_list) > MAX_PLANNER_ON_LIST:
+            # Far beyond any real use: the earliest days go first.
+            self._planner_on_list = dict(
+                sorted(self._planner_on_list.items())[-MAX_PLANNER_ON_LIST:]
+            )
+        self._schedule_save()
+
+    @callback
+    def async_move_on_list(self, recipe_id: int, from_day: date, to_day: date) -> None:
+        """Let the mark of an entry follow it to another day."""
+        when = self._planner_on_list.pop(planner_key(from_day, recipe_id), None)
+        if when is None:
+            return
+        self._planner_on_list[planner_key(to_day, recipe_id)] = when
+        self._schedule_save()
+
+    @callback
+    def async_drop_on_list(self, day: date, recipe_id: int) -> None:
+        """Forget the mark of an entry taken off the plan."""
+        if self._planner_on_list.pop(planner_key(day, recipe_id), None) is not None:
+            self._schedule_save()
+
+    @callback
+    def async_prune_on_list(self, planned: Iterable[str]) -> None:
+        """Keep only marks of entries in the meal plan just read."""
+        keep = set(planned)
+        gone = [key for key in self._planner_on_list if key not in keep]
+        if not gone:
+            return
+        for key in gone:
+            del self._planner_on_list[key]
+        self._schedule_save()
+
+    @callback
+    def _kept_planner_on_list(self) -> dict[str, str]:
+        """Drop marks of days more than 60 days back; return the rest."""
+        limit = (
+            dt_util.now().date() - timedelta(days=PLANNER_ON_LIST_KEEP_DAYS)
+        ).isoformat()
+        self._planner_on_list = {
+            key: when
+            for key, when in self._planner_on_list.items()
+            if key[:10] >= limit
+        }
+        return dict(self._planner_on_list)
 
     # ----- Picnic -------------------------------------------------------
 
@@ -1471,6 +1567,17 @@ def _planner_notes(section: Mapping[Any, Any]) -> dict[str, PlannerNote]:
         if _is_iso_date(key) and (note := _planner_note(value)) is not None
     }
     return dict(sorted(notes.items())[-MAX_PLANNER_NOTES:])
+
+
+def planner_key(day: date, recipe_id: int) -> str:
+    """Return the key of a meal plan entry: ``YYYY-MM-DD:<id>``."""
+    return f"{day.isoformat()}:{int(recipe_id)}"
+
+
+def _on_list_key(value: str) -> bool:
+    """Return True for a key ``YYYY-MM-DD:<id>`` with a real day."""
+    match = _ON_LIST_KEY.fullmatch(value)
+    return match is not None and _is_iso_date(match.group(1))
 
 
 def _section(data: dict[str, Any], name: str) -> dict[Any, Any]:

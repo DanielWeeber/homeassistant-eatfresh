@@ -37,7 +37,7 @@ async def test_version_sensor(
     assert state.attributes["storage_version"] == (
         f"{STORAGE_VERSION}.{STORAGE_MINOR_VERSION}"
     )
-    assert state.attributes["storage_version"] == "1.6"
+    assert state.attributes["storage_version"] == "1.7"
     assert state.attributes["planner_fetch_ok"] is True
     started = datetime.fromisoformat(state.attributes["started"])
     assert started.tzinfo is not None

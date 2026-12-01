@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0.dev1 (2026-12-01)
+
+Working branch, not released (no tag, no release). Stage 1 of 1.0.0, core part.
+
+- New WebSocket command `eatfresh/planner/range` (reads only): `start` (a day standing for its week; default the current week in the time zone of Home Assistant) and `weeks` (1 to 6, default 4). Returns `today`, `default_servings`, `weeks` (each `week_start`, `shopping_list_at`, 7 `days` with `date` and `entries`), `unscheduled` and `notes` for all days of the range. One meal plan serves all weeks (the plan of the last minute is reused).
+- `eatfresh/planner/shopping_list` takes `entries` (1 to 42 of `{kitchenowl_id, date}`): only these planned entries go to the list, each with its own servings; `week_start` and `confirm` do not count then. The answer is `added` and `results` (per entry `kitchenowl_id`, `date`, `status` `added`, `skipped` or `failed`, `error` code or null). Entries already on the list are skipped; one failed entry does not stop the others. Without `entries` the command answers as before.
+- Each entry of `eatfresh/planner` and `eatfresh/planner/range` has `on_list`: EatFresh put its ingredients on the list (by `entries` or with its whole week). It moves with the entry, stays when the servings change and ends when the entry leaves the plan.
+- `eatfresh/collection` returns `items` (names of the ingredients) and `group` (main group of the dish or null) per recipe.
+- Photos in two widths: every answer with `image` (`search`, `recipe`, `collection`, `collection/recipe`, `planner`, `planner/range`, `suggestions`) also has `image_small` (480 px wide), `image_large` (1200 px wide) and `color` (average colour `#rrggbb`, null until the photo was shrunk once). The width is part of the signed path. The image proxy fetches the original once (the same images as before, no new address), shrinks it with Pillow in a worker thread and keeps both widths as JPEG in `.cache/eatfresh/images` of the configuration folder, at most 300 MB (the least recently used files go first). The folder may be deleted at any time. Without Pillow, or for an image Pillow cannot read, the original is served and both widths are the path of `image`. No new requirement in the manifest. The sensor "Today" has `image_small` per recipe.
+- New WebSocket command `eatfresh/shopping/summary` (reads only, tidies nothing): `open`, the entries on the shopping list minus those surely in the Picnic cart with the amount that was sent.
+- A second sidebar panel "EatFresh neu" (`/eatfresh-neu`, element `eatfresh-app`) is added when its file `eatfresh-app.js` exists. The addresses of both panel files and of the card file carry the first 8 signs of the SHA-256 sum of the file (`?v=<version>-<sum>`).
+- Store version 1.7 (`planner_on_list`); the entries a partial transfer of a week remembered become the first marks. Going back to 0.6.3 still loads the file; 0.6.3 drops the marks with its next save (the entries then show as not on the list after upgrading again).
+
 ## 0.6.3 (2026-12-01)
 
 - New diagnostic sensor Version (`sensor.eatfresh_version`): the state is the version of EatFresh; attributes `storage_version` (store version, "1.6"), `planner_fetch_ok` (whether the last fetch of the meal plan worked) and `started` (when the entry was set up, ISO time). No extra request; it follows the meal plan fetch and stays available when a fetch fails.

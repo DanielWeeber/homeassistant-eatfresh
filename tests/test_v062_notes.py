@@ -93,7 +93,7 @@ async def test_migration_15_to_16_adds_empty_notes(
     await _save(hass)
     saved = hass_storage[STORAGE_KEY]
     assert saved["version"] == 1
-    assert saved["minor_version"] == 6
+    assert saved["minor_version"] == 7  # 1.0.0
     assert saved["data"]["planner_notes"] == {}
     assert saved["data"]["shop_departments"] == old["shop_departments"]
     assert "7" in saved["data"]["hidden"]
@@ -281,7 +281,7 @@ async def test_note_survives_restart(
     assert msg["success"]
     await _save(hass)
     saved = hass_storage[STORAGE_KEY]
-    assert saved["minor_version"] == 6
+    assert saved["minor_version"] == 7  # 1.0.0
     assert saved["data"]["planner_notes"]["2026-11-20"]["text"] == "bleibt"
     again = FavoritesStore(hass)
     await again.async_load()

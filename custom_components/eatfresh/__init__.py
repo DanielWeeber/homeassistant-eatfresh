@@ -25,6 +25,7 @@ from .const import (
 from .coordinator import PlannerCoordinator
 from .errors import KitchenOwlAuthError, KitchenOwlError
 from .http import HttpClient, create_public_session
+from .image_cache import async_setup_image_cache
 from .image_proxy import EatFreshImageView
 from .kitchenowl import KitchenOwlClient
 from .runtime import (
@@ -99,6 +100,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: EatFreshConfigEntry) -> 
     )
     store = FavoritesStore(hass)
     await store.async_load()
+    # Photos in two widths (1.0.0): Pillow and the cache folder are read once.
+    await async_setup_image_cache(hass)
 
     household_id = int(entry.data[CONF_HOUSEHOLD_ID])
     coordinator = PlannerCoordinator(
@@ -121,6 +124,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: EatFreshConfigEntry) -> 
         hass=hass,
     )
     data.allow_favorite_images()
+    coordinator.on_entries = data.prune_on_list
+    if coordinator.last_update_success and coordinator.data is not None:
+        # Entries taken off the plan while Home Assistant was stopped.
+        data.prune_on_list(coordinator.data)
     entry.runtime_data = data
 
     await panel.async_register_panel(hass)

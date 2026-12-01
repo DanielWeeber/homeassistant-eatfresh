@@ -1,15 +1,15 @@
 {
-  "version": "0.6.3",
+  "version": "1.0.0.dev1",
   "date": "2026-12-01",
   "surface_only": false,
   "core_changed": true,
-  "storage_version": "1.6",
-  "storage_changed": false,
+  "storage_version": "1.7",
+  "storage_changed": true,
   "new_requirements": [],
   "new_outbound_hosts": [],
   "new_services": [],
-  "new_ws_commands": [],
-  "new_entities": ["sensor.eatfresh_version"],
+  "new_ws_commands": ["eatfresh/planner/range", "eatfresh/shopping/summary"],
+  "new_entities": [],
   "kitchenowl_rights_changed": false,
-  "summary": "Adds a diagnostic Version sensor, a release workflow that publishes the GitHub release once all checks are green, and pins the Node version of the panel build."
+  "summary": "Working branch of 1.0.0, not released: several weeks of the meal plan in one answer, single plan entries to the shopping list with on_list per entry, ingredient names and main group in the collection, photos in two widths with a cache and average colour, a count of open list entries, and a second panel for the new surface."
 }

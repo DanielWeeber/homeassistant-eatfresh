@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+
 from http import HTTPStatus
 import json
 from pathlib import Path
@@ -60,7 +62,11 @@ async def test_setup_and_unload(
     assert panel.require_admin is False
     custom = panel.config["_panel_custom"]
     assert custom["name"] == "eatfresh-panel"
-    assert custom["module_url"] == f"/eatfresh_static/eatfresh-panel.js?v={VERSION}"
+    # 1.0.0: the address carries the first 8 signs of the SHA-256 sum.
+    digest = hashlib.sha256(b"export {};\n").hexdigest()[:8]
+    assert custom["module_url"] == (
+        f"/eatfresh_static/eatfresh-panel.js?v={VERSION}-{digest}"
+    )
 
     assert hass.services.has_service(DOMAIN, "import_recipe")
     assert hass.services.has_service(DOMAIN, "add_recipe_to_shopping_list")
