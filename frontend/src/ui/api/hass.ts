@@ -2,15 +2,21 @@ import { shell } from "../app/shell";
 import type { Api } from "./api";
 import type {
   WsCollectionRecipe,
+  WsCreateAnswer,
+  WsEditAnswer,
   WsFavorite,
   WsHitRecipe,
   WsListAnswer,
   WsMissingAnswer,
   WsOwnRecipe,
+  WsPhoto,
   WsPlanRange,
+  WsRecipeFields,
+  WsRecipeForm,
   WsSearch,
   WsSource,
   WsSuggestions,
+  WsTags,
 } from "./types";
 
 /** One WebSocket command of the integration, sent through the connection of Home Assistant. */
@@ -19,6 +25,11 @@ function call<T>(type: string, data: Record<string, unknown> = {}): Promise<T> {
   if (!hass) return Promise.reject({ code: "offline" });
   return hass.callWS<T>({ type, ...data });
 }
+
+/** Where the core takes a photo (see photo_view.py). */
+const PHOTO_PATH = "/api/eatfresh/photo";
+/** What the status of the photo call says when its answer carries no code. */
+const PHOTO_STATUS: Record<number, string> = { 401: "photo_failed", 408: "photo_timeout", 413: "photo_too_large", 415: "invalid_format", 422: "photo_unreadable", 503: "not_loaded" };
 
 /** The core of EatFresh in Home Assistant. Every method is one command (see websocket_api.py). */
 export class HassApi implements Api {
@@ -54,8 +65,14 @@ export class HassApi implements Api {
   hitRecipe(key: string): Promise<WsHitRecipe> {
     return call<WsHitRecipe>("eatfresh/recipe", { key });
   }
+  recipeByUrl(url: string): Promise<WsHitRecipe> {
+    return call<WsHitRecipe>("eatfresh/recipe", { url });
+  }
   favorite(key: string): Promise<WsFavorite> {
     return call<WsFavorite>("eatfresh/favorite", { key });
+  }
+  async unfavorite(key: string): Promise<void> {
+    await call("eatfresh/unfavorite", { key });
   }
   async hide(id: number): Promise<void> {
     await call("eatfresh/collection/hide", { kitchenowl_id: id });
@@ -68,6 +85,47 @@ export class HassApi implements Api {
   }
   forget(id: number): Promise<WsMissingAnswer> {
     return call<WsMissingAnswer>("eatfresh/collection/forget", { kitchenowl_id: id });
+  }
+  async tags(): Promise<WsTags> {
+    const res = await call<Partial<WsTags>>("eatfresh/tags");
+    return { categories: res.categories ?? [], tags: res.tags ?? [] };
+  }
+  async setTags(id: number, tags: string[]): Promise<string[]> {
+    const res = await call<{ tags?: string[] }>("eatfresh/collection/set_tags", { kitchenowl_id: id, tags });
+    return res.tags ?? tags;
+  }
+  recipeForm(id: number): Promise<WsRecipeForm> {
+    return call<WsRecipeForm>("eatfresh/collection/recipe_form", { kitchenowl_id: id });
+  }
+  updateRecipe(id: number, revision: string, changes: WsRecipeFields): Promise<WsEditAnswer> {
+    return call<WsEditAnswer>("eatfresh/collection/update", { kitchenowl_id: id, revision, ...changes });
+  }
+  createRecipe(requestId: string, fields: WsRecipeFields): Promise<WsCreateAnswer> {
+    return call<WsCreateAnswer>("eatfresh/collection/create", { request_id: requestId, ...fields });
+  }
+  undoUpdate(token: string): Promise<WsEditAnswer> {
+    return call<WsEditAnswer>("eatfresh/collection/undo_update", { undo_token: token });
+  }
+  async uploadPhoto(photo: Blob): Promise<WsPhoto> {
+    const hass = shell.hass;
+    if (!hass?.fetchWithAuth) throw { code: "offline" };
+    let res: Response;
+    try {
+      // The core reads the format from the first bytes; the header is a plain object, as Home Assistant adds its own to it.
+      res = await hass.fetchWithAuth(PHOTO_PATH, { method: "POST", body: photo, headers: { "Content-Type": photo.type || "image/jpeg" } });
+    } catch {
+      throw { code: "offline" };
+    }
+    if (res.ok) return (await res.json()) as WsPhoto;
+    // Too slow is told apart by its status: the core names it like a photo it cannot read.
+    if (res.status === 408) throw { code: "photo_timeout" };
+    let code = "";
+    try {
+      code = String(((await res.json()) as { code?: unknown }).code ?? "");
+    } catch {
+      /* an answer without a body (401) */
+    }
+    throw { code: code || PHOTO_STATUS[res.status] || "photo_failed" };
   }
   async recipeToList(id: number, servings: number | null): Promise<number> {
     const res = await call<{ added?: number }>("eatfresh/shopping_list/add", { kitchenowl_ids: [id], ...(servings != null ? { servings } : {}) });

@@ -8,6 +8,8 @@ export interface Hass {
   /** "docked", "auto" or "always_hidden". */
   dockedSidebar?: string;
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
+  /** A call to the HTTP API of Home Assistant as the signed-in user; `init.headers` is a plain object. */
+  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
 }
 
 export interface PanelRoute {
@@ -154,9 +156,16 @@ export interface WsSearchHit extends WsImage {
   favorite: boolean;
 }
 
+/** A recipe site that failed in a search. `code` (1.0.0): "source_blocked", "source_error" or "not_found". */
+export interface WsSearchError {
+  source: string;
+  message: string;
+  code?: string;
+}
+
 export interface WsSearch {
   hits: WsSearchHit[];
-  errors: Array<{ source: string; message: string }>;
+  errors: WsSearchError[];
 }
 
 export type WsSuggestion = WsImage &
@@ -184,10 +193,89 @@ export interface WsFavorite {
   tags?: string[];
 }
 
+/** Answer of `eatfresh/tags`: the fixed categories in the language of Home Assistant, and every tag of the household. */
+export interface WsTags {
+  categories: string[];
+  tags: string[];
+}
+
 export interface WsMissingAnswer {
   restored?: string[];
   removed?: string[];
   missing: string[];
+}
+
+/** An ingredient as the store holds it: the amount is free text ("200 g", "1 Pck.", "etwas"), never scaled. */
+export interface WsFormIngredient {
+  name: string;
+  amount_text: string;
+  optional: boolean;
+  /** Gone from the recipe in the store; EatFresh remembered it. */
+  missing: boolean;
+}
+
+/** Answer of `eatfresh/collection/recipe_form`: a recipe as it is stored, for the form that changes it. */
+export interface WsRecipeForm extends WsImage {
+  kitchenowl_id: number;
+  /** Names the stored state; a change is only written when it still fits. */
+  revision: string;
+  title: string;
+  intro: string | null;
+  steps: string[];
+  /** 1 to 99, or null. */
+  servings: number | null;
+  /** Minutes, or null. */
+  time: number | null;
+  ingredients: WsFormIngredient[];
+  tags: string[];
+  source: string | null;
+  own: boolean;
+}
+
+/** The photo of a change: a new one by its token, or none any more. */
+export type WsPhotoChange = { token: string } | { remove: true };
+
+/** The fields of a recipe a change or a new recipe sends. A change sends only what differs. */
+export interface WsRecipeFields {
+  title?: string;
+  intro?: string | null;
+  steps?: string[];
+  servings?: number | null;
+  time?: number | null;
+  /** Always the whole list. */
+  ingredients?: Array<{ name: string; amount_text: string; optional: boolean }>;
+  tags?: string[];
+  photo?: WsPhotoChange;
+}
+
+/** Answer of `eatfresh/collection/update` and `eatfresh/collection/undo_update`. */
+export interface WsEditAnswer extends WsImage {
+  kitchenowl_id: number;
+  revision: string;
+  /** Takes the change back within ten minutes, once; null when nothing was written or after an undo. */
+  undo_token: string | null;
+  missing?: string[];
+  tags?: string[];
+  /** The rest is stored, the photo is not. */
+  photo_missing?: boolean;
+}
+
+/** Answer of `eatfresh/collection/create`. */
+export interface WsCreateAnswer extends WsImage {
+  kitchenowl_id: number;
+  /** False when the same request created the recipe before. */
+  created: boolean;
+  revision: string;
+  tags?: string[];
+  photo_missing?: boolean;
+}
+
+/** Answer of `POST /api/eatfresh/photo`. */
+export interface WsPhoto {
+  photo_token: string;
+  width: number;
+  height: number;
+  bytes: number;
 }
 
 export interface WsError {

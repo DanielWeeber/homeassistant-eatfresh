@@ -1079,8 +1079,12 @@ class KitchenOwlClient:
     async def get_recipe(self, recipe_id: int) -> dict:
         """Return one full recipe (``GET /api/recipe/<id>``)."""
         path = f"/api/recipe/{int(recipe_id)}"
+        writes = self._writes
         data = self._expect(await self._request("GET", path), dict, path)
-        self._notify(self.on_recipe, data)
+        # A read that was under way while the recipe was written may show it
+        # as it was before: the caller gets it, but it is not learned.
+        if self._written.get(int(recipe_id), 0) <= writes:
+            self._notify(self.on_recipe, data)
         return data
 
     async def list_tags(self, household_id: int) -> list[str]:

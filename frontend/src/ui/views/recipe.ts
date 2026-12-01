@@ -528,7 +528,8 @@ export class ViewRecipe extends LitElement {
           <div class="over">
             ${this.back()}
             <span class="grow"></span>
-            <button aria-pressed=${saved ? "true" : "false"} aria-label=${t(saved ? "heart_off" : "heart_on")} @click=${() => heart(ref)}>${icon("heart", saved ? "fill" : "")}</button>
+            <button aria-pressed=${saved ? "true" : "false"} aria-label=${t(saved ? "heart_off" : "heart_on")} @click=${() => heart(ref, r.title)}>${icon("heart", saved ? "fill" : "")}</button>
+            ${ref.kind === "own" ? html`<button aria-label=${t("recipe_more")} @click=${() => ui.openSheet({ kind: "recipe", id: ref.id, title: r.title })}>${icon("more")}</button>` : nothing}
           </div>
           ${layout === "phone" ? tab : nothing}
         </div>

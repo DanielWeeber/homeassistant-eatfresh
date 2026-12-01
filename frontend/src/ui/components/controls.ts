@@ -84,7 +84,8 @@ export interface TabOption {
  * Tab row for the header area of a view; the selected tab is taller.
  * Arrow keys move between them. Whatever sits in the slot joins the row at its end.
  * With `fit` the tabs of a narrow screen are as wide as their words need and share what is left, so four of them
- * fit where words differ in length.
+ * fit where words differ in length. With `scrolling` a long row keeps every tab as wide as its words and scrolls
+ * sideways to the edges of the screen; `ground` gives the tabs the green of the field, for a row on the ground.
  */
 @customElement("efa-tabs")
 export class EfaTabs extends LitElement {
@@ -92,6 +93,8 @@ export class EfaTabs extends LitElement {
   @property() value = "";
   @property() label = "";
   @property({ type: Boolean }) fit = false;
+  @property({ type: Boolean }) scrolling = false;
+  @property({ type: Boolean }) ground = false;
   /** The panel the chosen tab opens. It lies outside this shadow root, where an id cannot reach. */
   @property({ attribute: false }) panel: Element | null = null;
 
@@ -101,6 +104,7 @@ export class EfaTabs extends LitElement {
   }
 
   protected updated(): void {
+    if (this.scrolling) this.reveal();
     // aria-controls by reference to the element, where the browser knows it (an older one keeps the panel's own name).
     for (const tab of this.renderRoot.querySelectorAll<HTMLElement & { ariaControlsElements?: Element[] | null }>("[role=tab]")) {
       if (!("ariaControlsElements" in tab)) return;
@@ -159,8 +163,53 @@ export class EfaTabs extends LitElement {
       .desk ::slotted(*) {
         margin-left: auto;
       }
+      /* A long row: every tab as wide as its words, the row scrolls sideways and reaches the edges of the screen. */
+      .scroll .tabs {
+        display: flex;
+        align-items: flex-end;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        margin: 0 calc(-1 * var(--ef-gr)) 0 calc(-1 * var(--ef-gl));
+        padding: 6px var(--ef-gr) 0 var(--ef-gl);
+        min-height: calc(var(--tab-on-h) + 6px);
+      }
+      .scroll .tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .scroll .tab,
+      .tablet .scroll .tab,
+      .desk .scroll .tab {
+        flex: none;
+        min-width: 0;
+        padding: 0 14px;
+        gap: 8px;
+      }
+      .ground .tab {
+        background: var(--ef-linen);
+        color: var(--ef-on-linen);
+      }
+      .ground .tab.on {
+        background: var(--ef-red);
+        color: var(--ef-on-red);
+      }
+      .ground .tab:focus-visible {
+        outline-color: var(--ef-ink);
+      }
     `,
   ];
+
+  /** Brings the chosen tab fully into the visible part of a row that scrolls. */
+  private reveal(): void {
+    const row = this.renderRoot.querySelector<HTMLElement>(".tabs");
+    const on = row?.querySelector<HTMLElement>(".tab.on");
+    if (!row || !on) return;
+    const r = row.getBoundingClientRect();
+    const t = on.getBoundingClientRect();
+    const pad = 16;
+    if (t.left < r.left + pad) row.scrollLeft -= r.left + pad - t.left;
+    else if (t.right > r.right - pad) row.scrollLeft += t.right - (r.right - pad);
+  }
 
   private pick(value: string): void {
     if (value === this.value) return;
@@ -183,8 +232,8 @@ export class EfaTabs extends LitElement {
   }
 
   render(): TemplateResult {
-    const two = this.options.some((o) => o.sub);
-    return html`<div class="${ui.layout} ${this.fit ? "fit" : ""}">
+    const two = !this.scrolling && this.options.some((o) => o.sub);
+    return html`<div class="${ui.layout} ${this.fit ? "fit" : ""} ${this.scrolling ? "scroll" : ""} ${this.ground ? "ground" : ""}">
       <div class="tabs ${two ? "two" : ""}">
         <div role="tablist" aria-label=${this.label} @keydown=${this.onKey}>
           ${this.options.map((o) => {

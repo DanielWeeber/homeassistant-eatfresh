@@ -526,3 +526,126 @@ async def test_partial_write_is_read_back(ws: WS, ko: FakeKO) -> None:
     assert again["title"] == "Halb"
     assert again["revision"] != result["revision"]
     assert recipe_edit.revision_of(ko.answer(11)) == again["revision"]
+
+
+# ----- Follow-up after the review: single recipe read, K2 match -------------
+
+
+async def test_recipe_asked_before_a_write_is_not_learned(
+    hass: HomeAssistant, ws: WS, ko: FakeKO
+) -> None:
+    data = ws.entry.runtime_data
+    gate = asyncio.Event()
+    started = asyncio.Event()
+
+    async with aiohttp.ClientSession() as session:
+        client = KitchenOwlClient(session, BASE, "secret-token")
+        client.on_recipe = data._learn_recipe  # noqa: SLF001
+
+        async def request(method: str, path: str, **kwargs: Any) -> Any:
+            if method == "GET":
+                started.set()
+                await gate.wait()
+                # KitchenOwl read the recipe before the change below.
+                return _ko_recipe(["Mehl", "Zucker", "Salz"])
+            return _ko_recipe(["Mehl", "Salz"])
+
+        client._request = request  # type: ignore[method-assign]  # noqa: SLF001
+        task = hass.async_create_task(client.get_recipe(11))
+        await started.wait()
+        await client.update_recipe(
+            11,
+            {
+                "items": [
+                    {"name": "Mehl", "description": "1", "optional": False},
+                    {"name": "Salz", "description": "1", "optional": False},
+                ]
+            },
+        )
+        gate.set()
+        stale = await task
+        # The caller still gets the recipe; its old items are not learned.
+        assert [i["name"] for i in stale["items"]] == ["Mehl", "Zucker", "Salz"]
+        assert [r["name"] for r in data.store.recipe_ingredients(11)] == [
+            "Mehl",
+            "Salz",
+        ]
+
+        # A read after the write is learned again.
+        async def fresh(method: str, path: str, **kwargs: Any) -> Any:
+            return _ko_recipe(["Mehl", "Salz", "Ei"])
+
+        client._request = fresh  # type: ignore[method-assign]  # noqa: SLF001
+        await client.get_recipe(11)
+        assert [r["name"] for r in data.store.recipe_ingredients(11)] == [
+            "Mehl",
+            "Salz",
+            "Ei",
+        ]
+
+
+def _failed_while_another_creates(ko: FakeKO, **other: Any) -> Any:
+    """A create that fails while another user creates a recipe of that name."""
+
+    async def create(hid: int, fields: dict[str, Any]) -> dict[str, Any]:
+        ko.next_recipe += 1
+        rid = ko.next_recipe
+        ko.add_recipe(rid, source=None, tags=[], **other)
+        ko.recipes[rid]["created_at"] = int(time.time() * 1000)
+        ko.client.list_recipes.return_value = [ko.summary(i) for i in ko.recipes]
+        raise KitchenOwlError("Timeout")
+
+    return create
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        # Other ingredients.
+        {"name": "Neu", "description": "", "items": [("Milch", "1 l", False)]},
+        # Same ingredients, another text.
+        {"name": "Neu", "description": "Fremd", "items": [("Ei", "2", False)]},
+        # Fewer ingredients.
+        {"name": "Neu", "description": "", "items": []},
+    ],
+)
+async def test_create_again_does_not_take_a_foreign_recipe(
+    ws: WS, ko: FakeKO, other: dict[str, Any]
+) -> None:
+    ko.client.create_own_recipe.side_effect = _failed_while_another_creates(ko, **other)
+    fields = {"title": "Neu", "ingredients": [{"name": "Ei", "amount_text": "2"}]}
+    first = await ws.call(CREATE, request_id="request-k2-04", **fields)
+    assert first["error"]["code"] == "kitchenowl_error"
+    foreign = ko.next_recipe
+    ko.client.create_own_recipe.side_effect = ko.create_own_recipe
+    again = await ws.call(CREATE, request_id="request-k2-04", **fields)
+    assert again["success"], again
+    assert again["result"]["created"] is True
+    assert again["result"]["kitchenowl_id"] != foreign
+    assert ko.client.create_own_recipe.await_count == 2
+    # The foreign recipe is left as it is.
+    assert [i["name"] for i in ko.recipes[foreign]["items"]] == [
+        name for name, _amount, _optional in other["items"]
+    ]
+
+
+async def test_create_again_takes_its_own_recipe_with_text_and_items(
+    ws: WS, ko: FakeKO
+) -> None:
+    ko.client.create_own_recipe.side_effect = _lost_answer(ko)
+    fields = {
+        "title": "Neu",
+        "intro": "Kurz",
+        "steps": ["Rühren"],
+        "ingredients": [
+            {"name": "Ei", "amount_text": "2"},
+            {"name": "Mehl", "amount_text": "200 g"},
+        ],
+    }
+    first = await ws.call(CREATE, request_id="request-k2-05", **fields)
+    assert first["error"]["code"] == "kitchenowl_error"
+    ko.client.create_own_recipe.side_effect = ko.create_own_recipe
+    again = await ws.call(CREATE, request_id="request-k2-05", **fields)
+    assert again["success"], again
+    assert again["result"]["created"] is False
+    assert ko.client.create_own_recipe.await_count == 1

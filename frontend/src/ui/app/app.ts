@@ -5,33 +5,39 @@ import "../components/sheet";
 import { icon, type IconName } from "../icons";
 import "../sheets/entry";
 import "../sheets/ingredients";
+import "../sheets/leave";
+import "../sheets/link";
 import "../sheets/note";
 import "../sheets/pick";
 import "../sheets/plan";
+import "../sheets/recipe-menu";
+import "../sheets/tags";
 import { base, controls } from "../styles";
 import { t, tn } from "../texts";
 import "../views/cook";
+import "../views/edit";
 import "../views/recipe";
+import "../views/recipes";
 import "../views/start";
 import "../views/week";
 import { dayAndDate, longDate, titleParts } from "./format";
-import { OLD_RECIPES, OLD_SHOPPING, link, router, type Route } from "./router";
+import { OLD_SHOPPING, link, router, type Route } from "./router";
 import { shell } from "./shell";
 import { Watch, store } from "./store";
 import { ui, type SheetSpec, type Toast } from "./ui";
 
 type Place = "start" | "woche" | "rezepte" | "einkauf";
 
-/** The four places of the navigation. Recipes and shopping still open the old interface (until stage 2 and 3). */
+/** The four places of the navigation. Shopping still opens the old interface (until stage 3). */
 const places = (): Array<{ name: Place; label: string; icon: IconName; href: string }> => [
   { name: "start", label: t("nav_start"), icon: "home", href: link({ name: "start" }) },
   { name: "woche", label: t("nav_week"), icon: "calendar", href: link({ name: "woche" }) },
-  { name: "rezepte", label: t("nav_recipes"), icon: "cards", href: OLD_RECIPES },
+  { name: "rezepte", label: t("nav_recipes"), icon: "cards", href: link({ name: "rezepte" }) },
   { name: "einkauf", label: t("nav_shopping"), icon: "basket", href: OLD_SHOPPING },
 ];
 
 /** Place a route belongs to, for the mark in the navigation. */
-const placeOf = (r: Route): Place => (r.name === "rezept" || r.name === "kochen" ? "rezepte" : r.name);
+const placeOf = (r: Route): Place => (r.name === "start" || r.name === "woche" ? r.name : "rezepte");
 
 const deepActive = (): HTMLElement | null => {
   let el = document.activeElement as HTMLElement | null;
@@ -74,9 +80,13 @@ export class EfaFrame extends LitElement {
     this.onLeave();
   }
 
-  /** The user comes back to the app: what has grown old is read again. */
+  /**
+   * The user comes back to the app: what has grown old is read again. The app goes out of sight (another app, a
+   * closed tab on a phone, which may never send "pagehide"): what still waits is sent now, as when the panel goes.
+   */
   private onReturn = (): void => {
     if (document.visibilityState === "visible") store.visit(router.route, true);
+    else if (document.visibilityState === "hidden") this.onLeave();
   };
   /** The panel goes: what still waits (servings, a change behind "Rückgängig") is sent now. */
   private onLeave = (): void => {
@@ -269,6 +279,19 @@ export class EfaFrame extends LitElement {
       .toast span {
         padding: 8px 12px 8px 0;
       }
+      .toast .acts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-left: auto;
+      }
+      /* two steps: the words and both buttons on one line where the panel is wide enough, else the buttons below */
+      .toast.two {
+        flex-wrap: wrap;
+        max-width: min(760px, calc(100% - 24px));
+        padding-bottom: 4px;
+      }
       .toast button {
         min-height: 44px;
         padding: 0 14px;
@@ -311,10 +334,16 @@ export class EfaFrame extends LitElement {
     switch (r.name) {
       case "woche":
         return html`<efa-view-week></efa-view-week>`;
+      case "rezepte":
+        return html`<efa-view-recipes></efa-view-recipes>`;
       case "rezept":
         return html`${keyed(router.epoch, html`<efa-view-recipe .ref=${r.ref}></efa-view-recipe>`)}`;
       case "kochen":
         return html`${keyed(router.epoch, html`<efa-view-cook .ref=${r.ref}></efa-view-cook>`)}`;
+      case "aendern":
+        return html`${keyed(router.epoch, html`<efa-view-edit .recipe=${r.id}></efa-view-edit>`)}`;
+      case "neu":
+        return html`${keyed(router.epoch, html`<efa-view-edit .recipe=${null}></efa-view-edit>`)}`;
       default:
         return html`<efa-view-start></efa-view-start>`;
     }
@@ -354,6 +383,24 @@ export class EfaFrame extends LitElement {
         body = html`<efa-sheet-ingredients .ref=${spec.ref}></efa-sheet-ingredients>`;
         break;
       }
+      case "link":
+        heading = t("recipe_add");
+        body = html`<efa-sheet-link></efa-sheet-link>`;
+        break;
+      case "tags":
+        heading = t("tags_title");
+        sub = titleParts(spec.title).title;
+        body = html`<efa-sheet-tags .recipe=${spec.id}></efa-sheet-tags>`;
+        break;
+      case "recipe":
+        heading = titleParts(spec.title).title;
+        body = html`<efa-sheet-recipe .recipe=${spec.id} heading=${spec.title}></efa-sheet-recipe>`;
+        break;
+      case "leave":
+        heading = t("leave_title");
+        sub = t("leave_sub");
+        body = html`<efa-sheet-leave .leave=${spec.leave}></efa-sheet-leave>`;
+        break;
     }
     // A new kind gets a new dialog, so focus and scroll start fresh.
     return html`${keyed(spec.kind, html`<efa-sheet heading=${heading} sub=${sub} edge=${edge} ?wide=${ui.layout !== "phone"} @closed=${() => ui.closeSheet()}>${body}</efa-sheet>`)}`;
@@ -366,9 +413,15 @@ export class EfaFrame extends LitElement {
    */
   private toast(toast: Toast, lift: number, tabbar: boolean): TemplateResult {
     const place = ui.sheet ? "top: calc(12px + var(--ef-safe-top))" : `bottom: calc(var(--ef-nav-h, 0px) + ${lift}px${tabbar ? "" : " + var(--ef-safe-bottom)"})`;
-    return html`<div class="toast" role=${toast.alert ? "alert" : "status"} style=${place}>
+    const two = !!toast.more && !!toast.action;
+    return html`<div class="toast ${two ? "two" : ""}" role=${toast.alert ? "alert" : "status"} style=${place}>
       <span>${toast.text}</span>
-      ${toast.action ? html`<button @click=${() => ui.act()}>${toast.action.label}</button>` : nothing}
+      ${toast.more || toast.action
+        ? html`<div class="acts">
+            ${toast.more ? html`<button @click=${() => ui.act("more")}>${toast.more.label}</button>` : nothing}
+            ${toast.action ? html`<button @click=${() => ui.act()}>${toast.action.label}</button>` : nothing}
+          </div>`
+        : nothing}
     </div>`;
   }
 
@@ -399,13 +452,14 @@ export class EfaFrame extends LitElement {
 
   render(): TemplateResult {
     const r = router.route;
-    const top = r.name === "start" || r.name === "woche";
+    const top = r.name === "start" || r.name === "woche" || r.name === "rezepte";
     const cooking = r.name === "kochen";
     const tabbar = !ui.navTop && top;
     const active = placeOf(r);
     const inert = !!ui.sheet;
     // Views with a fixed action bar push the toast above it.
-    const lift = !ui.navTop && r.name === "woche" ? 96 : ui.layout !== "desk" && r.name === "rezept" ? 100 : 16;
+    const form = r.name === "aendern" || r.name === "neu";
+    const lift = !ui.navTop && r.name === "woche" ? 96 : form || (ui.layout !== "desk" && r.name === "rezept") ? 100 : 16;
     return html`<div class="app" style="--ef-nav-h: ${tabbar ? "calc(66px + max(12px, var(--ef-safe-bottom)))" : "0px"}">
       ${cooking ? nothing : this.head(top, active, inert)}
       <main ?inert=${inert}>${this.view(r)}</main>

@@ -4,6 +4,8 @@ import type { WsError } from "./types";
 /** What went wrong, as the code of the core (or "offline" when Home Assistant itself is out of reach). */
 export interface Failure {
   code: string;
+  /** What the core says about the place of the fault (the field of a recipe, the number of a row). */
+  where?: Record<string, string>;
 }
 
 /** Codes the interface has its own sentence for. Everything else gets the sentence of the place it happened in. */
@@ -30,7 +32,7 @@ export function failureOf(err: unknown): Failure {
   const e = outer.error && typeof outer.error === "object" ? outer.error : outer;
   if (e.translation_key && BY_KEY.has(e.translation_key)) return { code: e.translation_key };
   if (typeof e.code === "number") return { code: "offline" };
-  if (typeof e.code === "string" && e.code) return { code: e.code };
+  if (typeof e.code === "string" && e.code) return e.translation_placeholders ? { code: e.code, where: e.translation_placeholders } : { code: e.code };
   // Not an answer of the core: a fault in the interface itself, worth a line for whoever looks for it.
   if (err instanceof Error) console.error(err);
   return { code: "unknown" };

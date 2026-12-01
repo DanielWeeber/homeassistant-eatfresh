@@ -8,7 +8,7 @@ import { ui } from "../app/ui";
 import { failureCard, waiting } from "../components/blocks";
 import "../components/clamp";
 import "../components/photo";
-import "../components/recipe-card";
+import { ideasCss, ideasSection } from "../components/ideas";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { t, tn } from "../texts";
@@ -25,6 +25,7 @@ export class ViewStart extends LitElement {
     base,
     controls,
     surface,
+    ideasCss,
     css`
       /* week row: one tab per day; today's joins the card under it */
       .days {
@@ -301,22 +302,6 @@ export class ViewStart extends LitElement {
         justify-self: start;
       }
 
-      /* ideas: what is said instead of cards, and the row while it changes */
-      .quiet {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px 18px;
-      }
-      .sites {
-        margin-bottom: 12px;
-      }
-      .row.busy {
-        opacity: 0.5;
-      }
-      .row .skel {
-        aspect-ratio: 4 / 3.9;
-      }
     `,
   ];
 
@@ -434,37 +419,6 @@ export class ViewStart extends LitElement {
     </div>`;
   }
 
-  private ideas(): TemplateResult {
-    const state = store.ideasState;
-    const n = ui.layout === "desk" ? 4 : 6;
-    const list = store.ideas.slice(0, n);
-    const sizes = "(min-width: 1100px) 25vw, (min-width: 700px) 34vw, 72vw";
-    let body: TemplateResult;
-    if (state === "ready" && list.length) {
-      body = html`${store.ideasFromSites ? nothing : html`<p class="hint sites">${t("ideas_sites_down")}</p>`}
-        <div class="row ${store.ideasBusy ? "busy" : ""}" aria-busy=${store.ideasBusy ? "true" : "false"}>
-          ${list.map((d) => html`<efa-recipe-card .dish=${d} ratio="4 / 3" sizes=${sizes} sub></efa-recipe-card>`)}
-        </div>`;
-    } else if (state === "ready") {
-      body = html`<p class="hint">${t("ideas_empty")}</p>`;
-    } else if (state === "error") {
-      body = html`<div class="quiet" role="alert">
-        <p class="hint">${t("ideas_failed")}</p>
-        <button class="btn secondary small" @click=${() => store.needIdeas()}>${t("retry")}</button>
-      </div>`;
-    } else {
-      body = html`${waiting()}
-        <div class="row" aria-hidden="true">${Array.from({ length: n }, () => html`<div class="skel"></div>`)}</div>`;
-    }
-    return html`<section>
-      <header class="sec-head">
-        <h2 class="t2">${t("ideas_title")}</h2>
-        ${state === "ready" ? html`<button class="icon-btn" aria-label=${t("ideas_more")} ?disabled=${store.ideasBusy} @click=${() => store.otherIdeas()}>${icon("refresh")}</button>` : nothing}
-      </header>
-      ${body}
-    </section>`;
-  }
-
   render(): TemplateResult {
     const state = store.boardState();
     const ready = state === "ready";
@@ -484,7 +438,7 @@ export class ViewStart extends LitElement {
       </header>
       <div class="body">
         ${ready ? this.lead(today, monday) : state === "error" ? failureCard(store.planFailure, "start_failed", () => store.retry()) : this.skeleton(ui.layout !== "phone")}
-        ${state === "error" ? nothing : this.ideas()}
+        ${state === "error" ? nothing : ideasSection()}
       </div>
     </div>`;
   }

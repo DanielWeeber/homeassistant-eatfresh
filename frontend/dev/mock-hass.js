@@ -24,11 +24,29 @@
 //   ?missing=1         the recipe of today has two ingredients that are gone from the store
 //   ?sites=down        the recipe sites cannot be asked: ideas only from the cookbook
 //   ?srcerr=1          the source "Küchengötter" reports an error in the search (always, without ?set=v100)
+//   ?srcblock=1        the source "Emmikochteinfach" allows no requests in the search (code source_blocked)
+//   ?hide=<n>          n more recipes of the cookbook are hidden (the last ones)
+//   ?many=1            this week holds many dishes from today on (more than the core takes in one transfer)
+//   A link (eatfresh/recipe with url) holding "kaputt" has no recipe, "gesperrt" is blocked, "stumm" does not answer.
 //   ?empty=today,collection,planner,ideas,list
-//   ?fail=range,auth,summary,suggestions,move,note,servings,list,listpart,restore,forget,korecipe,collection,...
+//   ?fail=range,auth,summary,suggestions,move,note,servings,list,listpart,restore,forget,korecipe,collection,
+//         search,recipe,favorite,unfavorite,hide,unhide,tags,set_tags,...
 //   ?failonce=...      the named calls fail the first time only
 //   ?hold=<command>    the first call of the command is answered only after mock.release("<command>")
-// At run time, for tests: window.mock = { calls, hold(type, count), release(type), failNext(type, code) }.
+// Changing and writing recipes (1.0.0, stage 2: recipe_form, update, create, undo_update, POST /api/eatfresh/photo):
+//   ?fail=form,update,create,undo        the command fails (the store is out of reach); ?failonce= the first time only
+//   ?failonce=create_lost                the recipe is created, but the answer is lost: the next try with the same
+//                                        request_id gets it back with created: false
+//   ?err=<command>:<code>[:field[:index]]  the next call of form, update, create or undo fails with this code of the
+//                                        core, e.g. err=update:invalid_recipe:steps:1 or err=undo:undo_expired
+//   ?changed=1         right after a recipe is read for the form it changes "elsewhere": saving answers recipe_changed
+//   ?photomissing=1    the store does not take the photo: update, create and undo answer photo_missing: true
+//   ?expired=1         the first photo is gone when the recipe is saved (upload_expired)
+//   ?fail=photo_large,photo_format,photo_unreadable,photo_slow,photo_auth,photo_down
+//                      the photo call answers 413, 415, 422, 408, 401 or 503; ?failonce= the first time only
+//   ?hold=photo        the first photo call is answered only after mock.release("photo")
+// At run time, for tests: window.mock = { calls, photos, hold(type, count), release(type),
+//   failNext(type, code, placeholders), touch(id) (a recipe changes "elsewhere") }.
 
 const pad = (n) => String(n).padStart(2, "0");
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -199,9 +217,24 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       }
     }
     if (params.get("missing") && pool.length) gone.set(pool[0], (details.get(pool[0])?.ingredients ?? []).slice(1, 3).map((i) => i.name));
+    // Many dishes this week: every recipe that is not hidden on every day from today on, up to eight a day.
+    if (params.get("many") && !empty.has("planner")) {
+      const ids = collection.filter((c) => !c.hidden).map((c) => c.kitchenowl_id).slice(0, 8);
+      const monday = mondayOf(now);
+      for (let d = 0; d < 7; d++) {
+        const date = plusDays(monday, d);
+        if (date < now) continue;
+        for (const id of ids) if (!plan.some((p) => p.id === id && p.date === date)) plan.push({ id, date });
+      }
+    }
   }
+  // More hidden recipes: the last ones of the cookbook that are shown.
+  const toHide = Number(params.get("hide") ?? 0);
+  if (toHide > 0) for (const r of collection.filter((c) => !c.hidden).slice(-toHide)) r.hidden = true;
   /** An amount the way the store keeps it for an ingredient of a recipe: "250g", "2 EL", "3", "0.5 TL". */
   const describe = (i) => {
+    // An amount typed into the form is kept as it was typed.
+    if (i.text != null) return i.text;
     if (i.amount == null) return i.unit ?? "";
     const n = String(i.amount);
     if (!i.unit || i.unit === "Stück") return n;
@@ -265,7 +298,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
   const wait = () => new Promise((r) => setTimeout(r, delay));
   const extraRecipes = new Map();
   const check = (name) => {
-    if (fail.has(name)) throw wsError("kitchenowl_error", `Mock: ${name} failed`);
+    if (fail.has(name) || failOnce.delete(name)) throw wsError("kitchenowl_error", `Mock: ${name} failed`);
   };
   // 1.0.0: every answer with a picture carries it in two widths and with its colour; an entry of the plan
   // also says whether its ingredients are on the list. The old data keeps its old shape.
@@ -288,6 +321,191 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       entries: plan.filter((p) => p.date === date).map((p) => entry(p.id, p)),
     }));
     return { week_start: start, today: now, days, unscheduled: plan.filter((p) => !p.date).map((p) => entry(p.id, p)) };
+  };
+
+  // ---- 1.0.0, stage 2: changing and writing recipes (S7 to S11), in the shapes of the core
+  const hex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n / 2)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const coreError = (code, message, placeholders = null) => wsError(code, message, { translation_key: code, translation_domain: "eatfresh", translation_placeholders: placeholders });
+  const invalid = (field, message, index = null) => coreError("invalid_recipe", message, index === null ? { field } : { field, index: String(index) });
+  const oneLine = (v) => (typeof v === "string" ? v.split(/\s+/).filter(Boolean).join(" ") : null);
+  const count = (text) => [...text].length;
+  // token of a photo -> where the page can show it from; the core keeps at most three
+  const photos = new Map();
+  const photoLog = [];
+  // undo token -> the state before the change; request id -> the answer of the recipe it created
+  const undos = new Map();
+  const createdBy = new Map();
+  let dropFirstPhoto = params.get("expired") === "1";
+  const touched = new Set();
+  // ?err=update:invalid_recipe:steps:1 -> the next call of the command fails with this code
+  const scripted = new Map();
+  for (const part of (params.get("err") ?? "").split(",").filter(Boolean)) {
+    const [command, code, field, index] = part.split(":");
+    scripted.set(command, [...(scripted.get(command) ?? []), { code, field, index }]);
+  }
+  const script = (command) => {
+    const next = scripted.get(command)?.shift();
+    if (!next) return;
+    const where = next.field ? { field: next.field, ...(next.index !== undefined ? { index: next.index } : {}), ...(next.code === "duplicate_ingredient" ? { name: "x" } : {}) } : null;
+    throw coreError(next.code, `Mock: ${command} answers ${next.code}`, where);
+  };
+  const detailOf = (id) => {
+    if (!details.has(id)) details.set(id, { ingredients: ingredients.map((i) => ({ name: i.name, amount: i.amount, unit: i.unit ?? "" })), steps: [...steps], intro: null });
+    return details.get(id);
+  };
+  const formRows = (id) => {
+    const lost = new Set((gone.get(id) ?? []).map((n) => n.toLowerCase()));
+    return detailOf(id).ingredients.map((i) => ({ name: i.name, amount_text: describe(i), optional: !!i.optional, missing: lost.has(i.name.toLowerCase()) }));
+  };
+  /** Names the stored state, as the core does with a hash over the content: 16 hex signs. */
+  const revisionOf = (r) => {
+    const d = detailOf(r.kitchenowl_id);
+    const text = JSON.stringify([r.name, d.intro ?? "", d.steps, r.yields ?? null, r.time ?? null, r.image ?? "", [...r.tags].sort(), formRows(r.kitchenowl_id).map((i) => [i.name, i.amount_text, i.optional]).sort()]);
+    let a = 0x811c9dc5;
+    let b = 0x01000193;
+    for (let i = 0; i < text.length; i++) {
+      a = Math.imul(a ^ text.charCodeAt(i), 0x01000193) >>> 0;
+      b = Math.imul(b + text.charCodeAt(i), 0x85ebca6b) >>> 0;
+    }
+    return a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
+  };
+  /** The checks of the core (recipe_edit.py, check_form): only the fields given, cleaned; the first broken limit throws. */
+  const checkForm = (msg, create) => {
+    const clean = {};
+    if ("title" in msg || create) {
+      const title = oneLine(msg.title);
+      if (!title || count(title) > 128) throw invalid("title", "The title needs 1 to 128 characters");
+      clean.title = title;
+    }
+    if ("intro" in msg) {
+      let intro = msg.intro ?? "";
+      if (typeof intro !== "string") throw invalid("intro", "The short text must be text");
+      intro = intro.replace(/\r\n?/g, "\n").trim();
+      if (count(intro) > 2000) throw invalid("intro", "The short text has more than 2000 characters");
+      clean.intro = intro;
+    }
+    if ("steps" in msg) {
+      const list = msg.steps ?? [];
+      if (!Array.isArray(list) || list.length > 40) throw invalid("steps", "At most 40 steps");
+      clean.steps = list.map((step, index) => {
+        const text = oneLine(step);
+        if (!text || count(text) > 1000) throw invalid("steps", "A step needs 1 to 1000 characters", index);
+        return text;
+      });
+    }
+    for (const [name, low, high] of [["servings", 1, 99], ["time", 0, 1440]]) {
+      if (!(name in msg)) continue;
+      const value = msg[name];
+      if (value !== null && (!Number.isInteger(value) || value < low || value > high)) throw invalid(name, `${name} must be empty or ${low} to ${high}`);
+      clean[name] = value;
+    }
+    if ("ingredients" in msg) {
+      const list = msg.ingredients ?? [];
+      if (!Array.isArray(list) || list.length > 100) throw invalid("ingredients", "At most 100 ingredients");
+      const seen = new Set();
+      clean.ingredients = list.map((item, index) => {
+        if (!item || typeof item !== "object" || Object.keys(item).some((k) => !["name", "amount_text", "optional"].includes(k))) throw invalid("ingredients", "An ingredient has name and amount", index);
+        const name = oneLine(item.name);
+        if (!name || count(name) > 128) throw invalid("ingredients", "An ingredient needs 1 to 128 characters", index);
+        const amount = item.amount_text == null ? "" : oneLine(item.amount_text);
+        if (amount === null || count(amount) > 64) throw invalid("ingredients", "An amount has at most 64 characters", index);
+        const optional = item.optional ?? false;
+        if (typeof optional !== "boolean") throw invalid("ingredients", "optional is true or false", index);
+        if (seen.has(name.toLowerCase())) throw coreError("duplicate_ingredient", "Two ingredients have the same name", { field: "ingredients", index: String(index), name });
+        seen.add(name.toLowerCase());
+        return { name, amount_text: amount, optional };
+      });
+    }
+    if ("tags" in msg) {
+      const tags = msg.tags ?? [];
+      if (!Array.isArray(tags) || tags.length > 30 || tags.some((x) => typeof x !== "string" || count(x) > 64)) throw invalid("tags", "At most 30 categories of up to 64 characters");
+      clean.tags = [...tags];
+    }
+    if (msg.photo != null) {
+      const photo = msg.photo;
+      if (typeof photo === "object" && Object.keys(photo).join() === "token" && /^[0-9a-f]{32}$/.test(photo.token)) clean.photo = { token: photo.token };
+      else if (!create && typeof photo === "object" && Object.keys(photo).join() === "remove" && photo.remove === true) clean.photo = { remove: true };
+      else throw invalid("photo", "The photo is a token or remove: true");
+    }
+    return clean;
+  };
+  const snapshot = (r) => structuredClone({ row: r, detail: detailOf(r.kitchenowl_id), gone: gone.get(r.kitchenowl_id) ?? null });
+  const restore = (r, before) => {
+    Object.assign(r, before.row);
+    details.set(r.kitchenowl_id, before.detail);
+    if (before.gone) gone.set(r.kitchenowl_id, before.gone);
+    else gone.delete(r.kitchenowl_id);
+  };
+  /** Writes the cleaned fields. Returns true when the store did not take the photo (the rest is written). */
+  const writeForm = (r, clean) => {
+    const id = r.kitchenowl_id;
+    const d = { ...detailOf(id) };
+    let photoMissing = false;
+    // Like the core: a photo that is not there any more stops the change before anything is written.
+    if (clean.photo?.token && !photos.has(clean.photo.token)) throw coreError("upload_expired", "The photo is no longer there; choose it again", { field: "photo" });
+    if ("title" in clean) r.name = clean.title;
+    if ("intro" in clean) d.intro = clean.intro || null;
+    if ("steps" in clean) d.steps = clean.steps;
+    if ("servings" in clean) r.yields = clean.servings;
+    if ("time" in clean) r.time = clean.time;
+    if ("ingredients" in clean) {
+      d.ingredients = clean.ingredients.map((i) => ({ name: i.name, text: i.amount_text, optional: i.optional, amount: null, unit: "" }));
+      r.items = clean.ingredients.map((i) => i.name);
+      // What stays in the list is in the recipe again; what was taken out is forgotten.
+      gone.delete(id);
+    }
+    if ("tags" in clean) {
+      const tags = [];
+      for (const x of clean.tags.map((t) => oneLine(t)).filter(Boolean)) if (!tags.some((c) => c.toLowerCase() === x.toLowerCase())) tags.push(x);
+      r.tags = tags;
+    }
+    if (clean.photo?.remove) Object.assign(r, { image: null, image_small: null, image_large: null, color: null });
+    else if (clean.photo?.token) {
+      if (params.get("photomissing") === "1") photoMissing = true;
+      else {
+        const url = photos.get(clean.photo.token).url;
+        Object.assign(r, { image: url, image_small: url, image_large: url, color: null });
+      }
+    }
+    details.set(id, d);
+    return photoMissing;
+  };
+  const editAnswer = (r) => ({ kitchenowl_id: r.kitchenowl_id, revision: revisionOf(r), tags: r.tags, ...pictures(r) });
+  /** A recipe changes "elsewhere" (another device, the app of the store): its time moves by five minutes. */
+  const touch = (id) => {
+    const r = byId(id);
+    if (r) r.time = Math.min(1440, (r.time ?? 0) + 5);
+  };
+  /** POST /api/eatfresh/photo as the core answers it (photo_view.py): the bytes of a picture in, a token out. */
+  const photoCall = async (body) => {
+    const answer = (status, code) => new Response(code ? JSON.stringify({ code }) : "", { status, headers: code ? { "Content-Type": "application/json" } : {} });
+    const mode = ["large", "format", "unreadable", "slow", "auth", "down"].find((m) => fail.has(`photo_${m}`) || failOnce.delete(`photo_${m}`));
+    if (mode === "auth") return answer(401);
+    if (mode === "down") return answer(503, "not_loaded");
+    if (mode === "slow") return answer(408, "photo_unreadable");
+    if (!(body instanceof Blob)) return answer(415, "invalid_format");
+    if (mode === "large" || body.size > 3 * 1024 * 1024) return answer(413, "photo_too_large");
+    const head = new Uint8Array(await body.slice(0, 12).arrayBuffer());
+    const starts = (...bytes) => bytes.every((b, i) => head[i] === b);
+    const webp = starts(0x52, 0x49, 0x46, 0x46) && String.fromCharCode(...head.slice(8, 12)) === "WEBP";
+    if (mode === "format" || !(starts(0xff, 0xd8, 0xff) || starts(0x89, 0x50, 0x4e, 0x47) || webp)) return answer(415, "invalid_format");
+    let size;
+    try {
+      if (mode === "unreadable") throw new Error("unreadable");
+      const bitmap = await createImageBitmap(body);
+      size = { width: bitmap.width, height: bitmap.height };
+      bitmap.close();
+    } catch {
+      return answer(422, "photo_unreadable");
+    }
+    const token = hex(32);
+    photoLog.push({ token, blob: body, ...size });
+    if (dropFirstPhoto) dropFirstPhoto = false;
+    else {
+      photos.set(token, { url: URL.createObjectURL(body) });
+      while (photos.size > 3) photos.delete(photos.keys().next().value);
+    }
+    return new Response(JSON.stringify({ photo_token: token, ...size, bytes: body.size }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
 
   // ---- shopping list to Picnic (invented products, cart in memory)
@@ -371,24 +589,32 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       return { sources };
     },
     "eatfresh/search": ({ query, sources: wanted }) => {
-      if (fail.has("search")) throw wsError("source_error", "Mock: search failed");
+      if (fail.has("search") || failOnce.delete("search")) throw wsError("source_error", "Mock: search failed");
       const q = query.toLowerCase();
       const allowed = new Set(wanted ?? sources.filter((s) => s.enabled && s.searchable).map((s) => s.id));
       const words = q.split(/\s+/).filter(Boolean);
       // The new data only lets the source fail when asked to (?srcerr=1); a hit also matches by its ingredients.
       const broken = !v100 || params.get("srcerr") === "1";
       const text = (h) => `${h.title} ${(details.get(h.key)?.ingredients ?? []).map((i) => i.name).join(" ")}`.toLowerCase();
-      let found = hits.filter((h) => allowed.has(h.source) && !(broken && h.source === "kuechengoetter"));
+      const blocked = params.get("srcblock") === "1";
+      let found = hits.filter((h) => allowed.has(h.source) && !(broken && h.source === "kuechengoetter") && !(blocked && h.source === "emmi"));
       if (q !== "rezept" && q !== "recipe") found = found.filter((h) => words.some((w) => text(h).includes(w)));
-      const errors = broken && allowed.has("kuechengoetter") ? [{ source: "kuechengoetter", message: "Zeitüberschreitung (Beispiel)" }] : [];
+      // 1.0.0 (S6): each error carries a code, as the core sends it.
+      const errors = [
+        ...(broken && allowed.has("kuechengoetter") ? [{ source: "kuechengoetter", message: "Zeitüberschreitung (Beispiel)", ...(v100 ? { code: "source_error" } : {}) }] : []),
+        ...(blocked && allowed.has("emmi") ? [{ source: "emmi", message: "429", code: "source_blocked" }] : []),
+      ];
       const hidden = new Set(collection.filter((c) => c.hidden).map((c) => c.kitchenowl_id));
       return { hits: found.map((h) => ({ ...h, favorite: favorites.has(h.key) && !hidden.has(favorites.get(h.key)) })), errors };
     },
     "eatfresh/recipe": ({ key, url }) => {
-      if (fail.has("recipe")) throw wsError("source_blocked", "Mock: blocked");
+      if (fail.has("recipe") || failOnce.delete("recipe")) throw wsError("source_blocked", "Mock: blocked");
       let hit = key ? hits.find((h) => h.key === key) : hits.find((h) => h.url === url);
       if (!hit && url) {
+        if (!/^https?:\/\/[^\s/]+\.[^\s/]+/.test(url)) throw wsError("invalid_format", "expected a URL");
         if (url.includes("kaputt")) throw wsError("not_found", "No recipe data");
+        if (url.includes("gesperrt")) throw wsError("source_blocked", "429");
+        if (url.includes("stumm")) throw wsError("source_error", "Timeout");
         hit = extraRecipes.get(url) ?? { key: `jsonld:${url}`, source: "jsonld", id: url, url, title: `Rezept von ${new URL(url).hostname}`, image: placeholder(extraRecipes.size + 2), total_time: 35 };
         extraRecipes.set(url, hit);
         hits.push(hit);
@@ -424,13 +650,14 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       return { kitchenowl_id: id, created: true, tags };
     },
     "eatfresh/unfavorite": ({ key }) => {
-      if (fail.has("unfavorite")) throw wsError("unknown_error", "Mock: store failed");
+      if (fail.has("unfavorite") || failOnce.delete("unfavorite")) throw wsError("unknown_error", "Mock: store failed");
       favorites.delete(key);
       return {};
     },
     "eatfresh/favorites": () => ({ favorites: [...favorites].map(([key, kitchenowl_id]) => ({ key, kitchenowl_id })) }),
     "eatfresh/collection": ({ include_hidden }) => {
       if (fail.has("collection")) throw wsError("kitchenowl_auth", "Mock: 401");
+      if (failOnce.delete("collection")) throw wsError("kitchenowl_error", "Mock: collection failed");
       const list = collection.filter((r) => include_hidden || !r.hidden);
       // 1.0.0 (S3): names of the ingredients, the main group and the picture fields.
       return { recipes: v100 ? list.map((r) => ({ ...r, ...pictures(r), items: r.items ?? [], group: r.group ?? null, missing: (gone.get(r.kitchenowl_id) ?? []).length })) : list };
@@ -468,8 +695,87 @@ export function createMock(params = new URLSearchParams(location.search), seed =
     },
     "eatfresh/collection/set_tags": ({ kitchenowl_id, tags }) => {
       check("set_tags");
-      byId(kitchenowl_id).tags = [...tags];
-      return { tags };
+      // Like the core: at most 30 tags of at most 64 characters; tidied, each once.
+      if (!Array.isArray(tags) || tags.length > 30 || tags.some((x) => typeof x !== "string" || x.length > 64)) throw wsError("invalid_format", "Bad tags");
+      const r = byId(kitchenowl_id);
+      if (!r) throw wsError("not_found", "Unknown recipe");
+      const clean = [];
+      for (const x of tags.map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean)) if (!clean.some((c) => c.toLowerCase() === x.toLowerCase())) clean.push(x);
+      r.tags = clean;
+      return { tags: clean };
+    },
+    // 1.0.0 (S7): a recipe as it is stored, for the form; amounts as text, never scaled.
+    "eatfresh/collection/recipe_form": ({ kitchenowl_id }) => {
+      check("form");
+      script("form");
+      const r = byId(kitchenowl_id);
+      if (!r) throw wsError("not_found", "The recipe is not in the collection");
+      const d = detailOf(kitchenowl_id);
+      const out = {
+        kitchenowl_id,
+        revision: revisionOf(r),
+        title: r.name,
+        intro: d.intro ?? null,
+        steps: d.steps,
+        servings: r.yields >= 1 && r.yields <= 99 ? r.yields : null,
+        time: r.time != null && r.time <= 1440 ? r.time : null,
+        ingredients: formRows(kitchenowl_id),
+        tags: r.tags,
+        source: r.source ?? null,
+        own: !r.source,
+        ...pictures(r),
+      };
+      if (params.get("changed") === "1" && !touched.has(kitchenowl_id)) {
+        touched.add(kitchenowl_id);
+        touch(kitchenowl_id);
+      }
+      return out;
+    },
+    // 1.0.0 (S9): only the fields sent are written, and only while the revision still fits.
+    "eatfresh/collection/update": (msg) => {
+      check("update");
+      script("update");
+      const r = byId(msg.kitchenowl_id);
+      if (!r) throw wsError("not_found", "The recipe is not in the collection");
+      if (msg.revision !== revisionOf(r)) throw coreError("recipe_changed", "The recipe was changed elsewhere; nothing was written");
+      const clean = checkForm(msg, false);
+      if (!Object.keys(clean).length) return { ...editAnswer(r), undo_token: null, missing: [], photo_missing: false };
+      const before = snapshot(r);
+      const photoMissing = writeForm(r, clean);
+      const token = hex(32);
+      undos.set(token, { id: r.kitchenowl_id, before, revision: revisionOf(r) });
+      return { ...editAnswer(r), undo_token: token, missing: [], photo_missing: photoMissing };
+    },
+    // 1.0.0 (S10): a recipe of one's own; the same request_id never creates a second one.
+    "eatfresh/collection/create": (msg) => {
+      if (typeof msg.request_id !== "string" || !/^[A-Za-z0-9_-]{8,64}$/.test(msg.request_id)) throw invalid("request_id", "The request id needs 8 to 64 signs");
+      if (createdBy.has(msg.request_id)) return { ...createdBy.get(msg.request_id), created: false };
+      check("create");
+      script("create");
+      const clean = checkForm(msg, true);
+      if (clean.photo?.token && !photos.has(clean.photo.token)) throw coreError("upload_expired", "The photo is no longer there; choose it again", { field: "photo" });
+      const id = nextKo++;
+      const r = { kitchenowl_id: id, name: clean.title, image: null, image_small: null, image_large: null, color: null, source: null, time: null, yields: null, tags: [], hidden: false, items: [], group: null };
+      details.set(id, { ingredients: [], steps: [], intro: null });
+      collection.unshift(r);
+      const photoMissing = writeForm(r, clean);
+      const out = { ...editAnswer(r), created: true, photo_missing: photoMissing };
+      createdBy.set(msg.request_id, out);
+      if (failOnce.delete("create_lost")) throw wsError("kitchenowl_error", "Mock: the answer of the store got lost");
+      return out;
+    },
+    // 1.0.0 (S11): the state before the last change, once.
+    "eatfresh/collection/undo_update": ({ undo_token }) => {
+      check("undo");
+      script("undo");
+      const u = undos.get(undo_token);
+      if (!u) throw coreError("undo_expired", "Undo is no longer possible");
+      const r = byId(u.id);
+      if (!r) throw wsError("not_found", "The recipe is not in the collection");
+      if (revisionOf(r) !== u.revision) throw coreError("recipe_changed", "The recipe was changed elsewhere; nothing was written");
+      undos.delete(undo_token);
+      restore(r, u.before);
+      return { ...editAnswer(r), undo_token: null, missing: [], photo_missing: params.get("photomissing") === "1" };
     },
     "eatfresh/tags": () => {
       check("tags");
@@ -708,7 +1014,8 @@ export function createMock(params = new URLSearchParams(location.search), seed =
 
   // Without the new data the mock answers like the core before 1.0.0: its newer commands are unknown.
   if (!v100)
-    for (const type of ["suggestions", "planner/range", "planner/set_servings", "planner/move", "planner/note", "shopping/summary", "collection/restore", "collection/forget"]) delete handlers[`eatfresh/${type}`];
+    for (const type of ["suggestions", "planner/range", "planner/set_servings", "planner/move", "planner/note", "shopping/summary", "collection/restore", "collection/forget", "collection/recipe_form", "collection/update", "collection/create", "collection/undo_update"])
+      delete handlers[`eatfresh/${type}`];
 
   window.mockCalls = [];
   window.mockCart = cart;
@@ -722,19 +1029,22 @@ export function createMock(params = new URLSearchParams(location.search), seed =
   };
   window.mock = {
     calls: window.mockCalls,
+    // Every photo the page handed over, as the core got it: { token, blob, width, height }.
+    photos: photoLog,
     hold,
     release: (type) => {
       holds.get(type)?.open();
       holds.delete(type);
     },
-    failNext: (type, code = "kitchenowl_error") => failing.set(type, code),
+    failNext: (type, code = "kitchenowl_error", placeholders = null) => failing.set(type, { code, placeholders }),
+    touch,
   };
   for (const type of (params.get("hold") ?? "").split(",").filter(Boolean)) hold(type, 1);
   const run = (msg) => {
-    const code = failing.get(msg.type);
-    if (code) {
+    const next = failing.get(msg.type);
+    if (next) {
       failing.delete(msg.type);
-      throw wsError(code, `Mock: ${msg.type} failed`, { translation_key: code });
+      throw wsError(next.code, `Mock: ${msg.type} failed`, { translation_key: next.code, ...(next.placeholders ? { translation_placeholders: next.placeholders } : {}) });
     }
     const handler = handlers[msg.type];
     if (!handler) throw wsError("unknown_command", `Unknown command ${msg.type}`);
@@ -765,6 +1075,25 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       await wait();
       return run(msg);
     },
+    // 1.0.0, stage 2: the HTTP API of Home Assistant as the signed-in user. Only the photo call exists here.
+    ...(v100
+      ? {
+          async fetchWithAuth(path, init = {}) {
+            // Like Home Assistant, which writes its own header into the object it is given.
+            if (init.headers && Object.getPrototypeOf(init.headers) !== Object.prototype) throw new TypeError("fetchWithAuth needs its headers as a plain object");
+            init.headers = { ...(init.headers ?? {}), authorization: "Bearer mock" };
+            const method = init.method ?? "GET";
+            window.mockCalls.push({ type: `http/${method} ${path}`, bytes: init.body?.size ?? 0, content_type: init.headers["Content-Type"] ?? null });
+            const held = holds.get("photo");
+            if (held && held.left > 0) {
+              held.left -= 1;
+              await held.gate;
+            } else await wait();
+            if (path !== "/api/eatfresh/photo" || method !== "POST") return new Response("", { status: 404 });
+            return photoCall(init.body);
+          },
+        }
+      : {}),
   };
   return { hass, dark, lang };
 }

@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { failureOf, type Failure } from "../api/errors";
 import type { WsSearch, WsSearchHit } from "../api/types";
-import { plan } from "../app/actions";
+import { plan, sitesSentence } from "../app/actions";
 import { hostOf, minutes, titleParts } from "../app/format";
 import { hit, own } from "../app/router";
 import { Watch, photoOf, store, type CookRecipe, type Idea } from "../app/store";
@@ -129,7 +129,9 @@ export class SheetPick extends LitElement {
     this.timer = window.setTimeout(async () => {
       try {
         const res = await store.api.search(q);
-        if (seq === this.seq) this.web = res;
+        if (seq !== this.seq) return;
+        store.noteHits(res.hits ?? []);
+        this.web = res;
       } catch (err) {
         if (seq === this.seq) this.webFailure = failureOf(err);
       }
@@ -204,8 +206,9 @@ export class SheetPick extends LitElement {
     if (!this.web) return this.waitingRows();
     const mine = new Set(shownOwn.map((r) => r.source).filter(Boolean));
     const hits = (this.web.hits ?? []).filter((h) => !mine.has(h.url));
-    const down = (this.web.errors ?? []).map((e) => html`<p class="meta site">${t("pick_site_down", { site: store.sourceName(e.source) || e.source })}</p>`);
-    return html`${hits.length ? html`<ul class="rows">${hits.map((h) => this.hitRow(h))}</ul>` : down.length ? nothing : html`<p class="hint">${t("pick_web_none")}</p>`}${down}`;
+    const sites = sitesSentence(this.web.errors ?? [], (id) => store.sourceName(id));
+    const down = sites ? html`<p class="meta site">${sites}</p>` : nothing;
+    return html`${hits.length ? html`<ul class="rows">${hits.map((h) => this.hitRow(h))}</ul>` : sites ? nothing : html`<p class="hint">${t("pick_web_none")}</p>`}${down}`;
   }
 
   private ideas(): TemplateResult | typeof nothing {

@@ -12,7 +12,24 @@ import type { ReactiveController, ReactiveControllerHost } from "lit";
 import type { Api } from "../api/api";
 import { failureOf, type Failure } from "../api/errors";
 import { HassApi } from "../api/hass";
-import type { WsCollectionRecipe, WsHitRecipe, WsImage, WsIngredient, WsOwnRecipe, WsPlanEntry, WsPlanRange, WsSource, WsSuggestion } from "../api/types";
+import type {
+  WsCollectionRecipe,
+  WsCreateAnswer,
+  WsEditAnswer,
+  WsHitRecipe,
+  WsImage,
+  WsIngredient,
+  WsOwnRecipe,
+  WsPhoto,
+  WsPlanEntry,
+  WsPlanRange,
+  WsRecipeFields,
+  WsRecipeForm,
+  WsSearchHit,
+  WsSource,
+  WsSuggestion,
+  WsTags,
+} from "../api/types";
 import { addDays, dayIn, mondayOf, startServings, weekDays } from "./format";
 import { hit, own, refKey, sameRef, type RecipeRef, type Route } from "./router";
 import { shell } from "./shell";
@@ -60,8 +77,16 @@ export interface CookRecipe {
   yields: number | null;
   tags: string[];
   hidden: boolean;
+  /** Names of the ingredients. */
+  items: string[];
   /** Name, tags and ingredients in small letters, for the search. */
   hay: string;
+}
+
+/** A category of the cookbook with the number of its recipes. */
+export interface Shelf {
+  tag: string;
+  count: number;
 }
 
 export interface Ingredient {
@@ -217,6 +242,8 @@ const toEntry = (e: WsPlanEntry): PlanEntry => ({
   onList: !!e.on_list,
 });
 
+const hayOf = (name: string, tags: string[], items: string[]): string => lower([name, ...tags, ...items].join(" "));
+
 const toCook = (r: WsCollectionRecipe): CookRecipe => ({
   id: r.kitchenowl_id,
   name: r.name ?? "",
@@ -226,8 +253,12 @@ const toCook = (r: WsCollectionRecipe): CookRecipe => ({
   yields: r.yields ?? null,
   tags: r.tags ?? [],
   hidden: !!r.hidden,
-  hay: lower([r.name ?? "", ...(r.tags ?? []), ...(r.items ?? [])].join(" ")),
+  items: r.items ?? [],
+  hay: hayOf(r.name ?? "", r.tags ?? [], r.items ?? []),
 });
+
+/** A hit of the recipe sites as a card shows it. */
+export const hitIdea = (h: WsSearchHit): Idea => ({ ref: hit(h.key), title: h.title ?? "", photo: photoOf(h), minutes: h.total_time ?? null, sourceId: h.source ?? "", url: h.url ?? "", servings: null });
 
 const toIngredient = (i: WsIngredient, gone: Set<string>): Ingredient => {
   const name = (i.name ?? "").trim();
@@ -328,6 +359,10 @@ export class Store {
   private ideasStock = stock<{ list: Idea[]; fromSites: boolean }>({ list: [], fromSites: true });
   private openStock = stock<number | null>(null);
   private sourcesStock = stock<WsSource[]>([]);
+  /** The fixed categories and every tag of the household: the order of the categories in Rezepte. */
+  private tagsStock = stock<WsTags>({ categories: [], tags: [] });
+  /** Hits the search marked as kept, for as long as the store does not know their number. */
+  private hitSaved = new Map<string, boolean>();
   /** Hearts tapped whose call is on its way, with the number of the tap that set them. */
   private hearts = new Map<string, { saved: boolean; tap: number }>();
   private taps = 0;
@@ -381,11 +416,21 @@ export class Store {
   visit(route: Route, returned = false): void {
     if (!shell.hass) return;
     this.needPlan();
-    if (route.name === "start" || route.name === "woche") this.needCookbook();
+    if (route.name === "start" || route.name === "woche" || route.name === "rezepte") this.needCookbook();
     if (route.name === "start") {
       this.need(this.openStock, () => this.api.listOpen());
       this.needIdeas(returned);
       this.needSources();
+    }
+    if (route.name === "rezepte") {
+      this.needIdeas(returned);
+      this.needSources();
+      this.needTags();
+    }
+    // The forms offer every category there is: the fixed ones, the household's, and those in use.
+    if (route.name === "aendern" || route.name === "neu") {
+      this.needCookbook();
+      this.needTags();
     }
     if (route.name === "rezept" || route.name === "kochen") {
       const slot = this.slots.get(refKey(this.resolve(route.ref)));
@@ -398,6 +443,7 @@ export class Store {
     if (this.planState === "error") void this.loadMain();
     if (this.cookbook.state === "error") this.needCookbook();
     if (this.openStock.state === "error") void this.fill(this.openStock, () => this.api.listOpen());
+    if (this.tagsStock.state === "error") void this.fill(this.tagsStock, () => this.api.tags());
   }
 
   // ------------------------------------------------------------------ plan: reading
@@ -855,10 +901,72 @@ export class Store {
   cook(id: number): CookRecipe | undefined {
     return this.cooks.get(id);
   }
+  /** Recipes that are hidden: they stand only under "Ausgeblendet". */
+  get hiddenRecipes(): CookRecipe[] {
+    return this.cookbook.data.filter((r) => r.hidden);
+  }
   /** Recipes of the cookbook whose name, categories or ingredients hold every word of the query. */
   find(query: string): CookRecipe[] {
     const words = lower(query).split(/\s+/).filter(Boolean);
     return this.saved.filter((r) => words.every((w) => r.hay.includes(w)));
+  }
+
+  // ------------------------------------------------------------------ categories
+
+  needTags(): void {
+    this.need(this.tagsStock, () => this.api.tags());
+  }
+  /** The categories have answered (or could not): the order of the shelves will not change any more. */
+  get tagsSettled(): boolean {
+    return this.tagsStock.state === "ready" || this.tagsStock.state === "error";
+  }
+  /** Every category a recipe can get: the fixed ones first, then those of the household. */
+  get allTags(): string[] {
+    const { categories, tags } = this.tagsStock.data;
+    const used = this.cookbook.data.flatMap((r) => r.tags);
+    return this.order([...new Set([...categories, ...tags, ...used])]);
+  }
+  /** Sorts categories: the fixed ones in their order, then the household's own in the order of the core, then the rest by name. */
+  order(tags: string[]): string[] {
+    const { categories, tags: own } = this.tagsStock.data;
+    const rank = (tag: string): number => {
+      const fixed = categories.indexOf(tag);
+      if (fixed >= 0) return fixed;
+      const mine = own.indexOf(tag);
+      return mine >= 0 ? categories.length + mine : Number.MAX_SAFE_INTEGER;
+    };
+    return [...tags].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  }
+  /** Categories that hold at least one of these recipes (the cookbook by default), with their number. */
+  shelves(list: CookRecipe[] = this.saved): Shelf[] {
+    const counts = new Map<string, number>();
+    for (const r of list) for (const tag of new Set(r.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    return this.order([...counts.keys()]).map((tag) => ({ tag, count: counts.get(tag) ?? 0 }));
+  }
+
+  /** Puts new tags on a recipe wherever the store shows it. */
+  private showTags(id: number, tags: string[]): void {
+    this.cookbook.data = this.cookbook.data.map((r) => (r.id === id ? { ...r, tags, hay: hayOf(r.name, tags, r.items) } : r));
+    const slot = this.slots.get(refKey(own(id)));
+    if (slot?.recipe) slot.recipe = { ...slot.recipe, tags };
+    this.emit();
+  }
+  /** The categories of a recipe. They show at once and go back when the core refuses them. */
+  setTags(id: number, tags: string[]): Promise<Result<{ tags: string[] }>> {
+    const before = this.cook(id)?.tags ?? this.slots.get(refKey(own(id)))?.recipe?.tags ?? [];
+    this.showTags(id, tags);
+    return this.enqueue(async () => {
+      try {
+        const stored = await this.api.setTags(id, tags);
+        this.showTags(id, stored);
+        void this.reloadCookbook();
+        void this.fill(this.tagsStock, () => this.api.tags());
+        return ok({ tags: stored });
+      } catch (err) {
+        this.showTags(id, before);
+        return fail(err);
+      }
+    });
   }
 
   /** The name a recipe goes by now: a hit that was kept is a recipe of the cookbook. */
@@ -875,17 +983,37 @@ export class Store {
     const ref = this.resolve(given);
     const again = this.hearts.get(refKey(ref));
     if (again !== undefined) return again.saved;
-    if (ref.kind === "hit") return this.slots.get(refKey(ref))?.recipe?.saved ?? false;
+    if (ref.kind === "own") {
+      // A heart tapped on the hit this recipe came from, while the hit was being kept: its newest tap counts.
+      let newest: { saved: boolean; tap: number } | undefined;
+      for (const [key, id] of this.kept) {
+        const h = id === ref.id ? this.hearts.get(refKey(hit(key))) : undefined;
+        if (h && (!newest || h.tap > newest.tap)) newest = h;
+      }
+      if (newest) return newest.saved;
+    }
+    if (ref.kind === "hit") return this.slots.get(refKey(ref))?.recipe?.saved ?? this.hitSaved.get(ref.key) ?? false;
     const known = this.cooks.get(ref.id);
     if (known) return !known.hidden;
     return this.slots.get(refKey(ref))?.recipe?.saved ?? true;
   }
 
-  /** Keeps a hit in the cookbook; from now on it goes by its number. */
-  private async keep(ref: RecipeRef & { kind: "hit" }): Promise<{ id: number; created: boolean }> {
+  /** Keeps a hit in the cookbook; from now on it goes by its number. `tags` are its categories. */
+  private async keep(ref: RecipeRef & { kind: "hit" }): Promise<{ id: number; created: boolean; tags: string[] }> {
     const res = await this.api.favorite(ref.key);
     this.adopt(ref, res.kitchenowl_id);
-    return { id: res.kitchenowl_id, created: !!res.created };
+    // Kept means shown: a recipe hidden before is in the cookbook again.
+    const known = this.cooks.get(res.kitchenowl_id);
+    if (known) known.hidden = false;
+    const slot = this.slots.get(refKey(own(res.kitchenowl_id)));
+    if (slot?.recipe && !slot.recipe.saved) slot.recipe = { ...slot.recipe, saved: true };
+    this.hitSaved.delete(ref.key);
+    return { id: res.kitchenowl_id, created: !!res.created, tags: Array.isArray(res.tags) ? res.tags : [] };
+  }
+
+  /** What the search said about its hits: which of them are kept already. */
+  noteHits(hits: WsSearchHit[]): void {
+    for (const h of hits) if (!this.kept.has(h.key)) this.hitSaved.set(h.key, !!h.favorite);
   }
   private adopt(ref: RecipeRef & { kind: "hit" }, id: number): void {
     this.kept.set(ref.key, id);
@@ -902,7 +1030,7 @@ export class Store {
   }
 
   /** The heart: keep a hit, bring a hidden recipe back, or take a recipe out (it is hidden, never deleted). */
-  setSaved(given: RecipeRef, saved: boolean): Promise<Result<{ ref: RecipeRef }>> {
+  setSaved(given: RecipeRef, saved: boolean): Promise<Result<{ ref: RecipeRef; tags?: string[] }>> {
     const k = refKey(this.resolve(given));
     const tap = ++this.taps;
     this.hearts.set(k, { saved, tap });
@@ -916,8 +1044,13 @@ export class Store {
         // A hit kept by a tap before this one (its answer came while this one waited) goes by its number now.
         const ref = this.resolve(given);
         let now = ref;
+        let tags: string[] | undefined;
         if (ref.kind === "hit") {
-          if (saved) now = own((await this.keep(ref)).id);
+          // A hit the search marked as kept is taken out by its number, which only keeping it again tells.
+          const kept = await this.keep(ref);
+          now = own(kept.id);
+          tags = kept.tags;
+          if (!saved) await this.api.hide(kept.id);
         } else if (saved) await this.api.unhide(ref.id);
         else await this.api.hide(ref.id);
         settled();
@@ -929,9 +1062,71 @@ export class Store {
           void this.reloadCookbook();
         }
         this.emit();
-        return ok({ ref: now });
+        return ok({ ref: now, tags });
       } catch (err) {
         settled();
+        this.emit();
+        return fail(err);
+      }
+    });
+  }
+
+  /**
+   * A recipe from the address of any web page: it is read, then kept in the cookbook at once. The page of the
+   * recipe can show the hit while it is being kept.
+   */
+  async keepLink(url: string): Promise<Result<{ id: number; key: string; created: boolean; tags: string[] }>> {
+    let res: WsHitRecipe;
+    try {
+      res = await this.api.recipeByUrl(url);
+    } catch (err) {
+      return fail(err);
+    }
+    const ref = hit(res.recipe.key) as RecipeRef & { kind: "hit" };
+    const slot = this.slot(ref);
+    slot.seq += 1;
+    slot.recipe = fromHit(ref, res);
+    slot.state = "ready";
+    slot.failure = null;
+    slot.at = Date.now();
+    return this.enqueue(async () => {
+      try {
+        const kept = await this.keep(ref);
+        // A link to a recipe that was in the cookbook already: that recipe is the one to show, not the hit.
+        const mine = this.slots.get(refKey(own(kept.id)));
+        if (!kept.created && mine?.recipe?.sourceId) this.slots.delete(refKey(own(kept.id)));
+        this.emit();
+        return ok({ id: kept.id, key: ref.key, created: kept.created, tags: kept.tags });
+      } catch (err) {
+        return fail(err);
+      }
+    });
+  }
+
+  /** Takes back a recipe kept from a link: the hit is forgotten and the recipe hidden (nothing is ever deleted). */
+  undoLink(key: string, id: number): Promise<Result> {
+    const k = refKey(own(id));
+    const tap = ++this.taps;
+    this.hearts.set(k, { saved: false, tap });
+    this.emit();
+    const settled = (): void => {
+      if (this.hearts.get(k)?.tap === tap) this.hearts.delete(k);
+    };
+    return this.enqueue(async () => {
+      try {
+        await this.api.unfavorite(key);
+        await this.api.hide(id);
+        settled();
+        const known = this.cooks.get(id);
+        if (known) known.hidden = true;
+        const slot = this.slots.get(k);
+        if (slot?.recipe) slot.recipe = { ...slot.recipe, saved: false };
+        void this.reloadCookbook();
+        this.emit();
+        return ok(undefined);
+      } catch (err) {
+        settled();
+        void this.reloadCookbook();
         this.emit();
         return fail(err);
       }
@@ -1069,6 +1264,113 @@ export class Store {
         if (slot) await this.loadRecipe(slot, slot.want ?? (slot.recipe?.scalable ? slot.recipe.servings : null));
         return ok({ left: Array.isArray(res?.missing) ? res.missing.length : 0 });
       } catch (err) {
+        return fail(err);
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------ changing and writing recipes
+
+  /** A recipe as it is stored, for the form that changes it. Read anew every time: the form starts from what is there now. */
+  async recipeForm(id: number): Promise<Result<WsRecipeForm>> {
+    try {
+      return ok(await this.api.recipeForm(id));
+    } catch (err) {
+      return fail(err);
+    }
+  }
+
+  /** Hands a photo to the core, which keeps it until the recipe is saved (ten minutes). */
+  async uploadPhoto(photo: Blob): Promise<Result<WsPhoto>> {
+    try {
+      return ok(await this.api.uploadPhoto(photo));
+    } catch (err) {
+      return fail(err);
+    }
+  }
+
+  /** Puts what a change wrote wherever the store shows the recipe; the amounts are read again, quietly. */
+  private showEdit(id: number, sent: WsRecipeFields, res: WsImage & { tags?: string[] }): void {
+    const photo = sent.photo ? photoOf(res) : undefined;
+    const tags = Array.isArray(res.tags) ? res.tags : sent.tags;
+    this.cookbook.data = this.cookbook.data.map((r) => {
+      if (r.id !== id) return r;
+      const next: CookRecipe = { ...r };
+      if (sent.title !== undefined) next.name = sent.title;
+      if (sent.time !== undefined) next.minutes = sent.time;
+      if (sent.servings !== undefined) next.yields = sent.servings;
+      if (sent.ingredients) next.items = sent.ingredients.map((i) => i.name);
+      if (tags) next.tags = tags;
+      if (photo !== undefined) next.photo = photo;
+      next.hay = hayOf(next.name, next.tags, next.items);
+      return next;
+    });
+    const slot = this.slots.get(refKey(own(id)));
+    if (slot?.recipe) {
+      const r = { ...slot.recipe };
+      if (sent.title !== undefined) r.title = sent.title;
+      if (sent.time !== undefined) r.minutes = sent.time;
+      if (sent.steps) r.steps = sent.steps;
+      if (tags) r.tags = tags;
+      if (photo !== undefined) r.photo = photo;
+      slot.recipe = r;
+    }
+    this.emit();
+  }
+
+  /** A recipe was written: every place that shows it reads it again (cookbook, categories, its page, the plan). */
+  private rereadRecipe(id: number): void {
+    void this.reloadCookbook();
+    void this.fill(this.tagsStock, () => this.api.tags());
+    const slot = this.slots.get(refKey(own(id)));
+    // In the servings the page shows; a recipe that could not be scaled so far is read in its start value.
+    if (slot) {
+      window.clearTimeout(slot.timer);
+      void this.loadRecipe(slot, slot.want ?? (slot.recipe?.scalable ? slot.recipe.servings : null));
+    }
+    void this.loadMain();
+  }
+
+  /**
+   * Changes a recipe of the cookbook: only the fields given, and only while `revision` still names what is
+   * stored ("recipe_changed" otherwise, and nothing is written).
+   */
+  updateRecipe(id: number, revision: string, changes: WsRecipeFields): Promise<Result<WsEditAnswer>> {
+    return this.enqueue(async () => {
+      try {
+        const res = await this.api.updateRecipe(id, revision, changes);
+        this.showEdit(id, changes, res);
+        this.rereadRecipe(id);
+        return ok(res);
+      } catch (err) {
+        return fail(err);
+      }
+    });
+  }
+
+  /** Writes a recipe of one's own into the cookbook. The same `requestId` never creates a second one. */
+  createRecipe(requestId: string, fields: WsRecipeFields): Promise<Result<WsCreateAnswer>> {
+    return this.enqueue(async () => {
+      try {
+        const res = await this.api.createRecipe(requestId, fields);
+        this.rereadRecipe(res.kitchenowl_id);
+        return ok(res);
+      } catch (err) {
+        return fail(err);
+      }
+    });
+  }
+
+  /** Takes the last change of a recipe back (the core keeps the state before it for ten minutes). */
+  undoUpdate(id: number, token: string): Promise<Result<WsEditAnswer>> {
+    return this.enqueue(async () => {
+      try {
+        const res = await this.api.undoUpdate(token);
+        this.rereadRecipe(id);
+        return ok(res);
+      } catch (err) {
+        // The core may have written a part back before it failed.
+        this.rereadRecipe(id);
         return fail(err);
       }
     });

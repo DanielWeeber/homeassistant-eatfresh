@@ -22,6 +22,10 @@ export class EfaRecipeCard extends LitElement {
   @property() sizes = "50vw";
   /** Show the second line of the name too (wide cards). */
   @property({ type: Boolean }) sub = false;
+  /** Inside the cookbook every recipe is kept: the heart would only repeat itself. */
+  @property({ type: Boolean }) kept = false;
+  /** The quiet word after the time; empty: where the dish comes from. */
+  @property() where = "";
 
   constructor() {
     super();
@@ -129,14 +133,16 @@ export class EfaRecipeCard extends LitElement {
     const saved = store.isSaved(ref);
     const { title, sub } = titleParts(d.title);
     const href = link({ name: "rezept", ref });
-    const where = saved ? t("cookbook") : store.sourceName(d.sourceId) || hostOf(d.url);
+    const where = this.where || (saved ? t("cookbook") : store.sourceName(d.sourceId) || hostOf(d.url));
     const time = minutes(d.minutes);
     return html`<article class="card">
       <div class="media">
         <a href=${href} tabindex="-1" aria-hidden="true"><efa-photo .photo=${d.photo} ratio=${this.ratio} sizes=${this.sizes} label=${d.title}></efa-photo></a>
-        <button class="on-photo heart" aria-pressed=${saved ? "true" : "false"} aria-label=${t(saved ? "heart_off_named" : "heart_on_named", { title })} @click=${() => heart(ref)}>
-          ${icon("heart", saved ? "fill" : "")}
-        </button>
+        ${this.kept
+          ? nothing
+          : html`<button class="on-photo heart" aria-pressed=${saved ? "true" : "false"} aria-label=${t(saved ? "heart_off_named" : "heart_on_named", { title })} @click=${() => heart(ref, d.title)}>
+              ${icon("heart", saved ? "fill" : "")}
+            </button>`}
         <button class="on-photo add" aria-label=${t("plan_named", { title })} @click=${() => ui.openSheet({ kind: "plan", dish: { ref, title: d.title, photo: d.photo, servings: d.servings } })}>${icon("plus")}</button>
       </div>
       <a class="text" href=${href}>

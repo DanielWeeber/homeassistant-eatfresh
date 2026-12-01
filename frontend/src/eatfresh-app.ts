@@ -107,7 +107,11 @@ class EatFreshApp extends HTMLElement {
     e.preventDefault();
     const prefix = shell.prefix;
     if (url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)) router.goPath(url.pathname);
-    else shell.leave(`${url.pathname}${url.search}`);
+    else {
+      // A form with unsaved input asks first, also on the way to another panel.
+      const leave = (): void => shell.leave(`${url.pathname}${url.search}`);
+      if (router.ask(leave)) leave();
+    }
   }
 }
 

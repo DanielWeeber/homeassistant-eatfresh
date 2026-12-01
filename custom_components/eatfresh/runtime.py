@@ -1366,8 +1366,9 @@ class EatFreshData:
             fields = recipe_edit.recipe_fields(clean, None, tags)
             started = self.created_requests.unsure(user_id, request_id)
             if started is not None:
-                found = await self._async_find_created(fields["name"], started)
+                found = await self._async_find_created(fields, started)
                 if found is not None:
+                    _found_id, answer = found
                     try:
                         photo = (
                             None if token is None else self.photos.get(token, user_id)
@@ -1376,7 +1377,6 @@ class EatFreshData:
                         photo = None
                     if photo is not None and photo.filename is not None:
                         fields["photo"] = photo.filename
-                    answer = await self.client.get_recipe(found)
                     result = await self._async_created(answer, fields, token, None)
                     self.created_requests.put(user_id, request_id, result)
                     return {**result, "created": False}
@@ -1405,14 +1405,20 @@ class EatFreshData:
             self.created_requests.put(user_id, request_id, result)
         return {**result, "created": True}
 
-    async def _async_find_created(self, name: str, started: float) -> int | None:
-        """Return the id of an own recipe ``name`` created since ``started``.
+    async def _async_find_created(
+        self, fields: Mapping[str, Any], started: float
+    ) -> tuple[int, dict[str, Any]] | None:
+        """Return id and full answer of the own recipe created since ``started``.
 
         Reads a fresh recipe list (an error goes on: nothing is created).
         Recipes with a source, without a creation time, created more than a
         minute before ``started`` (clocks may differ a little) or already
-        known as created by EatFresh do not count.
+        known as created by EatFresh do not count. A recipe is only taken
+        when its title, its text and the names of its ingredients are those
+        of ``fields`` (what was sent); a recipe another user created with the
+        same title is left alone, and a new one is created.
         """
+        name = fields["name"]
         known = self.created_requests.known_ids()
         since = int((started - 60) * 1000)
         found: list[int] = []
@@ -1431,7 +1437,22 @@ class EatFreshData:
             ):
                 continue
             found.append(kitchenowl_id)
-        return max(found) if found else None
+        sent_text = str(fields.get("description") or "").strip()
+        sent_items = sorted(
+            ingredient_key(item["name"]) for item in fields.get("items", [])
+        )
+        for kitchenowl_id in sorted(found, reverse=True):
+            try:
+                answer = await self.client.get_recipe(kitchenowl_id)
+            except RecipeNotFound:
+                continue
+            items = item_rows(answer.get("items"))
+            if (
+                str(answer.get("description") or "").strip() == sent_text
+                and sorted(ingredient_key(row["name"]) for row in items) == sent_items
+            ):
+                return kitchenowl_id, answer
+        return None
 
     async def _async_created(
         self,

@@ -3,14 +3,17 @@
  * that tells when the core refused. Views and sheets call these, so a thing done in two places reads the same.
  */
 import { failText, type Failure } from "../api/errors";
+import type { WsSearchError } from "../api/types";
 import { t, tn, type TextKey } from "../texts";
 import { addDays, dayAndDate, dayName, relDay, shortTitle } from "./format";
 import { own, type RecipeRef } from "./router";
 import { store, type EntryKey, type PlanEntry } from "./store";
-import { ui, type Dish } from "./ui";
+import { ui, type Action, type Dish } from "./ui";
 
-const undo = (run: () => void | Promise<unknown>): { label: string; run: () => void | Promise<unknown> } => ({ label: t("undo"), run });
-const again = (run: () => void | Promise<unknown>): { label: string; run: () => void | Promise<unknown> } => ({ label: t("retry"), run });
+const undo = (run: () => void | Promise<unknown>): Action => ({ label: t("undo"), run });
+const again = (run: () => void | Promise<unknown>): Action => ({ label: t("retry"), run });
+/** The step to the categories of a recipe just kept. */
+const categories = (id: number, title: string): Action => ({ label: t("tags_title"), run: () => ui.openSheet({ kind: "tags", id, title }) });
 
 /**
  * One sentence for a change the core refused: the reason, where the core gave one the interface has words for
@@ -124,22 +127,96 @@ export function toList(keys: EntryKey[]): Promise<void> {
   });
 }
 
-/** The heart: keep a recipe in the cookbook or take it out. */
-export function heart(ref: RecipeRef): void {
+/**
+ * The heart: keep a recipe in the cookbook or take it out. A hit that is kept tells its categories once the core
+ * has answered, with the step to change them.
+ */
+export function heart(ref: RecipeRef, title = ""): void {
   const was = store.isSaved(ref);
   const done = store.setSaved(ref, !was);
+  const back = undo(async () => {
+    const res = await done;
+    if (!res.ok) return;
+    const res2 = await store.setSaved(res.value.ref, was);
+    if (!res2.ok) ui.fail(tell(was ? "save_failed" : "unsave_failed", res2.failure));
+  });
+  const toast = ui.say(t(was ? "unsaved" : "saved"), back);
+  void done.then((res) => {
+    if (!res.ok) {
+      ui.fail(tell(was ? "unsave_failed" : "save_failed", res.failure));
+      return;
+    }
+    const { ref: now, tags } = res.value;
+    if (was || !tags || now.kind !== "own") return;
+    ui.amend(toast, tags.length ? t("saved_tags", { tags: tags.join(", ") }) : t("saved_no_tags"), categories(now.id, title));
+  });
+}
+
+/** Takes a recipe of the cookbook out of sight (the menu of its page), or brings a hidden one back. */
+export function hideRecipe(id: number, hide: boolean): void {
+  const done = store.setSaved(own(id), !hide);
   ui.say(
-    t(was ? "unsaved" : "saved"),
+    t(hide ? "hidden_done" : "saved"),
     undo(async () => {
       const res = await done;
       if (!res.ok) return;
-      const back = await store.setSaved(res.value.ref, was);
-      if (!back.ok) ui.fail(tell(was ? "save_failed" : "unsave_failed", back.failure));
+      const back = await store.setSaved(own(id), hide);
+      if (!back.ok) ui.fail(tell(hide ? "save_failed" : "hide_failed", back.failure));
     }),
   );
   void done.then((res) => {
-    if (!res.ok) ui.fail(tell(was ? "unsave_failed" : "save_failed", res.failure));
+    if (!res.ok) ui.fail(tell(hide ? "hide_failed" : "save_failed", res.failure));
   });
+}
+
+/**
+ * A recipe was kept from a link: the toast names its categories, offers to change them and, when the recipe is
+ * new in the cookbook, to take it back (it is hidden then; nothing is deleted).
+ */
+export function linkKept(r: { id: number; key: string; created: boolean; tags: string[] }, title: string): void {
+  const text = !r.created ? t("link_known") : r.tags.length ? t("link_saved", { tags: r.tags.join(", ") }) : t("link_saved_none");
+  const back = r.created
+    ? undo(async () => {
+        const res = await store.undoLink(r.key, r.id);
+        if (res.ok) ui.say(t("link_undone"));
+        else ui.fail(tell("link_undo_failed", res.failure));
+      })
+    : undefined;
+  ui.say(text, back, undefined, categories(r.id, title));
+}
+
+/** New categories of a recipe; "Rückgängig" puts the old ones back. */
+export function saveTags(id: number, tags: string[], before: string[]): void {
+  const done = store.setTags(id, tags);
+  ui.say(
+    t("tags_saved"),
+    undo(async () => {
+      const res = await done;
+      if (!res.ok) return;
+      const back = await store.setTags(id, before);
+      if (!back.ok) ui.fail(tell("tags_failed", back.failure));
+    }),
+  );
+  void done.then((res) => {
+    if (!res.ok) ui.fail(tell("tags_failed", res.failure), again(() => saveTags(id, tags, before)));
+  });
+}
+
+/** Names in a row: "A", "A und B", "A, B und C". */
+const names = (list: string[]): string => (list.length < 2 ? (list[0] ?? "") : `${list.slice(0, -1).join(", ")} ${t("and_word")} ${list[list.length - 1]}`);
+
+/**
+ * One sentence for the recipe sites that failed in a search: those that do not answer and those that allow no
+ * requests (blocked) are named apart, in one sentence. Empty when every site answered.
+ */
+export function sitesSentence(errors: WsSearchError[], name: (id: string) => string): string {
+  const blocked = [...new Set(errors.filter((e) => e.code === "source_blocked").map((e) => name(e.source) || e.source))];
+  const down = [...new Set(errors.filter((e) => e.code !== "source_blocked").map((e) => name(e.source) || e.source))];
+  const parts = [
+    down.length ? tn("site_down", down.length, { sites: names(down) }) : "",
+    blocked.length ? tn("site_blocked", blocked.length, { sites: names(blocked) }) : "",
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(", ")}.` : "";
 }
 
 /** Ingredients of one recipe on the shopping list. Resolves when the core has answered. */

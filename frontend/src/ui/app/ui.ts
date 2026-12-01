@@ -20,20 +20,37 @@ export type SheetSpec =
   | { kind: "plan"; dish: Dish; move?: { id: number; date: string } }
   | { kind: "entry"; id: number; date: string }
   | { kind: "note"; date: string }
-  | { kind: "ingredients"; ref: RecipeRef };
+  | { kind: "ingredients"; ref: RecipeRef }
+  /** A recipe from the address of a web page. */
+  | { kind: "link" }
+  /** The categories of a recipe of the cookbook. */
+  | { kind: "tags"; id: number; title: string }
+  /** What else can be done with a recipe of the cookbook. */
+  | { kind: "recipe"; id: number; title: string }
+  /** A form with unsaved input is about to be left: `leave` goes on, closing the sheet stays. */
+  | { kind: "leave"; leave: () => void };
+
+export interface Action {
+  label: string;
+  run: () => void | Promise<unknown>;
+}
 
 export interface Toast {
   id: number;
   text: string;
   /** Something went wrong: read out at once. */
   alert: boolean;
-  action?: { label: string; run: () => void | Promise<unknown> };
+  action?: Action;
+  /** A second step, before the first one (the categories after keeping a recipe). */
+  more?: Action;
   /** Runs once when the toast goes away without its action. */
   gone?: () => void;
 }
 
 const PLAIN_MS = 3200;
 const ACTION_MS = 6000;
+/** A toast with two steps stays a little longer: there is more to read and to choose. */
+const TWO_MS = 9000;
 
 class Ui {
   layout: Layout = "phone";
@@ -91,17 +108,35 @@ class Ui {
     this.emit();
   }
 
-  private show(toast: Omit<Toast, "id">, ms: number): void {
+  private show(toast: Omit<Toast, "id">, ms: number): number {
     const before = this.toast;
     window.clearTimeout(this.timer);
     this.toast = { id: ++this.seq, ...toast };
     this.timer = window.setTimeout(() => this.hush(), ms);
     this.emit();
     before?.gone?.();
+    return this.toast.id;
   }
-  /** A line that tells what happened; with `undo` it offers to take the change back. */
-  say(text: string, undo?: { label: string; run: () => void | Promise<unknown> }, gone?: () => void): void {
-    this.show({ text, alert: false, action: undo, gone }, undo ? ACTION_MS : PLAIN_MS);
+  /**
+   * A line that tells what happened; with `undo` it offers to take the change back, with `more` a second step.
+   * Returns the number of the toast (see `amend`).
+   */
+  say(text: string, undo?: Action, gone?: () => void, more?: Action): number {
+    return this.show({ text, alert: false, action: undo, gone, more }, more ? TWO_MS : undo ? ACTION_MS : PLAIN_MS);
+  }
+  /**
+   * The answer brought more to tell (the categories of a recipe just kept): the toast says it, if it is still the
+   * one on screen. It then stays for the time of a toast with two steps.
+   */
+  amend(id: number, text: string, more?: Action): void {
+    const toast = this.toast;
+    if (!toast || toast.id !== id) return;
+    this.toast = { ...toast, text, more };
+    if (more) {
+      window.clearTimeout(this.timer);
+      this.timer = window.setTimeout(() => this.hush(), TWO_MS);
+    }
+    this.emit();
   }
   /** A line that tells what went wrong; with `again` it offers the one step that helps. */
   fail(text: string, again?: { label: string; run: () => void | Promise<unknown> }): void {
@@ -115,14 +150,15 @@ class Ui {
     this.emit();
     toast.gone?.();
   }
-  /** The button in the toast: the toast goes, its action runs (and `gone` does not). */
-  async act(): Promise<void> {
+  /** A button in the toast: the toast goes, the step runs (and `gone` does not). */
+  async act(which: "action" | "more" = "action"): Promise<void> {
     const toast = this.toast;
-    if (!toast?.action) return;
+    const step = toast?.[which];
+    if (!toast || !step) return;
     window.clearTimeout(this.timer);
     this.toast = null;
     this.emit();
-    await toast.action.run();
+    await step.run();
   }
 
   isChecked(recipe: string, line: string): boolean {
