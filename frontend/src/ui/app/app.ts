@@ -1,0 +1,389 @@
+import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { customElement } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
+import "../components/sheet";
+import { icon, type IconName } from "../icons";
+import "../sheets/entry";
+import "../sheets/ingredients";
+import "../sheets/note";
+import "../sheets/pick";
+import "../sheets/plan";
+import { base, controls } from "../styles";
+import { t, tn } from "../texts";
+import "../views/cook";
+import "../views/recipe";
+import "../views/start";
+import "../views/week";
+import { dayAndDate, longDate, titleParts } from "./format";
+import { OLD_RECIPES, OLD_SHOPPING, link, router, type Route } from "./router";
+import { shell } from "./shell";
+import { Watch, store } from "./store";
+import { ui, type SheetSpec, type Toast } from "./ui";
+
+type Place = "start" | "woche" | "rezepte" | "einkauf";
+
+/** The four places of the navigation. Recipes and shopping still open the old interface (until stage 2 and 3). */
+const places = (): Array<{ name: Place; label: string; icon: IconName; href: string }> => [
+  { name: "start", label: t("nav_start"), icon: "home", href: link({ name: "start" }) },
+  { name: "woche", label: t("nav_week"), icon: "calendar", href: link({ name: "woche" }) },
+  { name: "rezepte", label: t("nav_recipes"), icon: "cards", href: OLD_RECIPES },
+  { name: "einkauf", label: t("nav_shopping"), icon: "basket", href: OLD_SHOPPING },
+];
+
+/** Place a route belongs to, for the mark in the navigation. */
+const placeOf = (r: Route): Place => (r.name === "rezept" || r.name === "kochen" ? "rezepte" : r.name);
+
+const deepActive = (): HTMLElement | null => {
+  let el = document.activeElement as HTMLElement | null;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement as HTMLElement;
+  return el;
+};
+
+/** The frame: the green bar with the navigation, the current view, the open sheet and the toast. */
+@customElement("efa-frame")
+export class EfaFrame extends LitElement {
+  private hadSheet = false;
+  private opener: HTMLElement | null = null;
+  private offRoute?: () => void;
+
+  constructor() {
+    super();
+    new Watch(this, store, ui);
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this.offRoute = router.subscribe(() => this.onRoute());
+    document.addEventListener("visibilitychange", this.onReturn);
+    window.addEventListener("pagehide", this.onLeave);
+    store.visit(router.route, true);
+  }
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.offRoute?.();
+    document.removeEventListener("visibilitychange", this.onReturn);
+    window.removeEventListener("pagehide", this.onLeave);
+    this.onLeave();
+  }
+
+  /** The user comes back to the app: what has grown old is read again. */
+  private onReturn = (): void => {
+    if (document.visibilityState === "visible") store.visit(router.route, true);
+  };
+  /** The panel goes: what still waits (servings, a change behind "Rückgängig") is sent now. */
+  private onLeave = (): void => {
+    ui.hush();
+    store.flushPlanServings();
+  };
+
+  /** A new page starts at the top, "back" returns to the old place. */
+  private onRoute(): void {
+    const y = router.restore;
+    ui.closeSheet();
+    store.visit(router.route);
+    this.requestUpdate();
+    void this.updateComplete.then(() => setTimeout(() => shell.scrollTo(y ?? 0), 0));
+  }
+
+  static styles = [
+    base,
+    controls,
+    css`
+      /* The bar is the top of the green field; each main view continues the field below it. */
+      .head {
+        background: var(--ef-linen);
+        color: var(--ef-on-linen);
+        --ef-focus: var(--ef-on-linen);
+      }
+      .head-in {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        max-width: var(--ef-max);
+        min-height: calc(52px + var(--ef-safe-top));
+        margin: 0 auto;
+        padding: calc(8px + var(--ef-safe-top)) var(--ef-gr) 0 var(--ef-gl);
+      }
+      .head-in > .icon-btn:first-child {
+        margin-left: -10px;
+      }
+      /* Views without the bar still keep the room for a notch, in the colour of the field. */
+      .band {
+        height: var(--ef-safe-top);
+        background: var(--ef-linen);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .date {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ef-on-linen-2);
+        white-space: nowrap;
+      }
+      .head.top {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .head.top .head-in {
+        gap: 0;
+        min-height: calc(64px + var(--ef-safe-top));
+        padding-top: calc(10px + var(--ef-safe-top));
+        padding-bottom: 10px;
+      }
+      .head.top .icon-btn:first-child {
+        margin-right: 6px;
+      }
+      .head.top .brand {
+        margin-right: 34px;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .head nav {
+        display: flex;
+        gap: 26px;
+      }
+      .head nav a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .head nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 5px;
+        height: 3px;
+        background: transparent;
+        transition: background-color 0.15s;
+      }
+      @media (hover: hover) {
+        .head nav a:hover::after {
+          background: var(--ef-linen-2);
+        }
+      }
+      .head nav a[aria-current="page"]::after {
+        background: var(--ef-red);
+      }
+      .head.top .date {
+        font-size: 16px;
+      }
+
+      .tabbar {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 20;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 0 var(--ef-safe-right) 0 var(--ef-safe-left);
+        background: var(--ef-card);
+        border-top: 1px solid var(--ef-rule);
+      }
+      .tabbar a {
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        gap: 6px;
+        margin-top: -1px;
+        padding: 14px 0 max(12px, var(--ef-safe-bottom));
+        border-top: 4px solid transparent;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        color: var(--ef-ink-2);
+        transition: color 0.15s, border-color 0.15s;
+      }
+      .tabbar a[aria-current="page"] {
+        color: var(--ef-ink);
+        border-top-color: var(--ef-red);
+      }
+      .tabbar a:focus-visible {
+        outline-offset: -4px;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: max-content;
+        max-width: min(560px, calc(100% - 24px));
+        min-height: 52px;
+        padding: 4px 4px 4px 16px;
+        border-radius: 10px;
+        background: var(--ef-primary);
+        color: var(--ef-on-primary);
+        --ef-focus: var(--ef-on-primary);
+        box-shadow: var(--ef-shadow-pop);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.3;
+        animation: pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .toast span {
+        padding: 8px 12px 8px 0;
+      }
+      .toast button {
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 2px solid color-mix(in srgb, var(--ef-on-primary) 55%, transparent);
+        font-weight: 700;
+        white-space: nowrap;
+        transition: border-color 0.15s;
+      }
+      @media (hover: hover) {
+        .toast button:hover {
+          border-color: var(--ef-on-primary);
+        }
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 10px);
+        }
+      }
+    `,
+  ];
+
+  willUpdate(): void {
+    if (ui.sheet && !this.hadSheet) this.opener = deepActive();
+  }
+
+  updated(): void {
+    // Focus returns to what opened the sheet. Where that is gone (the entry moved away), it goes to the way back.
+    const has = !!ui.sheet;
+    if (!has && this.hadSheet) {
+      const target = this.opener?.isConnected ? this.opener : this.renderRoot.querySelector<HTMLElement>(".toast button");
+      target?.focus({ preventScroll: true });
+    }
+    this.hadSheet = has;
+  }
+
+  private view(r: Route): TemplateResult {
+    // The same page keeps its element when only its address changes (a hit that is kept), and gets a new one otherwise.
+    switch (r.name) {
+      case "woche":
+        return html`<efa-view-week></efa-view-week>`;
+      case "rezept":
+        return html`${keyed(router.epoch, html`<efa-view-recipe .ref=${r.ref}></efa-view-recipe>`)}`;
+      case "kochen":
+        return html`${keyed(router.epoch, html`<efa-view-cook .ref=${r.ref}></efa-view-cook>`)}`;
+      default:
+        return html`<efa-view-start></efa-view-start>`;
+    }
+  }
+
+  private sheet(spec: SheetSpec): TemplateResult {
+    let heading = "";
+    let sub = "";
+    let edge = "";
+    let body: TemplateResult;
+    switch (spec.kind) {
+      case "pick":
+        heading = dayAndDate(spec.date);
+        sub = t("pick_sub");
+        body = html`<efa-sheet-pick .date=${spec.date}></efa-sheet-pick>`;
+        break;
+      case "plan":
+        heading = spec.move ? t("move_title") : t("plan_title");
+        sub = titleParts(spec.dish.title).title;
+        body = html`<efa-sheet-plan .dish=${spec.dish} .from=${spec.move ?? null}></efa-sheet-plan>`;
+        break;
+      case "entry":
+        heading = titleParts(store.entry(spec)?.name ?? "").title;
+        sub = dayAndDate(spec.date);
+        body = html`<efa-sheet-entry .recipe=${spec.id} .date=${spec.date}></efa-sheet-entry>`;
+        break;
+      case "note":
+        heading = t("note_word");
+        sub = dayAndDate(spec.date);
+        edge = "senf";
+        body = html`<efa-sheet-note .date=${spec.date}></efa-sheet-note>`;
+        break;
+      case "ingredients": {
+        const servings = store.recipe(spec.ref).servings;
+        heading = t("ingredients");
+        sub = servings !== null ? tn("for_servings", servings) : "";
+        body = html`<efa-sheet-ingredients .ref=${spec.ref}></efa-sheet-ingredients>`;
+        break;
+      }
+    }
+    // A new kind gets a new dialog, so focus and scroll start fresh.
+    return html`${keyed(spec.kind, html`<efa-sheet heading=${heading} sub=${sub} edge=${edge} ?wide=${ui.layout !== "phone"} @closed=${() => ui.closeSheet()}>${body}</efa-sheet>`)}`;
+  }
+
+  /**
+   * The toast stands above the navigation and above a fixed action bar (the tab bar already keeps clear of the
+   * home indicator; without it the toast does so itself). While a sheet is open it stands at the top instead,
+   * above the scrim: there it covers nothing of the sheet and can still be read and used.
+   */
+  private toast(toast: Toast, lift: number, tabbar: boolean): TemplateResult {
+    const place = ui.sheet ? "top: calc(12px + var(--ef-safe-top))" : `bottom: calc(var(--ef-nav-h, 0px) + ${lift}px${tabbar ? "" : " + var(--ef-safe-bottom)"})`;
+    return html`<div class="toast" role=${toast.alert ? "alert" : "status"} style=${place}>
+      <span>${toast.text}</span>
+      ${toast.action ? html`<button @click=${() => ui.act()}>${toast.action.label}</button>` : nothing}
+    </div>`;
+  }
+
+  private head(top: boolean, active: Place, inert: boolean): TemplateResult {
+    const date = html`<span class="date">${longDate(store.today)}</span>`;
+    const menu = ui.menu ? html`<button class="icon-btn" aria-label=${t("menu")} @click=${() => shell.toggleMenu()}>${icon("menu")}</button>` : nothing;
+    if (ui.navTop) {
+      return html`<header class="head top" ?inert=${inert}>
+        <div class="head-in">
+          ${menu}
+          <a class="brand" href=${link({ name: "start" })}>${t("app_name")}</a>
+          <nav aria-label=${t("nav_label")}>${places().map((p) => html`<a href=${p.href} aria-current=${active === p.name ? "page" : nothing}>${p.label}</a>`)}</nav>
+          <span class="grow"></span>
+          ${date}
+        </div>
+      </header>`;
+    }
+    if (!top) return html`<div class="band"></div>`;
+    return html`<header class="head" ?inert=${inert}>
+      <div class="head-in">
+        ${menu}
+        <span class="brand">${t("app_name")}</span>
+        <span class="grow"></span>
+        ${date}
+      </div>
+    </header>`;
+  }
+
+  render(): TemplateResult {
+    const r = router.route;
+    const top = r.name === "start" || r.name === "woche";
+    const cooking = r.name === "kochen";
+    const tabbar = !ui.navTop && top;
+    const active = placeOf(r);
+    const inert = !!ui.sheet;
+    // Views with a fixed action bar push the toast above it.
+    const lift = !ui.navTop && r.name === "woche" ? 96 : ui.layout !== "desk" && r.name === "rezept" ? 100 : 16;
+    return html`<div class="app" style="--ef-nav-h: ${tabbar ? "calc(66px + max(12px, var(--ef-safe-bottom)))" : "0px"}">
+      ${cooking ? nothing : this.head(top, active, inert)}
+      <main ?inert=${inert}>${this.view(r)}</main>
+      ${tabbar
+        ? html`<nav class="tabbar" aria-label=${t("nav_label")} ?inert=${inert}>
+            ${places().map((p) => html`<a href=${p.href} aria-current=${active === p.name ? "page" : nothing}>${icon(p.icon)}<span>${p.label}</span></a>`)}
+          </nav>`
+        : nothing}
+      ${ui.sheet ? this.sheet(ui.sheet) : nothing}
+      ${ui.toast ? keyed(ui.toast.id, this.toast(ui.toast, lift, tabbar)) : nothing}
+    </div>`;
+  }
+}

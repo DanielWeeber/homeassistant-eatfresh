@@ -1,0 +1,191 @@
+import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { customElement, property } from "lit/decorators.js";
+import { Watch } from "../app/store";
+import { ui } from "../app/ui";
+import { icon } from "../icons";
+import { base, surface } from "../styles";
+import { t } from "../texts";
+
+/** − 3 + */
+@customElement("efa-stepper")
+export class EfaStepper extends LitElement {
+  @property({ type: Number }) value = 3;
+  @property({ type: Number }) min = 1;
+  @property({ type: Number }) max = 99;
+  /** Name of the group for screen readers. */
+  @property() label = "";
+  /** Word after the number; empty shows the number alone. */
+  @property() unit = "";
+
+  static styles = [
+    base,
+    css`
+      :host {
+        display: inline-block;
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 2px solid var(--ef-ink);
+        border-radius: 10px;
+      }
+      button {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        transition: background-color 0.15s;
+      }
+      @media (hover: hover) {
+        button:hover:not([disabled]) {
+          background: color-mix(in srgb, var(--ef-ink) 9%, transparent);
+        }
+      }
+      button[disabled] {
+        opacity: 0.3;
+        cursor: default;
+      }
+      output {
+        min-width: 34px;
+        padding: 0 4px;
+        text-align: center;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+    `,
+  ];
+
+  private set(v: number): void {
+    const value = Math.min(this.max, Math.max(this.min, v));
+    if (value === this.value) return;
+    this.value = value;
+    this.dispatchEvent(new CustomEvent<number>("change", { detail: value }));
+  }
+
+  render(): TemplateResult {
+    return html`<div class="stepper" role="group" aria-label=${this.label || t("servings_label")}>
+      <button aria-label=${t("servings_less")} ?disabled=${this.value <= this.min} @click=${() => this.set(this.value - 1)}>${icon("minus")}</button>
+      <output aria-live="polite">${this.value}${this.unit ? html` ${this.unit}` : nothing}</output>
+      <button aria-label=${t("servings_more")} ?disabled=${this.value >= this.max} @click=${() => this.set(this.value + 1)}>${icon("plus")}</button>
+    </div>`;
+  }
+}
+
+export interface TabOption {
+  value: string;
+  label: string;
+  /** A second, quiet word: a count. */
+  sub?: string;
+}
+
+/**
+ * Tab row for the header area of a view; the selected tab is taller.
+ * Arrow keys move between them. Whatever sits in the slot joins the row at its end.
+ * With `fit` the tabs of a narrow screen are as wide as their words need and share what is left, so four of them
+ * fit where words differ in length.
+ */
+@customElement("efa-tabs")
+export class EfaTabs extends LitElement {
+  @property({ attribute: false }) options: TabOption[] = [];
+  @property() value = "";
+  @property() label = "";
+  @property({ type: Boolean }) fit = false;
+
+  constructor() {
+    super();
+    new Watch(this, ui);
+  }
+
+  static styles = [
+    base,
+    surface,
+    css`
+      [role="tablist"] {
+        display: contents;
+      }
+      .tab {
+        cursor: pointer;
+      }
+      .sub {
+        font-size: 13px;
+        font-weight: 550;
+        font-stretch: 100%;
+      }
+      .tab.on .sub {
+        font-size: 14px;
+      }
+      /* Small screens: label and count stand above each other. */
+      .phone .two {
+        --tab-h: 52px;
+        --tab-on-h: 62px;
+      }
+      .phone .two .tab {
+        flex-direction: column;
+        gap: 1px;
+      }
+      .phone.fit .tabs {
+        display: flex;
+        align-items: flex-end;
+      }
+      .phone.fit .tab {
+        flex: 1 1 auto;
+      }
+      /* Wide screens: tabs keep their own width at the left, the slot goes to the right end. */
+      .tablet .tabs,
+      .desk .tabs {
+        display: flex;
+        align-items: flex-end;
+      }
+      .tablet .tab,
+      .desk .tab {
+        flex: none;
+        min-width: 156px;
+        padding: 0 18px;
+        gap: 10px;
+      }
+      .tablet ::slotted(*),
+      .desk ::slotted(*) {
+        margin-left: auto;
+      }
+    `,
+  ];
+
+  private pick(value: string): void {
+    if (value === this.value) return;
+    this.value = value;
+    this.dispatchEvent(new CustomEvent<string>("change", { detail: value }));
+  }
+
+  private onKey(e: KeyboardEvent): void {
+    const len = this.options.length;
+    const i = this.options.findIndex((o) => o.value === this.value);
+    let n = i;
+    if (e.key === "ArrowRight") n = (i + 1) % len;
+    else if (e.key === "ArrowLeft") n = (i - 1 + len) % len;
+    else if (e.key === "Home") n = 0;
+    else if (e.key === "End") n = len - 1;
+    else return;
+    e.preventDefault();
+    this.pick(this.options[n].value);
+    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
+  }
+
+  render(): TemplateResult {
+    const two = this.options.some((o) => o.sub);
+    return html`<div class="${ui.layout} ${this.fit ? "fit" : ""}">
+      <div class="tabs ${two ? "two" : ""}">
+        <div role="tablist" aria-label=${this.label} @keydown=${this.onKey}>
+          ${this.options.map((o) => {
+            const on = o.value === this.value;
+            return html`<button role="tab" class="tab ${on ? "on" : ""}" aria-selected=${on ? "true" : "false"} tabindex=${on ? "0" : "-1"} @click=${() => this.pick(o.value)}>
+              <span>${o.label}</span> ${o.sub ? html`<span class="sub">${o.sub}</span>` : nothing}
+            </button>`;
+          })}
+        </div>
+        <slot></slot>
+      </div>
+    </div>`;
+  }
+}
