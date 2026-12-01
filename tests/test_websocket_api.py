@@ -105,7 +105,10 @@ async def test_search_failing_source(
     sources_of(init_integration)["fakea"].search.side_effect = SourceBlocked("429")
     msg = await ws.call("eatfresh/search", query="soup")
     assert msg["success"]
-    assert msg["result"]["errors"] == [{"source": "fakea", "message": "429"}]
+    # 1.0.0, stage 2: each entry also has ``code`` (S6).
+    assert msg["result"]["errors"] == [
+        {"source": "fakea", "message": "429", "code": "source_blocked"}
+    ]
     assert {hit["source"] for hit in msg["result"]["hits"]} == {"fakeb"}
 
     sources_of(init_integration)["fakeb"].search.side_effect = ValueError("bug")

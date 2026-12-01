@@ -54,6 +54,7 @@ from .image_proxy import image_fields, sign_image_url
 from .kitchenowl import MAX_ITEM_NAME
 from .picnic_amount import fits_rest
 from .portions import MAX_SERVINGS, MIN_SERVINGS
+from .recipe_edit import EditError
 from .runtime import (
     FOREIGN_PREFIX,
     EatFreshData,
@@ -141,6 +142,8 @@ type Handler = Callable[
 def error_code(err: EatFreshError) -> str:
     """Map an EatFresh error to a WebSocket error code."""
     # Order matters: subclasses first.
+    if isinstance(err, EditError):
+        return err.code
     if isinstance(err, ShoppingEntryError):
         return err.code
     if isinstance(err, SourceBlocked):
@@ -197,6 +200,17 @@ def _with_data(
                     "added": str(err.items),
                     "message": error_message(err.cause),
                 },
+            )
+        except EditError as err:
+            # 1.0.0, stage 2: nothing was written; the panel shows the code
+            # at the field named in the placeholders.
+            connection.send_error(
+                msg["id"],
+                err.code,
+                error_message(err),
+                translation_key=err.code,
+                translation_domain=DOMAIN,
+                translation_placeholders=err.placeholders or None,
             )
         except ShoppingEntryError as err:
             # The message is in the language of Home Assistant already.
@@ -263,6 +277,10 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_shopping_uncheck,
         ws_shopping_set_department,
         ws_suggestions,
+        ws_collection_recipe_form,
+        ws_collection_update,
+        ws_collection_create,
+        ws_collection_undo_update,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -1381,3 +1399,127 @@ async def ws_suggestions(
     connection.send_result(
         msg["id"], {"suggestions": suggestions, "sources_ok": sources_ok}
     )
+
+
+# ----- own recipes (1.0.0, stage 2) ------------------------------------------
+#
+# The fields of a form pass unchanged: every limit is checked where the
+# write happens (``EatFreshData.async_update_recipe`` and the others), so a
+# broken limit comes back as ``invalid_recipe`` with the field.
+
+
+def _passthrough(value: Any) -> Any:
+    return value
+
+
+FORM_FIELDS_NAMES = (
+    "title",
+    "intro",
+    "steps",
+    "servings",
+    "time",
+    "ingredients",
+    "tags",
+    "photo",
+)
+FORM_FIELDS = {vol.Optional(name): _passthrough for name in FORM_FIELDS_NAMES}
+
+
+def _with_image(hass: HomeAssistant, result: dict[str, Any]) -> dict[str, Any]:
+    """Replace the photo file name by the signed image fields."""
+    item = dict(result)
+    photo = item.pop("_photo", None)
+    item.update(image_fields(hass, photo=photo))
+    if photo is None:
+        item.update(image=None, image_small=None, image_large=None, color=None)
+    return item
+
+
+def _user_id(connection: websocket_api.ActiveConnection) -> str | None:
+    user = getattr(connection, "user", None)
+    return getattr(user, "id", None)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/collection/recipe_form",
+        vol.Required("kitchenowl_id"): KITCHENOWL_ID,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_collection_recipe_form(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Return a recipe as stored, for the form "Change recipe" (reads only)."""
+    form = await data.async_recipe_form(msg["kitchenowl_id"])
+    connection.send_result(msg["id"], _with_image(hass, form))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/collection/update",
+        vol.Required("kitchenowl_id"): KITCHENOWL_ID,
+        vol.Required("revision"): str,
+        **FORM_FIELDS,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_collection_update(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Change an own recipe in KitchenOwl (only the fields sent)."""
+    changes = {key: value for key, value in msg.items() if key in FORM_FIELDS_NAMES}
+    result = await data.async_update_recipe(
+        msg["kitchenowl_id"], msg["revision"], changes, _user_id(connection)
+    )
+    connection.send_result(msg["id"], _with_image(hass, result))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/collection/create",
+        vol.Required("request_id"): str,
+        **FORM_FIELDS,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_collection_create(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Create an own recipe in KitchenOwl (no web page, no source)."""
+    changes = {key: value for key, value in msg.items() if key in FORM_FIELDS_NAMES}
+    result = await data.async_create_own_recipe(
+        msg["request_id"], changes, _user_id(connection)
+    )
+    connection.send_result(msg["id"], _with_image(hass, result))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/collection/undo_update",
+        vol.Required("undo_token"): str,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_collection_undo_update(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Take back the last change of a recipe (within 10 minutes, once)."""
+    result = await data.async_undo_update(msg["undo_token"], _user_id(connection))
+    connection.send_result(msg["id"], _with_image(hass, result))

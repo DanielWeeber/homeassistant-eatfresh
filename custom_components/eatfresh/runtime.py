@@ -17,7 +17,7 @@ from homeassistant.util import dt as dt_util
 from yarl import URL
 
 from . import kitchenowl as kitchenowl_module
-from . import picnic
+from . import picnic, recipe_edit
 from .categories import canonical_category, category_names, suggest_categories
 from .const import (
     CATEGORY_CACHE_TTL,
@@ -35,8 +35,12 @@ from .const import (
     ERR_ALREADY_PLANNED,
     ERR_ITEM_GONE,
     ERR_NOT_DONE,
+    ERR_NOT_FOUND,
     ERR_NOT_ON_LIST,
     ERR_PLAN_ENTRY_LOST,
+    ERR_SOURCE_BLOCKED,
+    ERR_SOURCE_ERROR,
+    ERR_UNDO_EXPIRED,
     ERR_UNKNOWN_DEPARTMENT,
     ERR_UNSCHEDULED_ENTRY,
     JSONLD,
@@ -424,6 +428,15 @@ class EatFreshData:
     suggestion_pool: SuggestionPool = field(default_factory=SuggestionPool)
     # One selection at a time, so two panels never ask a page twice.
     _suggest_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # 1.0.0, stage 2: photos waiting to be saved with a recipe, undo states
+    # of changes and results of new recipes (memory only, with limits).
+    photos: recipe_edit.PhotoStore = field(default_factory=recipe_edit.PhotoStore)
+    undo_states: recipe_edit.UndoStore = field(default_factory=recipe_edit.UndoStore)
+    created_requests: recipe_edit.RequestStore = field(
+        default_factory=recipe_edit.RequestStore
+    )
+    # One new own recipe at a time, so a double tap creates only one.
+    _create_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def __post_init__(self) -> None:
         """Let the memory of ingredients learn from KitchenOwl's answers.
@@ -507,7 +520,13 @@ class EatFreshData:
                     _LOGGER.exception(
                         "Unexpected error in source %s", source_id, exc_info=result
                     )
-                errors.append({"source": source_id, "message": error_message(result)})
+                errors.append(
+                    {
+                        "source": source_id,
+                        "message": error_message(result),
+                        "code": search_error_code(result),
+                    }
+                )
                 continue
             per_source.append(result)
 
@@ -1114,6 +1133,336 @@ class EatFreshData:
             kitchenowl_id, self.localize_tags(tags)
         )
         return self.localize_tags(stored)
+
+    # ----- own recipes: form, change, undo, create (1.0.0, stage 2) -----
+    #
+    # The only ways that change a recipe's name, text, servings, time,
+    # ingredients or photo, or create a recipe without a web page. They are
+    # called only by the WebSocket commands ``eatfresh/collection/update``,
+    # ``undo_update`` and ``create`` (a tap in the panel), never by the
+    # coordinator, an action or anything in the background; the checks sit
+    # here, where the write happens. Nothing is ever deleted.
+
+    async def _async_own_recipe(self, kitchenowl_id: int) -> dict[str, Any]:
+        """Read a recipe of the own household (learns its ingredients)."""
+        data = await self.client.get_recipe(kitchenowl_id)
+        household = data.get("household_id")
+        if household is not None and household != self.household_id:
+            raise RecipeNotFound("The recipe belongs to another household")
+        return data
+
+    async def async_recipe_form(self, kitchenowl_id: int) -> dict[str, Any]:
+        """Return the form of a recipe as stored, with its revision (S7).
+
+        Reads only. The ingredients come in the remembered order with the
+        remembered ones KitchenOwl no longer has (``missing``).
+        """
+        await self.async_require_own([kitchenowl_id])
+        data = await self._async_own_recipe(kitchenowl_id)
+        missing = self._learn_recipe(data)
+        memory = self.store.recipe_ingredients(kitchenowl_id)
+        return recipe_edit.form_of(
+            data,
+            None if memory is None else [dict(row) for row in memory],
+            missing,
+            self.localize_tags(kitchenowl_module._tag_names(data.get("tags"))),
+        )
+
+    async def _async_write_recipe(
+        self, kitchenowl_id: int, fields: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Send a change; after a failed write read the recipe once more.
+
+        KitchenOwl may have written a part (HTTP 500 in the middle of the
+        ingredients, measured); the read lets the memory and the caches see
+        what is there now. The error goes on to the panel. A refused photo
+        (``PhotoRefused``) wrote nothing and is not read again.
+        """
+        try:
+            return await self.client.update_recipe(kitchenowl_id, fields)
+        except KitchenOwlAuthError, kitchenowl_module.PhotoRefused:
+            raise
+        except KitchenOwlError:
+            try:
+                await self.client.get_recipe(kitchenowl_id)
+            except EatFreshError as err:
+                _LOGGER.debug("Recipe not read again after a failed write: %s", err)
+            raise
+
+    async def _async_upload(self, photo: recipe_edit.PendingPhoto | None) -> str | None:
+        """Upload a waiting photo once; a retry reuses the file name."""
+        if photo is None:
+            return None
+        if photo.filename is None:
+            photo.filename = await self.client.upload_photo(photo.content)
+        return photo.filename
+
+    async def async_update_recipe(
+        self,
+        kitchenowl_id: int,
+        revision: str,
+        changes: Mapping[str, Any],
+        user_id: str | None,
+    ) -> dict[str, Any]:
+        """Change an own recipe after a tap on "Save" (S9).
+
+        Checks every field first, then, under the lock shared with restoring
+        remembered ingredients, reads the recipe: if its revision differs,
+        nothing is written (``recipe_changed``). A new photo is uploaded
+        before the recipe is written; if the upload fails, the recipe stays
+        as it was. One ``POST /api/recipe/<id>`` carries every changed
+        field; each ingredient is sent with its amount text and
+        ``optional``. The memory of ingredients takes the new list in the
+        order of the form. Return ``kitchenowl_id``, ``revision``,
+        ``undo_token``, ``missing``, ``tags``, ``photo_missing`` and
+        ``_photo``. ``photo_missing`` is true when KitchenOwl did not take
+        the new photo (or the removal); the rest is saved and can be undone.
+        """
+        clean = recipe_edit.check_form(changes, create=False)
+        if not isinstance(revision, str) or not revision:
+            raise recipe_edit.recipe_changed()
+        token = clean.get("photo", {}).get("token")
+        photo = None if token is None else self.photos.get(token, user_id)
+        await self.async_require_own([kitchenowl_id])
+        async with self._restore_lock:
+            data = await self._async_own_recipe(kitchenowl_id)
+            if recipe_edit.revision_of(data) != revision:
+                raise recipe_edit.recipe_changed()
+            tags = self.localize_tags(clean["tags"]) if "tags" in clean else []
+            fields = recipe_edit.recipe_fields(clean, data, tags)
+            if clean.get("photo", {}).get("remove"):
+                fields["photo"] = ""
+            # Checked before the upload: nothing is sent when it cannot be
+            # undone exactly.
+            old = recipe_edit.old_fields(data, [*fields, *(["photo"] if photo else [])])
+            memory = self.store.recipe_ingredients(kitchenowl_id)
+            if photo is not None:
+                fields["photo"] = await self._async_upload(photo)
+            if not fields:
+                return self._edit_result(data, None, [], photo_missing=False)
+            answer = await self._async_write_recipe(kitchenowl_id, fields)
+            missing: list[str] = []
+            if "items" in fields:
+                rows, missing = recipe_edit.memory_rows(fields["items"], answer)
+                self.store.async_set_ingredients(kitchenowl_id, rows)
+            if token is not None:
+                self.photos.drop(token)
+            # The rest is written: keep the undo state even when KitchenOwl
+            # dropped the photo without an error (measured: an unknown file
+            # name is ignored), and say so.
+            photo_missing = not recipe_edit.photo_written(fields, answer)
+            if photo_missing:
+                _LOGGER.warning(
+                    "KitchenOwl did not take the photo of recipe %s", kitchenowl_id
+                )
+            undo_token = self.undo_states.add(
+                recipe_edit.UndoState(
+                    user_id=user_id,
+                    kitchenowl_id=kitchenowl_id,
+                    fields=old,
+                    memory=None if memory is None else [dict(r) for r in memory],
+                    revision=recipe_edit.revision_of(answer),
+                )
+            )
+        return self._edit_result(
+            answer, undo_token, missing, photo_missing=photo_missing
+        )
+
+    def _edit_result(
+        self,
+        answer: Mapping[str, Any],
+        undo_token: str | None,
+        missing: list[str],
+        *,
+        photo_missing: bool,
+    ) -> dict[str, Any]:
+        photo = answer.get("photo")
+        return {
+            "kitchenowl_id": int(answer["id"]),
+            "revision": recipe_edit.revision_of(answer),
+            "undo_token": undo_token,
+            "missing": missing,
+            "tags": self.localize_tags(
+                kitchenowl_module._tag_names(answer.get("tags"))
+            ),
+            "photo_missing": photo_missing,
+            "_photo": photo if isinstance(photo, str) and photo else None,
+        }
+
+    async def async_undo_update(
+        self, undo_token: str, user_id: str | None
+    ) -> dict[str, Any]:
+        """Write back what a change wrote over, within 10 minutes (S11).
+
+        Only the user who changed the recipe can undo, once. If the recipe
+        was changed since, nothing is written (``recipe_changed``). The old
+        photo file name comes from the core, never from the panel. If
+        KitchenOwl refuses that file (HTTP 403: another user uploaded it and
+        no recipe uses it now; nothing was written), the rest is written
+        once more without the photo; if it ignores the file (gone), the rest
+        is written anyway. Either way the undo is used up and
+        ``photo_missing`` is true.
+        """
+        if not isinstance(undo_token, str):
+            raise recipe_edit.EditError(ERR_UNDO_EXPIRED, "Undo is no longer possible")
+        state = self.undo_states.get(undo_token, user_id)
+        kitchenowl_id = state.kitchenowl_id
+        await self.async_require_own([kitchenowl_id])
+        async with self._restore_lock:
+            data = await self._async_own_recipe(kitchenowl_id)
+            if recipe_edit.revision_of(data) != state.revision:
+                raise recipe_edit.recipe_changed()
+            fields = dict(state.fields)
+            photo_refused = False
+            try:
+                answer = await self._async_write_recipe(kitchenowl_id, fields)
+            except kitchenowl_module.PhotoRefused:
+                photo_refused = True
+                del fields["photo"]
+            if photo_refused:
+                _LOGGER.warning(
+                    "KitchenOwl refused the old photo of recipe %s", kitchenowl_id
+                )
+                answer = (
+                    await self._async_write_recipe(kitchenowl_id, fields)
+                    if fields
+                    else await self.client.get_recipe(kitchenowl_id)
+                )
+            self.undo_states.drop(undo_token)
+            missing: list[str] = []
+            if "items" in fields:
+                rows, missing = recipe_edit.memory_rows(fields["items"], answer)
+                self.store.async_set_ingredients(
+                    kitchenowl_id, rows if state.memory is None else state.memory
+                )
+            photo_missing = photo_refused or not recipe_edit.photo_written(
+                fields, answer
+            )
+        return self._edit_result(answer, None, missing, photo_missing=photo_missing)
+
+    async def async_create_own_recipe(
+        self, request_id: str, changes: Mapping[str, Any], user_id: str | None
+    ) -> dict[str, Any]:
+        """Create an own recipe (no web page) after a tap on "Create" (S10).
+
+        The same ``request_id`` of the same user gives the first result
+        again (``created`` false): a double tap creates one recipe. The
+        photo is uploaded first; if that fails, nothing is created. If the
+        create failed without an answer (KitchenOwl may have created it all
+        the same), the same ``request_id`` first looks for it in a fresh
+        recipe list: an own recipe with that title, created since the first
+        try and not known to EatFresh, is taken (``created`` false). Return
+        ``kitchenowl_id``, ``created``, ``revision``, ``tags``,
+        ``photo_missing`` (KitchenOwl created it without the photo) and
+        ``_photo``.
+        """
+        request_id = recipe_edit.check_request_id(request_id)
+        clean = recipe_edit.check_form(changes, create=True)
+        async with self._create_lock:
+            if (done := self.created_requests.get(user_id, request_id)) is not None:
+                return {**done, "created": False}
+            token = clean.get("photo", {}).get("token")
+            tags = self.localize_tags(clean.get("tags", []))
+            fields = recipe_edit.recipe_fields(clean, None, tags)
+            started = self.created_requests.unsure(user_id, request_id)
+            if started is not None:
+                found = await self._async_find_created(fields["name"], started)
+                if found is not None:
+                    try:
+                        photo = (
+                            None if token is None else self.photos.get(token, user_id)
+                        )
+                    except recipe_edit.EditError:
+                        photo = None
+                    if photo is not None and photo.filename is not None:
+                        fields["photo"] = photo.filename
+                    answer = await self.client.get_recipe(found)
+                    result = await self._async_created(answer, fields, token, None)
+                    self.created_requests.put(user_id, request_id, result)
+                    return {**result, "created": False}
+            photo = None if token is None else self.photos.get(token, user_id)
+            filename = await self._async_upload(photo)
+            if filename is not None:
+                fields["photo"] = filename
+            now = time.time()
+            try:
+                answer = await self.client.create_own_recipe(self.household_id, fields)
+            except KitchenOwlAuthError:
+                raise
+            except KitchenOwlError:
+                # A lost answer (timeout, broken connection) may hide a
+                # recipe KitchenOwl created: the next try looks first.
+                self.created_requests.mark_unsure(
+                    user_id, request_id, now if started is None else started
+                )
+                raise
+            result = await self._async_created(
+                answer,
+                fields,
+                token,
+                self.client.created_at_of(int(answer["id"])),
+            )
+            self.created_requests.put(user_id, request_id, result)
+        return {**result, "created": True}
+
+    async def _async_find_created(self, name: str, started: float) -> int | None:
+        """Return the id of an own recipe ``name`` created since ``started``.
+
+        Reads a fresh recipe list (an error goes on: nothing is created).
+        Recipes with a source, without a creation time, created more than a
+        minute before ``started`` (clocks may differ a little) or already
+        known as created by EatFresh do not count.
+        """
+        known = self.created_requests.known_ids()
+        since = int((started - 60) * 1000)
+        found: list[int] = []
+        for recipe in await self.client.list_recipes(self.household_id):
+            try:
+                kitchenowl_id = int(recipe["id"])
+            except KeyError, TypeError, ValueError:
+                continue
+            created = recipe.get("created_at")
+            if (
+                recipe.get("source")
+                or " ".join(str(recipe.get("name") or "").split()) != name
+                or not isinstance(created, int)
+                or created < since
+                or kitchenowl_id in known
+            ):
+                continue
+            found.append(kitchenowl_id)
+        return max(found) if found else None
+
+    async def _async_created(
+        self,
+        answer: dict[str, Any],
+        fields: Mapping[str, Any],
+        token: str | None,
+        created_at: int | None,
+    ) -> dict[str, Any]:
+        """Remember a new recipe and return the result of S10 (no ``created``)."""
+        kitchenowl_id = int(answer["id"])
+        rows, _missing = recipe_edit.memory_rows(fields["items"], answer)
+        if created_at is None:
+            created_at = kitchenowl_module.recipe_created_at(answer.get("created_at"))
+        self.store.async_start_ingredients(kitchenowl_id, rows, created_at=created_at)
+        # KitchenOwl may give the id of a deleted (hidden) recipe again.
+        self.store.async_unhide(kitchenowl_id)
+        if token is not None:
+            self.photos.drop(token)
+        if not isinstance(answer.get("items"), list):
+            try:
+                answer = await self.client.get_recipe(kitchenowl_id)
+            except EatFreshError as err:
+                _LOGGER.debug("New recipe not read again: %s", err)
+        photo_missing = not recipe_edit.photo_written(fields, answer)
+        if photo_missing:
+            _LOGGER.warning(
+                "KitchenOwl created recipe %s without the photo", kitchenowl_id
+            )
+        result = self._edit_result(answer, None, [], photo_missing=photo_missing)
+        del result["undo_token"], result["missing"]
+        return result
 
     async def async_tags(self) -> tuple[list[str], list[str]]:
         """Return the canonical categories and all tags of the household.
@@ -3070,6 +3419,19 @@ CODE_PICNIC_SENT = "already_sent"
 CODE_PICNIC_MAYBE_SENT = "maybe_sent"
 CODE_PICNIC_NOT_TRIED = "not_tried"
 CODE_PICNIC_MAYBE_NO_UNDO = "maybe_no_undo"
+
+
+def search_error_code(err: BaseException) -> str:
+    """Return the code of a failed source of a search (1.0.0, stage 2).
+
+    The same as the WebSocket error code of the error: ``source_blocked``,
+    ``not_found`` or ``source_error`` (also for unexpected errors).
+    """
+    if isinstance(err, SourceBlocked):
+        return ERR_SOURCE_BLOCKED
+    if isinstance(err, RecipeNotFound):
+        return ERR_NOT_FOUND
+    return ERR_SOURCE_ERROR
 
 
 def error_message(err: Exception) -> str:

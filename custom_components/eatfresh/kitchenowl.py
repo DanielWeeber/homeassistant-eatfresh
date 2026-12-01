@@ -34,6 +34,11 @@ Facts taken from the KitchenOwl 0.8.1 backend source:
   server. ``POST /api/household/<id>/category`` creates one more even when
   the name exists already. ``POST /api/item/<id>`` with ``category: {id}``
   sets the category of an item (``category_id`` alone is ignored).
+* 1.0.0, stage 2: own recipes are changed with ``POST /api/recipe/<id>``,
+  created with ``POST /api/household/<id>/recipe`` without ``source``, and
+  their photos uploaded with ``POST /api/upload``; see
+  :meth:`KitchenOwlClient.update_recipe`. Still no DELETE of a recipe, an
+  item or a file.
 * ``DELETE /api/shoppinglist/<id>/item`` answers 200 also for an entry not on
   the list, and ``recipeitems`` answers 200 also for an item that no longer
   exists (nothing is added then).
@@ -465,6 +470,48 @@ def merge_items(
     return merged, missing
 
 
+_EDIT_FIELDS = frozenset(
+    {"name", "description", "yields", "time", "photo", "items", "tags"}
+)
+
+
+def _edit_body(fields: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the body of a change of a recipe, or raise before any request.
+
+    Guards what KitchenOwl takes silently or half: null (HTTP 400), an item
+    without ``optional`` (becomes optional) or ``description`` (HTTP 500
+    half way), an empty or too long name, an item with ``id`` (HTTP 400).
+    """
+    if not fields or not set(fields) <= _EDIT_FIELDS:
+        raise KitchenOwlError("Unknown fields for a recipe")
+    body: dict[str, Any] = {}
+    for key, value in fields.items():
+        if key in ("name", "description", "photo"):
+            ok = isinstance(value, str)
+            if key == "photo" and ok:
+                ok = "/" not in value and "\\" not in value and ".." not in value
+            if key == "name" and ok:
+                ok = 0 < len(value.strip()) <= MAX_ITEM_NAME
+        elif key in ("yields", "time"):
+            ok = isinstance(value, int) and not isinstance(value, bool) and value >= 0
+        elif key == "tags":
+            ok = isinstance(value, list) and all(isinstance(t, str) for t in value)
+        else:
+            ok = isinstance(value, list) and all(
+                isinstance(item, dict)
+                and set(item) == {"name", "description", "optional"}
+                and isinstance(item["name"], str)
+                and 0 < len(item["name"].strip()) <= MAX_ITEM_NAME
+                and isinstance(item["description"], str)
+                and isinstance(item["optional"], bool)
+                for item in value
+            )
+        if not ok:
+            raise KitchenOwlError(f"Invalid field {key} for a recipe")
+        body[key] = list(value) if isinstance(value, list) else value
+    return body
+
+
 def _copy_recipes(recipes: list[dict]) -> list[dict]:
     """Return copies of reduced recipes, so callers cannot change the cache."""
     return [
@@ -596,6 +643,14 @@ class ItemNotFound(KitchenOwlError):
     """KitchenOwl has no item with this id (any more)."""
 
 
+class PhotoRefused(KitchenOwlError):
+    """KitchenOwl refused the photo file of a recipe write (HTTP 403).
+
+    It takes a file no recipe uses only from the user who uploaded it (from
+    KitchenOwl's source code); nothing of the write was stored.
+    """
+
+
 def category_of(row: Mapping[str, Any]) -> dict[str, Any] | None:
     """Return the category of a list row or item as ``{id, name, default_key}``.
 
@@ -683,6 +738,12 @@ class KitchenOwlClient:
         # written, so the caller can learn from answers it gets anyway.
         self.on_recipe_list: Callable[[int, list[dict]], None] | None = None
         self.on_recipe: Callable[[dict], None] | None = None
+        # A recipe list asked for before a write may come back after it, with
+        # the recipe as it was. Each forget and each recipe write counts up;
+        # a list keeps the count of its start, see :meth:`list_recipes`.
+        self._forgets = 0
+        self._writes = 0
+        self._written: dict[int, int] = {}
         # ``created_at`` of the recipe created last, see :meth:`created_at_of`.
         self._created_at: dict[int, int] = {}
 
@@ -706,8 +767,12 @@ class KitchenOwlClient:
         params: dict[str, Any] | None = None,
         json: Any = None,
         raw: bool = False,
+        data: Any = None,
     ) -> Any:
-        """Send a request; return parsed JSON, or (bytes, content type) if raw."""
+        """Send a request; return parsed JSON, or (bytes, content type) if raw.
+
+        ``data`` is a form (``aiohttp.FormData``), only for the photo upload.
+        """
         url = f"{self._base}{path}"
         headers = {
             "Authorization": f"Bearer {self._token}",
@@ -720,6 +785,7 @@ class KitchenOwlClient:
                 url,
                 params=params,
                 json=json,
+                data=data,
                 headers=headers,
                 timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
             ) as response:
@@ -922,6 +988,7 @@ class KitchenOwlClient:
         reused id gets a new one, see :func:`recipe_created_at`).
         """
         path = f"/api/household/{int(household_id)}/recipe"
+        forgets, writes = self._forgets, self._writes
         data = self._expect(await self._request("GET", path), list, path)
         recipes = [
             {
@@ -938,9 +1005,27 @@ class KitchenOwlClient:
             }
             for item in data
         ]
-        self._recipe_lists[int(household_id)] = (time.monotonic(), recipes)
-        self._notify(self.on_recipe_list, int(household_id), _copy_recipes(recipes))
+        # A list that was under way while a recipe was written may show that
+        # recipe as it was before: it is not cached, and its items of that
+        # recipe are not learned (a recipe without ``item_rows`` is kept as
+        # it is by the listener). The caller still gets the list.
+        if forgets == self._forgets:
+            self._recipe_lists[int(household_id)] = (time.monotonic(), recipes)
+        learn = _copy_recipes(recipes)
+        for recipe in learn:
+            try:
+                stale = self._written.get(int(recipe["id"]), 0) > writes
+            except KeyError, TypeError, ValueError:
+                stale = False
+            if stale:
+                recipe.pop("item_rows", None)
+        self._notify(self.on_recipe_list, int(household_id), learn)
         return _copy_recipes(recipes)
+
+    def _mark_written(self, recipe_id: int) -> None:
+        """Count a write of a recipe (before it is sent and after the answer)."""
+        self._writes += 1
+        self._written[int(recipe_id)] = self._writes
 
     async def _cached_recipes(
         self, household_id: int, max_age: float = RECIPE_LIST_TTL
@@ -985,6 +1070,7 @@ class KitchenOwlClient:
 
     def forget_recipes(self, household_id: int | None = None) -> None:
         """Drop the cached recipe list (of one household or of all)."""
+        self._forgets += 1
         if household_id is None:
             self._recipe_lists.clear()
         else:
@@ -1251,11 +1337,13 @@ class KitchenOwlClient:
         added = [entry["name"] for entry in new_items]
         # The cached recipe list carries items, so it is out of date now.
         self.forget_recipes()
+        self._mark_written(recipe_id)
         try:
             data = self._expect(
                 await self._request("POST", path, json={"items": items}), dict, path
             )
         finally:
+            self._mark_written(recipe_id)
             self.forget_recipes()
         self._notify(self.on_recipe, data)
         present = {ingredient_key(row["name"]) for row in item_rows(data.get("items"))}
@@ -1292,6 +1380,95 @@ class KitchenOwlClient:
         path = f"/api/shoppinglist/{int(shoppinglist_id)}/recipeitems"
         await self._request("POST", path, json={"items": items})
         return len(items)
+
+    # --------------------------------------------- own recipes (1.0.0, stage 2)
+
+    async def upload_photo(self, content: bytes) -> str:
+        """Upload a photo and return its file name in KitchenOwl.
+
+        ``POST /api/upload``, multipart with the field ``file``. The photo is
+        always sent as ``foto.jpg`` with ``image/jpeg``: EatFresh wrote it as
+        a new JPEG before. KitchenOwl checks only the ending of the name,
+        never the content (measured 1.12.2026), and answers HTTP 200 with
+        ``{"msg": …}`` when something is missing; only an answer with a
+        plain ``filename`` counts. Nothing is ever deleted: KitchenOwl has
+        no call for it, and removes files no recipe uses by itself.
+        """
+        form = aiohttp.FormData()
+        form.add_field("file", content, filename="foto.jpg", content_type="image/jpeg")
+        path = "/api/upload"
+        data = await self._request("POST", path, data=form)
+        filename = data.get("filename") if isinstance(data, dict) else None
+        if (
+            not isinstance(filename, str)
+            or not filename
+            or "/" in filename
+            or "\\" in filename
+            or ".." in filename
+        ):
+            raise KitchenOwlError(f"KitchenOwl did not store the photo ({path})")
+        return filename
+
+    async def update_recipe(self, recipe_id: int, fields: Mapping[str, Any]) -> dict:
+        """Change fields of a recipe (``POST /api/recipe/<id>``); return the answer.
+
+        Only ``name``, ``description``, ``yields``, ``time``, ``photo``
+        (a file name, ``""`` removes it), ``items`` and ``tags`` may be sent,
+        never null; each item has exactly ``name``, ``description`` and
+        ``optional`` (true or false). Anything else stops the write before a
+        request. KitchenOwl changes only what is sent and answers with the
+        full recipe (measured 1.12.2026). An HTTP 500 may leave a part
+        written. A 403 for a write with a photo means the photo file belongs
+        to another user: :class:`PhotoRefused` (a KitchenOwl error, not a
+        missing recipe); nothing was written then.
+        """
+        body = _edit_body(fields)
+        path = f"/api/recipe/{int(recipe_id)}"
+        self.forget_recipes()
+        self._mark_written(recipe_id)
+        try:
+            data = self._expect(
+                await self._request("POST", path, json=body), dict, path
+            )
+        except RecipeNotFound as err:
+            if "photo" in body:
+                raise PhotoRefused(f"KitchenOwl refused the photo ({path})") from err
+            raise
+        finally:
+            self._mark_written(recipe_id)
+            self.forget_recipes()
+        self._notify(self.on_recipe, data)
+        return data
+
+    async def create_own_recipe(
+        self, household_id: int, fields: Mapping[str, Any]
+    ) -> dict:
+        """Create a recipe without a web page; return KitchenOwl's answer.
+
+        ``POST /api/household/<id>/recipe`` without ``source``. ``name`` and
+        ``description`` are required (without ``description`` KitchenOwl
+        answers 500 and creates nothing); ``photo`` is a file name from
+        :meth:`upload_photo`. Same checks as :meth:`update_recipe`.
+        """
+        body = _edit_body(fields)
+        if not isinstance(body.get("name"), str) or not body["name"].strip():
+            raise KitchenOwlError("Recipe has no title")
+        body.setdefault("description", "")
+        path = f"/api/household/{int(household_id)}/recipe"
+        self.forget_recipes(household_id)
+        try:
+            data = self._expect(
+                await self._request("POST", path, json=body), dict, path
+            )
+        finally:
+            self.forget_recipes(household_id)
+        try:
+            recipe_id = int(data["id"])
+        except (KeyError, TypeError, ValueError) as err:
+            raise KitchenOwlError("KitchenOwl did not return a recipe id") from err
+        created_at = recipe_created_at(data.get("created_at"))
+        self._created_at = {} if created_at is None else {recipe_id: created_at}
+        return data
 
     async def fetch_photo(self, filename: str) -> tuple[bytes, str]:
         """Return a recipe photo as (content, content type)."""

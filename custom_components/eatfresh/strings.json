@@ -263,6 +263,27 @@
     },
     "already_planned": {
       "message": "This recipe is already in the meal plan on this day."
+    },
+    "invalid_recipe": {
+      "message": "This field of the recipe is not valid: {field}"
+    },
+    "duplicate_ingredient": {
+      "message": "Two ingredients have the same name: {name}"
+    },
+    "recipe_changed": {
+      "message": "The recipe was changed elsewhere in the meantime. Nothing was saved."
+    },
+    "upload_expired": {
+      "message": "The photo is no longer there. Choose it again."
+    },
+    "undo_expired": {
+      "message": "Undo is no longer possible."
+    },
+    "photo_too_large": {
+      "message": "This photo is too large. Choose another one."
+    },
+    "photo_unreadable": {
+      "message": "This photo cannot be read. Choose another one."
     }
   },
   "entity": {

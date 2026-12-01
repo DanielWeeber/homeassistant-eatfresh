@@ -28,6 +28,7 @@ from .http import HttpClient, create_public_session
 from .image_cache import async_setup_image_cache
 from .image_proxy import EatFreshImageView
 from .kitchenowl import KitchenOwlClient
+from .photo_view import EatFreshPhotoView
 from .runtime import (
     EatFreshConfigEntry,
     EatFreshData,
@@ -56,6 +57,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register_services(hass)
     async_register_websocket_commands(hass)
     hass.http.register_view(EatFreshImageView())
+    hass.http.register_view(EatFreshPhotoView())
     return True
 
 

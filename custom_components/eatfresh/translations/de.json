@@ -263,6 +263,27 @@
     },
     "already_planned": {
       "message": "Dieses Rezept steht an diesem Tag schon im Wochenplan."
+    },
+    "invalid_recipe": {
+      "message": "Dieses Feld des Rezepts ist nicht gültig: {field}"
+    },
+    "duplicate_ingredient": {
+      "message": "Zwei Zutaten haben denselben Namen: {name}"
+    },
+    "recipe_changed": {
+      "message": "Das Rezept wurde inzwischen woanders geändert. Nichts wurde gespeichert."
+    },
+    "upload_expired": {
+      "message": "Das Foto ist nicht mehr da. Wähle es noch einmal."
+    },
+    "undo_expired": {
+      "message": "Rückgängig geht nicht mehr."
+    },
+    "photo_too_large": {
+      "message": "Dieses Foto ist zu groß. Nimm ein anderes."
+    },
+    "photo_unreadable": {
+      "message": "Dieses Foto lässt sich nicht lesen. Nimm ein anderes."
     }
   },
   "entity": {

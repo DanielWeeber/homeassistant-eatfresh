@@ -7,7 +7,7 @@ from typing import Final
 
 DOMAIN: Final = "eatfresh"
 NAME: Final = "EatFresh"
-VERSION: Final = "1.0.0.dev1"
+VERSION: Final = "1.0.0.dev2"
 
 REPOSITORY_URL: Final = "https://github.com/DanielWeeber/homeassistant-eatfresh"
 USER_AGENT: Final = f"EatFresh/{VERSION} (+{REPOSITORY_URL})"
@@ -97,6 +97,8 @@ STATIC_URL_PATH: Final = "/eatfresh_static"
 
 # Image proxy
 IMAGE_PROXY_PATH: Final = "/api/eatfresh/image"
+# 1.0.0, stage 2: own photo of a recipe (POST, signed-in users only).
+PHOTO_UPLOAD_PATH: Final = "/api/eatfresh/photo"
 IMAGE_SIGN_EXPIRATION: Final = timedelta(hours=24)
 # A signed image path is reused until less than this is left of it.
 IMAGE_SIGN_RENEW_BEFORE: Final = timedelta(hours=12)
@@ -158,6 +160,19 @@ ERR_UNSCHEDULED_ENTRY: Final = "unscheduled_entry"
 ERR_PLAN_ENTRY_LOST: Final = "plan_entry_lost"
 # 0.6.1: moving a meal plan entry to a day the same recipe is planned on.
 ERR_ALREADY_PLANNED: Final = "already_planned"
+# 1.0.0, stage 2: changing and creating own recipes. A field breaks a limit
+# (``translation_placeholders.field``), two ingredients share a name, the
+# recipe changed since the form was read, the photo token or the undo token
+# is unknown or older than 10 minutes, the photo is too large or cannot be
+# read, the photo is not JPEG, PNG or WebP.
+ERR_INVALID_RECIPE: Final = "invalid_recipe"
+ERR_DUPLICATE_INGREDIENT: Final = "duplicate_ingredient"
+ERR_RECIPE_CHANGED: Final = "recipe_changed"
+ERR_UPLOAD_EXPIRED: Final = "upload_expired"
+ERR_UNDO_EXPIRED: Final = "undo_expired"
+ERR_PHOTO_TOO_LARGE: Final = "photo_too_large"
+ERR_PHOTO_UNREADABLE: Final = "photo_unreadable"
+ERR_INVALID_FORMAT: Final = "invalid_format"
 
 # Picnic
 # Ingredients with a remembered product, excluded ingredients and marks of
