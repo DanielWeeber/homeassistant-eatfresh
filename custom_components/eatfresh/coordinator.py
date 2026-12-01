@@ -54,9 +54,13 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerEntries]):
         self.household_id = household_id
         # Monotonic time of the last successful fetch (see ``fresh_data``).
         self.fetched_at: float | None = None
-        # Called with every plan it fetches itself (1.0.0: EatFresh forgets
-        # "on the list" of entries that left the plan).
-        self.on_entries: Callable[[PlannerEntries], None] | None = None
+        # Called with every plan it fetches itself and the counter of plan
+        # changes from before the fetch (1.0.0: EatFresh tidies "on the
+        # list" with it); ``plan_generation`` returns that counter.
+        self.on_entries: Callable[[PlannerEntries, int | None], None] | None = None
+        self.plan_generation: Callable[[], int] | None = None
+        # Counter of plan changes from before the fetch of ``data``.
+        self.data_generation: int | None = None
 
     @callback
     def async_set_updated_data(self, data: PlannerEntries) -> None:
@@ -82,6 +86,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerEntries]):
         A rejected token starts the reauthentication; any other KitchenOwl
         error makes the entities unavailable until the next update.
         """
+        generation = self.plan_generation() if self.plan_generation else None
         try:
             entries = await self.client.list_planner(self.household_id)
         except KitchenOwlAuthError as err:
@@ -94,6 +99,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlannerEntries]):
                 translation_key="kitchenowl_unavailable",
             ) from err
         self.fetched_at = time.monotonic()
+        self.data_generation = generation
         if self.on_entries is not None:
-            self.on_entries(entries)
+            self.on_entries(entries, generation)
         return entries

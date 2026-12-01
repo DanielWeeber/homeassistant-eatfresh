@@ -444,9 +444,9 @@ async def test_prune_waits_while_a_change_runs(ws: WS, mock_client: MagicMock) -
     await _mark(ws, mock_client, 11, TODAY)
     data = ws.entry.runtime_data
     async with data._servings_lock:  # noqa: SLF001
-        data.prune_on_list([])
+        data.prune_on_list([], data.plan_generation())
         assert data.is_on_list(TODAY, 11)
-    data.prune_on_list([])
+    data.prune_on_list([], data.plan_generation())
     assert not data.is_on_list(TODAY, 11)
 
 

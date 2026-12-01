@@ -685,7 +685,8 @@ async def test_list_planner_dates_and_no_day(client, mock):
         ],
     )
     # 0.5.0: every entry also carries ``yields`` and ``base``.
-    none = {"yields": None, "base": None}
+    # 1.0.0: and ``created_at`` of the entry (None when not sent).
+    none = {"yields": None, "base": None, "created_at": None}
     assert await client.list_planner(1) == [
         {"recipe_id": 7, "name": "R7", "photo": None, "date": None, **none},
         {"recipe_id": 8, "name": "R8", "photo": "p.jpg", "date": date(2026, 11, 20), **none},

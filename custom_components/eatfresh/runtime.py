@@ -395,6 +395,10 @@ class EatFreshData:
     # planning and taking off use the same lock. Holders write through the
     # client only, never through the locked methods (no deadlock).
     _servings_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # Counts changes of the meal plan through EatFresh (1.0.0): raised when
+    # a change starts and again when it ends. A plan read that began before
+    # the last raise is too old to tidy the "on the list" marks with.
+    _plan_generation: int = 0
     # Categories of the household as last read: (monotonic time, rows).
     # Dropped after a category was created.
     _categories: tuple[float, list[dict[str, Any]]] | None = None
@@ -1332,28 +1336,52 @@ class EatFreshData:
 
     async def async_planner_entries(self) -> list[dict[str, Any]]:
         """Fetch the meal plan and share it with the calendar and the sensor."""
+        generation = self._plan_generation
         entries = await self.client.list_planner(self.household_id)
         if self.coordinator is not None:
+            self.coordinator.data_generation = generation
             self.coordinator.async_set_updated_data(entries)
-        self.prune_on_list(entries)
+        self.prune_on_list(entries, generation)
         return entries
 
     @callback
-    def prune_on_list(self, entries: Iterable[Mapping[str, Any]]) -> None:
-        """Forget "on the list" of entries no longer in the meal plan (1.0.0).
+    def plan_generation(self) -> int:
+        """Return the counter of changes of the meal plan (see ``prune_on_list``)."""
+        return self._plan_generation
 
-        Skipped while a change of the plan runs (servings, move, planning,
-        taking off): it removes and plans entries one after the other, and
-        a plan read in between would drop a mark that is still needed.
+    @callback
+    def _plan_changed(self) -> None:
+        """Count a change of the meal plan (at its start and at its end)."""
+        self._plan_generation += 1
+
+    @callback
+    def prune_on_list(
+        self, entries: Iterable[Mapping[str, Any]], generation: int | None
+    ) -> None:
+        """Tidy "on the list" with a meal plan just read (1.0.0).
+
+        Marks of entries no longer in the plan are forgotten; weeks sent
+        before 1.0.0 get their marks once (see the store). ``generation`` is
+        :meth:`plan_generation` from before the plan was read. Skipped while
+        a change of the plan or a transfer to the list runs, and for a plan
+        read before the last change began or ended (it may not show the
+        change yet and would drop a mark that is still needed).
         """
-        if self._servings_lock.locked():
+        if (
+            self._servings_lock.locked()
+            or generation is None
+            or generation != self._plan_generation
+        ):
             return
-        self.store.async_prune_on_list(
-            planner_key(day, entry["recipe_id"])
+        rows = [
+            (day, entry["recipe_id"], entry.get("created_at"))
             for entry in entries
             if isinstance(entry.get("recipe_id"), int)
             and (day := planner_date(entry)) is not None
-        )
+        ]
+        if self.store.has_on_list_pending:
+            self.store.async_apply_on_list_pending(rows)
+        self.store.async_prune_on_list(planner_key(day, rid) for day, rid, _c in rows)
 
     @callback
     def is_on_list(self, day: date, recipe_id: int) -> bool:
@@ -1367,7 +1395,7 @@ class EatFreshData:
         if self.coordinator is not None:
             cached = self.coordinator.fresh_data(PLANNER_MAX_AGE)
             if cached is not None:
-                self.prune_on_list(cached)
+                self.prune_on_list(cached, self.coordinator.data_generation)
                 return cached
         # Many callers at once (cards, scripts) share one running fetch.
         if (task := self._planner_fetch) is None or task.done():
@@ -1422,6 +1450,7 @@ class EatFreshData:
         # Under the lock of changes of servings and moves, so they never
         # see the plan change halfway (they write through the client).
         async with self._servings_lock:
+            self._plan_changed()
             try:
                 await self._async_plan_entry(kitchenowl_id, day, servings)
             finally:
@@ -1467,6 +1496,7 @@ class EatFreshData:
         self, kitchenowl_id: int, day: date, servings: int
     ) -> None:
         async with self._servings_lock:
+            self._plan_changed()
             try:
                 entries = await self.client.list_planner(self.household_id)
                 entry = next(
@@ -1572,6 +1602,7 @@ class EatFreshData:
         self, kitchenowl_id: int, from_day: date, to_day: date
     ) -> None:
         async with self._servings_lock:
+            self._plan_changed()
             try:
                 entries = await self.client.list_planner(self.household_id)
                 entry = _plan_entry(entries, kitchenowl_id, from_day)
@@ -1662,6 +1693,7 @@ class EatFreshData:
         Under the lock of changes of servings and moves, like planning.
         """
         async with self._servings_lock:
+            self._plan_changed()
             try:
                 await self.client.remove_planner_entry(
                     self.household_id, kitchenowl_id, day
@@ -1689,13 +1721,15 @@ class EatFreshData:
 
         Two calls for the same week at the same time run one after the
         other (a lock per week around checking and sending), so the second
-        one is asked instead of sending everything again.
+        one is asked instead of sending everything again. 1.0.0: also under
+        the lock of single entries and of plan changes, so no entry goes
+        twice and the marks fit the plan that was sent.
         """
         monday = week_start_of(week_start or today())
         lock = self._week_locks.setdefault(monday, asyncio.Lock())
         self._week_users[monday] = self._week_users.get(monday, 0) + 1
         try:
-            async with lock, self._entry_list_lock:
+            async with lock, self._entry_list_lock, self._servings_lock:
                 return await self._async_planner_shopping_list_locked(
                     week_start, confirm=confirm
                 )
@@ -1776,7 +1810,10 @@ class EatFreshData:
         the others; after a rejected login the rest fail without a request.
         An entry that went through is remembered at once (``on_list``).
         """
-        async with self._entry_list_lock:
+        # Under the lock of the plan changes as well: a move or new servings
+        # wait until the marks are set, so a mark never lands on a day the
+        # entry just left (no extra read of the plan needed).
+        async with self._entry_list_lock, self._servings_lock:
             entries = await self.async_planner_entries()
             plan: dict[str, dict[str, Any]] = {}
             for entry in entries:
@@ -1794,7 +1831,7 @@ class EatFreshData:
             default = self.default_servings
             results: list[dict[str, Any]] = []
             added = 0
-            seen: set[str] = set()
+            first: dict[str, dict[str, Any]] = {}
             prepared = False
             stop: EatFreshError | None = None
             try:
@@ -1807,11 +1844,18 @@ class EatFreshData:
                         "error": None,
                     }
                     results.append(result)
-                    if key in seen or self.store.is_on_list(day, recipe_id):
-                        result["status"] = "skipped"
-                        seen.add(key)
+                    if (earlier := first.get(key)) is not None:
+                        # The same entry again: what happened to it before
+                        # (failed stays failed, sent or skipped is skipped).
+                        if earlier["status"] == "failed":
+                            result["error"] = earlier["error"]
+                        else:
+                            result["status"] = "skipped"
                         continue
-                    seen.add(key)
+                    first[key] = result
+                    if self.store.is_on_list(day, recipe_id):
+                        result["status"] = "skipped"
+                        continue
                     if stop is not None:
                         result["error"] = stop
                         continue
@@ -1884,7 +1928,12 @@ class EatFreshData:
         return self.store.async_set_planner_note(day, text)
 
     async def _async_refresh_planner(self) -> None:
-        """Refresh the calendar and the sensor after a change."""
+        """Refresh the calendar and the sensor after a change.
+
+        Counts the end of the change first, so a plan read during it never
+        tidies the marks, but this refresh may.
+        """
+        self._plan_changed()
         if self.coordinator is not None:
             await self.coordinator.async_refresh()
 

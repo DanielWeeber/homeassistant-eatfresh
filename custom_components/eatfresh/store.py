@@ -94,7 +94,11 @@ class _EatFreshStore(Store[dict[str, Any]]):
         (``planner_notes``). 1.7 (EatFresh 1.0.0) adds the meal plan entries
         whose ingredients went to the shopping list (``planner_on_list``);
         the entries a partial transfer of a week remembered
-        (``week_list_done``) are the first of them.
+        (``week_list_done``) are the first of them. Weeks sent completely
+        before wait in ``planner_on_list_pending`` (Monday -> time of the
+        transfer) for the first read of the meal plan: then the entries of
+        the week created no later than the transfer are marked (see
+        :meth:`FavoritesStore.async_apply_on_list_pending`).
         """
         data = dict(old_data or {})
         if old_major_version == 1 and old_minor_version < 2:
@@ -123,7 +127,16 @@ class _EatFreshStore(Store[dict[str, Any]]):
                     for key in keys:
                         if isinstance(key, str) and _on_list_key(key):
                             on_list[key] = when
+            pending: dict[str, str] = {}
+            if isinstance(week_lists, dict):
+                for monday, when in week_lists.items():
+                    partial = isinstance(done, dict) and isinstance(
+                        done.get(monday), list
+                    )
+                    if _is_iso_date(monday) and isinstance(when, str) and not partial:
+                        pending[monday] = when
             data.setdefault("planner_on_list", on_list)
+            data.setdefault("planner_on_list_pending", pending)
         return data
 
 
@@ -299,6 +312,9 @@ class FavoritesStore:
         self._planner_notes: dict[str, PlannerNote] = {}
         # "YYYY-MM-DD:<id>" -> when the ingredients went to the list (1.0.0).
         self._planner_on_list: dict[str, str] = {}
+        # Weeks sent completely before 1.0.0: Monday -> time of the transfer,
+        # until the first read of the meal plan marks their entries.
+        self._on_list_pending: dict[str, str] = {}
 
     async def async_load(self) -> None:
         """Load the favorites and hidden recipes from disk.
@@ -381,6 +397,11 @@ class FavoritesStore:
         self._planner_on_list = dict(
             sorted(self._planner_on_list.items())[-MAX_PLANNER_ON_LIST:]
         )
+        self._on_list_pending = {
+            str(key): value
+            for key, value in _section(data, "planner_on_list_pending").items()
+            if _is_iso_date(key) and isinstance(value, str)
+        }
         self._ingredients = {}
         for key, value in _section(data, "ingredients").items():
             if not str(key).isdigit() or not isinstance(value, list):
@@ -438,6 +459,7 @@ class FavoritesStore:
             },
             "planner_notes": self._kept_planner_notes(),
             "planner_on_list": self._kept_planner_on_list(),
+            "planner_on_list_pending": dict(self._on_list_pending),
         }
 
     async def async_save_now(self) -> None:
@@ -874,6 +896,44 @@ class FavoritesStore:
             return
         for key in gone:
             del self._planner_on_list[key]
+        self._schedule_save()
+
+    @property
+    def has_on_list_pending(self) -> bool:
+        """Return True while weeks of an update wait for their marks."""
+        return bool(self._on_list_pending)
+
+    @callback
+    def async_apply_on_list_pending(
+        self, entries: Iterable[tuple[date, int, int | None]]
+    ) -> None:
+        """Mark the entries of weeks sent before 1.0.0, once.
+
+        ``entries`` are ``(day, recipe id, created_at in ms)`` of the whole
+        meal plan. An entry of such a week is marked when it was created no
+        later than the transfer of its week. Without ``created_at`` (or
+        created later, also by a move or new servings) it is not marked:
+        missing ingredients would be worse than ingredients twice.
+        """
+        if not self._on_list_pending:
+            return
+        sent: dict[str, float] = {}
+        for monday, when in self._on_list_pending.items():
+            try:
+                parsed = datetime.fromisoformat(when)
+            except ValueError:
+                continue
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=dt_util.UTC)
+            sent[monday] = parsed.timestamp() * 1000
+        marks: list[str] = []
+        for day, recipe_id, created in entries:
+            monday = (day - timedelta(days=day.weekday())).isoformat()
+            limit = sent.get(monday)
+            if limit is not None and created is not None and created <= limit:
+                marks.append(planner_key(day, recipe_id))
+        self._on_list_pending = {}
+        self.async_mark_on_list(marks)
         self._schedule_save()
 
     @callback

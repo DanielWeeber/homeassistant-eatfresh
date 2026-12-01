@@ -44,13 +44,22 @@ _LOGGER = logging.getLogger(__name__)
 DATA_IMAGE_CACHE: HassKey[ImageCache] = HassKey("eatfresh_image_cache")
 
 # Images with more pixels are not decoded (a 10 MB file may unpack to far
-# more); the original is served instead.
-MAX_PIXELS = 40_000_000
+# more); the original is served instead. A JPEG is decoded at a reduced
+# scale (draft), so it may be larger; any other format (PNG, WebP, GIF, ...)
+# is decoded in full: 12 million pixels are at most about 48 MB as RGBA.
+MAX_PIXELS_JPEG = 40_000_000
+MAX_PIXELS = 12_000_000
 JPEG_QUALITY = 82
-# Shrinking runs in worker threads; at most this many at a time.
-MAX_PARALLEL_RESIZES = 2
+# Shrinking runs in a worker thread, one photo at a time (memory).
+MAX_PARALLEL_RESIZES = 1
+# Unfinished files of a write broken off (``.<name>.tmp``) older than this
+# are removed when the cache is loaded.
+TMP_MAX_AGE = 300
 
 _FILE = re.compile(r"([0-9a-f]{32})-(\d{3,4})-([0-9a-f]{6})\.jpg")
+_TMP = re.compile(r"\.[0-9a-f]{32}-\d{3,4}-[0-9a-f]{6}\.jpg\.tmp")
+# EXIF orientations that swap width and height.
+_TURNED = frozenset({5, 6, 7, 8})
 
 
 def source_id(kind: str, value: str) -> str:
@@ -89,41 +98,63 @@ def shrink(
 
     An image narrower than a width is not enlarged (it is only stored as
     JPEG). Transparent parts become white. Raises on anything Pillow cannot
-    read. Blocking: run it in a worker thread.
+    read and on images with too many pixels (``MAX_PIXELS``, for JPEG
+    ``MAX_PIXELS_JPEG``). Blocking: run it in a worker thread.
+
+    Memory: the image is decoded once (a JPEG at a reduced scale) and shrunk
+    in place to the largest width before anything else is done with it, so
+    turning, converting and the colour only touch the small image.
     """
-    with pil.open(io.BytesIO(raw)) as source:
-        width, height = source.size
-        if width < 1 or height < 1 or width * height > MAX_PIXELS:
+    largest = max(widths)
+    with pil.open(io.BytesIO(raw)) as image:
+        width, height = image.size
+        limit = MAX_PIXELS_JPEG if image.format == "JPEG" else MAX_PIXELS
+        if width < 1 or height < 1 or width * height > limit:
             raise ValueError("Image too large or empty")
-        if source.format == "JPEG":
-            # Let the decoder skip detail that is shrunk away anyway.
-            largest = max(widths)
-            source.draft("RGB", (largest, max(1, height * largest // width)))
         try:
+            orientation = image.getexif().get(0x0112)
+        except Exception:  # noqa: BLE001 - a broken EXIF block is no reason to fail
+            orientation = None
+        # The box is the width after turning the image upright.
+        box = (10**6, largest) if orientation in _TURNED else (largest, 10**6)
+        if image.format == "JPEG":
+            # Let the decoder skip detail that is shrunk away anyway.
+            if orientation in _TURNED:
+                wanted = (max(1, -(-width * largest // height)), largest)
+            else:
+                wanted = (largest, max(1, -(-height * largest // width)))
+            image.draft("RGB", wanted)
+        if image.mode in ("P", "PA", "1"):
+            # Palette images shrink badly; convert them first (still small:
+            # one byte per pixel before, at most 12 million pixels).
+            image = image.convert("RGBA")
+        image.thumbnail(box, pil.Resampling.LANCZOS, reducing_gap=3.0)
+        if orientation not in (None, 1):
             from PIL import ImageOps  # noqa: PLC0415
 
-            image = ImageOps.exif_transpose(source)
-        except Exception:  # noqa: BLE001 - a broken EXIF block is no reason to fail
-            image = source.copy()
-        if image.mode in ("RGBA", "LA", "P", "PA"):
-            image = image.convert("RGBA")
-            background = pil.new("RGB", image.size, (255, 255, 255))
-            background.paste(image, mask=image.getchannel("A"))
-            image = background
+            try:
+                ImageOps.exif_transpose(image, in_place=True)
+            except Exception:  # noqa: BLE001 - broken EXIF: keep it as it is
+                pass
+        if image.mode in ("RGBA", "LA", "PA"):
+            rgba = image.convert("RGBA")
+            image = pil.new("RGB", rgba.size, (255, 255, 255))
+            image.paste(rgba, mask=rgba.getchannel("A"))
+            del rgba
         elif image.mode != "RGB":
             image = image.convert("RGB")
         pixel = image.resize((1, 1), pil.Resampling.BOX).getpixel((0, 0))
         color = "#{:02x}{:02x}{:02x}".format(*pixel[:3])
         files: dict[int, bytes] = {}
-        for target in widths:
-            copy = image
+        for target in sorted(widths, reverse=True):
+            scaled = image
             if image.width > target:
-                copy = image.resize(
+                scaled = image.resize(
                     (target, max(1, round(image.height * target / image.width))),
                     pil.Resampling.LANCZOS,
                 )
             out = io.BytesIO()
-            copy.save(
+            scaled.save(
                 out, "JPEG", quality=JPEG_QUALITY, optimize=True, progressive=True
             )
             files[target] = out.getvalue()
@@ -148,6 +179,8 @@ class ImageCache:
         self._files: dict[str, _Entry] = {}
         self._colors: dict[str, str] = {}
         self._size = 0
+        # Bytes of young unfinished files found at load (counted, not owned).
+        self._orphan_bytes = 0
         # One fetch and shrink per photo at a time (both widths come from one
         # fetch); counted so the lock goes once nobody waits for it.
         self._locks: dict[str, asyncio.Lock] = {}
@@ -162,26 +195,52 @@ class ImageCache:
         return self.pil is not None
 
     async def async_load(self) -> None:
-        """Load Pillow and read the folder (both in a worker thread)."""
-        self.pil, files = await self.hass.async_add_executor_job(self._load)
+        """Load Pillow and read the folder (both in a worker thread).
+
+        Unfinished files older than ``TMP_MAX_AGE`` are removed, younger
+        ones count towards the size. A folder above the limit (for example
+        after the limit was lowered) is brought under it at once.
+        """
+        self.pil, files, orphans = await self.hass.async_add_executor_job(self._load)
         self._files = files
+        self._orphan_bytes = orphans
         self._size = sum(entry.size for entry in files.values())
         self._colors = {}
         for name, entry in files.items():
             self._colors[name[:32]] = entry.color
         if self.pil is None:
             _LOGGER.info("Pillow is not available, photos are served unchanged")
+        if self.size > self.max_bytes:
+            async with self._write_lock:
+                drop = self._choose_drop(self.size - self.max_bytes, None)
+                await self.hass.async_add_executor_job(self._write, {}, drop)
+                for name in drop:
+                    self._forget(name)
 
-    def _load(self) -> tuple[ModuleType | None, dict[str, _Entry]]:
+    def _load(self) -> tuple[ModuleType | None, dict[str, _Entry], int]:
         pil = import_pillow()
         files: dict[str, _Entry] = {}
+        orphans = 0
+        now = time.time()
         try:
             with os.scandir(self.directory) as found:
                 for item in found:
-                    match = _FILE.fullmatch(item.name)
-                    if match is None or not item.is_file():
+                    if not item.is_file():
                         continue
                     stat = item.stat()
+                    if _TMP.fullmatch(item.name):
+                        if now - stat.st_mtime > TMP_MAX_AGE:
+                            try:
+                                os.unlink(item.path)
+                            except OSError as err:
+                                _LOGGER.debug("Old %s not removed: %s", item.name, err)
+                                orphans += stat.st_size
+                        else:
+                            orphans += stat.st_size
+                        continue
+                    match = _FILE.fullmatch(item.name)
+                    if match is None:
+                        continue
                     files[item.name] = _Entry(
                         stat.st_size, stat.st_mtime, f"#{match.group(3)}"
                     )
@@ -189,7 +248,7 @@ class ImageCache:
             pass
         except OSError as err:
             _LOGGER.warning("Image cache %s not readable: %s", self.directory, err)
-        return pil, files
+        return pil, files, orphans
 
     @callback
     def color_of(self, source: str) -> str | None:
@@ -268,24 +327,14 @@ class ImageCache:
             if new_size > self.max_bytes:
                 return
             drop = list(stale)
-            size = self._size - sum(self._files[name].size for name in stale)
+            size = self.size - sum(self._files[name].size for name in stale)
             size -= sum(
                 self._files[name].size for name in names.values() if name in self._files
             )
             if size + new_size > self.max_bytes:
-                # Whole photos go (both widths), the least recently used first.
-                photos: dict[str, list[str]] = {}
-                for name in self._files:
-                    if not name.startswith(source) and name not in drop:
-                        photos.setdefault(name[:32], []).append(name)
-                for group in sorted(
-                    photos.values(),
-                    key=lambda group: max(self._files[n].used for n in group),
-                ):
-                    drop.extend(group)
-                    size -= sum(self._files[name].size for name in group)
-                    if size + new_size <= self.max_bytes:
-                        break
+                drop.extend(
+                    self._choose_drop(size + new_size - self.max_bytes, source, drop)
+                )
             written = await self.hass.async_add_executor_job(
                 self._write, {names[w]: body for w, body in files.items()}, drop
             )
@@ -299,6 +348,31 @@ class ImageCache:
                 self._size += size_written
             if written:
                 self._colors[source] = color
+
+    def _choose_drop(
+        self, need: int, keep: str | None, already: list[str] | None = None
+    ) -> list[str]:
+        """Return files of whole photos to remove to free ``need`` bytes.
+
+        Both widths of a photo go together, the least recently used photo
+        first; ``keep`` (a source hash) and the files in ``already`` stay
+        out of the choice.
+        """
+        skip = set(already or ())
+        photos: dict[str, list[str]] = {}
+        for name in self._files:
+            if name not in skip and (keep is None or not name.startswith(keep)):
+                photos.setdefault(name[:32], []).append(name)
+        drop: list[str] = []
+        freed = 0
+        for group in sorted(
+            photos.values(), key=lambda group: max(self._files[n].used for n in group)
+        ):
+            if freed >= need:
+                break
+            drop.extend(group)
+            freed += sum(self._files[name].size for name in group)
+        return drop
 
     def _write(self, files: dict[str, bytes], drop: list[str]) -> dict[str, int]:
         for name in drop:
@@ -332,8 +406,11 @@ class ImageCache:
 
     @property
     def size(self) -> int:
-        """Return the bytes of all cached files as the cache counts them."""
-        return self._size
+        """Return the bytes of the cache folder as the cache counts them.
+
+        Young unfinished files found at load count as well.
+        """
+        return self._size + self._orphan_bytes
 
 
 class _SourceLock:

@@ -125,9 +125,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: EatFreshConfigEntry) -> 
     )
     data.allow_favorite_images()
     coordinator.on_entries = data.prune_on_list
+    coordinator.plan_generation = data.plan_generation
     if coordinator.last_update_success and coordinator.data is not None:
-        # Entries taken off the plan while Home Assistant was stopped.
-        data.prune_on_list(coordinator.data)
+        # Entries taken off the plan while Home Assistant was stopped (no
+        # change through EatFresh can have run yet: counter 0).
+        coordinator.data_generation = data.plan_generation()
+        data.prune_on_list(coordinator.data, coordinator.data_generation)
     entry.runtime_data = data
 
     await panel.async_register_panel(hass)

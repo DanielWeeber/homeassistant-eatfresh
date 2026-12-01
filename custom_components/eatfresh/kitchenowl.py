@@ -1029,6 +1029,7 @@ class KitchenOwlClient:
 
         ``yields`` is the number of servings of the entry and ``base`` the
         ``yields`` of the recipe (whole numbers from 1, else None).
+        ``created_at`` is when the entry was created (milliseconds) or None.
 
         KitchenOwl 0.8.1 stores one row per recipe and day: ``cooking_date``
         is a timestamp (ms) of midnight UTC of a real date, so the date is
@@ -1056,6 +1057,9 @@ class KitchenOwlClient:
                     "date": _ms_to_day(item.get("cooking_date")),
                     "yields": yields_of(item.get("yields")),
                     "base": yields_of(recipe.get("yields")),
+                    # 1.0.0: when the entry was created (ms, KitchenOwl's
+                    # ``created_at``; a move or new servings create it anew).
+                    "created_at": recipe_created_at(item.get("created_at")),
                 }
             )
         return entries
