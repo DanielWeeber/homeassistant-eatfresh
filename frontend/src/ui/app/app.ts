@@ -39,12 +39,20 @@ const deepActive = (): HTMLElement | null => {
   return el;
 };
 
+/** Whether `inner` stands inside `outer`, through shadow roots. */
+const holds = (outer: Element, inner: Element): boolean => {
+  for (let n: Node | null = inner; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) if (n === outer) return true;
+  return false;
+};
+
 /** The frame: the green bar with the navigation, the current view, the open sheet and the toast. */
 @customElement("efa-frame")
 export class EfaFrame extends LitElement {
   private hadSheet = false;
   private opener: HTMLElement | null = null;
   private offRoute?: () => void;
+  /** The page last shown (the router counts pages; a new address of the same page does not count). */
+  private page = router.epoch;
 
   constructor() {
     super();
@@ -72,8 +80,9 @@ export class EfaFrame extends LitElement {
   };
   /** The panel goes: what still waits (servings, a change behind "Rückgängig") is sent now. */
   private onLeave = (): void => {
-    ui.hush();
+    // Servings first: a removal behind "Rückgängig" that the hint now sends comes after them.
     store.flushPlanServings();
+    ui.hush();
   };
 
   /** A new page starts at the top, "back" returns to the old place. */
@@ -82,7 +91,30 @@ export class EfaFrame extends LitElement {
     ui.closeSheet();
     store.visit(router.route);
     this.requestUpdate();
-    void this.updateComplete.then(() => setTimeout(() => shell.scrollTo(y ?? 0), 0));
+    const fresh = router.epoch !== this.page;
+    this.page = router.epoch;
+    void this.updateComplete.then(() =>
+      setTimeout(() => {
+        shell.scrollTo(y ?? 0);
+        if (fresh) void this.focusView();
+      }, 0),
+    );
+  }
+
+  /**
+   * After a change of page the focus would fall back to the document (the link that was used has gone): it goes
+   * to the heading of the new page instead, so the keyboard and a screen reader carry on there. Focus that stands
+   * outside the panel (the sidebar of Home Assistant) stays where it is.
+   */
+  private async focusView(): Promise<void> {
+    const active = deepActive();
+    if (active && active !== document.body && !holds(this, active) && !holds(active, this)) return;
+    const view = this.renderRoot.querySelector("main")?.firstElementChild as LitElement | null | undefined;
+    await view?.updateComplete;
+    const h1 = view?.shadowRoot?.querySelector<HTMLElement>("h1");
+    if (!h1) return;
+    h1.tabIndex = -1;
+    h1.focus({ preventScroll: true });
   }
 
   static styles = [

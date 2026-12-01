@@ -11,6 +11,8 @@ export interface Dish {
   photo: Photo | null;
   /** Servings to start with; null lets the core decide. */
   servings: number | null;
+  /** Known to be in the cookbook already (a hit the search marks so), where the store cannot know it yet. */
+  saved?: boolean;
 }
 
 export type SheetSpec =

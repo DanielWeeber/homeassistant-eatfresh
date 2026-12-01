@@ -227,9 +227,10 @@ export class ViewRecipe extends LitElement {
         gap: 10px;
         margin-top: 26px;
       }
+      /* a page that could not be read says so at the size of a section heading, as Start and Woche do */
       .gone {
         display: grid;
-        gap: 18px;
+        gap: 16px;
         justify-items: start;
         padding: 40px var(--ef-gr) 44px var(--ef-gl);
       }
@@ -252,6 +253,13 @@ export class ViewRecipe extends LitElement {
         width: 46%;
         height: 20px;
         margin: 16px 0 28px;
+      }
+      /* on the phone the card has no padding of its own below: the waiting head keeps both plates inside it */
+      .phone .wait .head {
+        padding-bottom: 18px;
+      }
+      .phone .wait .plate.short {
+        margin-bottom: 0;
       }
 
       /* tablet: the card stands in the middle */
@@ -407,17 +415,18 @@ export class ViewRecipe extends LitElement {
     return null;
   }
 
+  /** One transfer at a time: the button waits for the answer, so a second tap cannot put the ingredients on twice. */
   private async putOnList(r: Recipe, ref: RecipeRef, servings: number | null): Promise<void> {
     if (this.listing) return;
-    const entry = this.entryForList(ref, servings);
-    if (entry) {
-      // The dish remembers that its ingredients are on the list, so the week does not offer them again.
-      toList([entry]);
-      return;
-    }
     this.listing = true;
-    await recipeToList(ref, r.scalable ? servings : null);
-    this.listing = false;
+    const entry = this.entryForList(ref, servings);
+    try {
+      // A planned dish remembers that its ingredients are on the list, so the week does not offer them again.
+      if (entry) await toList([entry]);
+      else await recipeToList(ref, r.scalable ? servings : null);
+    } finally {
+      this.listing = false;
+    }
   }
 
   private async mend(id: number, forget: boolean): Promise<void> {
@@ -440,7 +449,7 @@ export class ViewRecipe extends LitElement {
         <article class="sheet">
           <div class="hero bare"><div class="over">${this.back()}</div></div>
           <div class="gone" role="alert">
-            <h1 class="title">${gone ? t("recipe_gone") : failText(v.failure, "recipe_failed")}</h1>
+            <h1 class="t2">${gone ? t("recipe_gone") : failText(v.failure, "recipe_failed")}</h1>
             ${gone
               ? html`<a class="btn primary" href=${link({ name: "start" })}>${t("to_start")}</a>`
               : html`<button class="btn secondary" @click=${() => store.wantRecipe(this.ref, store.plannedServings(this.ref))}>${t("retry")}</button>`}

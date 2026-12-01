@@ -64,6 +64,8 @@ export class SheetEntry extends LitElement {
       <button
         class="act danger"
         @click=${() => {
+          // Servings tapped a moment ago go to the core first, while the entry is still there.
+          store.flushPlanServings();
           ui.closeSheet();
           remove(e, date);
         }}

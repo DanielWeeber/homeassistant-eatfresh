@@ -67,6 +67,10 @@ export const base = css`
     outline: 3px solid var(--ef-focus, var(--ef-ink));
     outline-offset: 2px;
   }
+  /* A heading the focus is moved to after a change of page is a place to carry on from, not a control. */
+  h1[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
   [hidden] {
     display: none !important;
   }

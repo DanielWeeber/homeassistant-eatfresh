@@ -89,12 +89,41 @@ export class SheetPlan extends LitElement {
         gap: 8px;
       }
       .date .input {
+        position: relative;
         flex: 1;
         min-width: 0;
       }
       .date input {
         min-width: 0;
         font-variant-numeric: tabular-nums;
+      }
+      /* The field keeps the browser's own date control, but shows the drawn calendar in front: the browser's own
+         symbol is made invisible and laid over the drawn one, so a tap there still opens the calendar (48 px wide,
+         as high as the field). Safari on the iPhone draws no symbol; there the whole field opens it. */
+      .date .input .ic {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        margin-top: -12px;
+        pointer-events: none;
+      }
+      .date .input input {
+        position: relative;
+        align-self: stretch;
+        height: auto;
+        margin-left: -14px;
+        padding-left: 48px;
+      }
+      .date input::-webkit-calendar-picker-indicator {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 48px;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        cursor: pointer;
       }
       .date .btn {
         min-height: 52px;
@@ -172,6 +201,7 @@ export class SheetPlan extends LitElement {
         ? html`<h3 class="sec">${t("other_date")}</h3>
             <form class="date" novalidate @submit=${this.submit}>
               <label class="input ${this.wrong ? "bad" : ""}">
+                ${icon("calendar")}
                 <input
                   id="move-date"
                   type="date"

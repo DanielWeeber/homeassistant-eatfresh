@@ -26,9 +26,12 @@ export const whenText = (date: string): string => {
   return date > today && date <= addDays(today, 6) ? dayName(date) : dayAndDate(date);
 };
 
-/** Puts a dish on a day. A hit is kept in the cookbook on the way. */
+/**
+ * Puts a dish on a day. A hit is kept in the cookbook on the way; "Rückgängig" then takes back both, the day and
+ * (when it was new there) the place in the cookbook.
+ */
 export function plan(dish: Dish, date: string, servings: number | null = null): void {
-  const kept = !store.isSaved(dish.ref);
+  const kept = !(dish.saved ?? store.isSaved(dish.ref));
   const done = store.planAdd(dish, date, servings);
   ui.say(
     t(kept ? "planned_kept" : "planned", { day: whenText(date) }),
@@ -36,7 +39,13 @@ export function plan(dish: Dish, date: string, servings: number | null = null): 
       const res = await done;
       if (!res.ok) return;
       const back = await store.planRemove({ id: res.value.id, date });
-      if (!back.ok) ui.fail(tell("remove_failed", back.failure));
+      if (!back.ok) {
+        ui.fail(tell("remove_failed", back.failure));
+        return;
+      }
+      if (!kept || !res.value.created) return;
+      const out = await store.setSaved(own(res.value.id), false);
+      if (!out.ok) ui.fail(tell("unsave_failed", out.failure));
     }),
   );
   void done.then((res) => {
@@ -44,20 +53,16 @@ export function plan(dish: Dish, date: string, servings: number | null = null): 
   });
 }
 
-/** Takes a dish out of a day. */
+/**
+ * Takes a dish out of a day. It only leaves the core when the line with "Rückgängig" has gone: put back by the
+ * core, the entry would lose the mark that its ingredients are on the list, and they would be offered again.
+ */
 export function remove(entry: PlanEntry, date: string): void {
-  const done = store.planRemove({ id: entry.id, date });
-  ui.say(
-    t("removed"),
-    undo(async () => {
-      const res = await done;
-      if (!res.ok) return;
-      const back = await store.planAdd({ ref: own(entry.id), title: entry.name, photo: entry.photo }, date, entry.servings);
-      if (!back.ok) ui.fail(tell("plan_failed", back.failure));
-    }),
-  );
-  void done.then((res) => {
-    if (!res.ok) ui.fail(tell("remove_failed", res.failure));
+  const hold = store.holdRemove(entry.id, date);
+  ui.say(t("removed"), undo(hold.cancel), () => {
+    void hold.commit().then((res) => {
+      if (!res.ok) ui.fail(tell("remove_failed", res.failure));
+    });
   });
 }
 
@@ -66,7 +71,7 @@ export function remove(entry: PlanEntry, date: string): void {
  * when the line with "Rückgängig" has gone.
  */
 export function removeLoose(entry: PlanEntry): void {
-  const hold = store.holdUnscheduled(entry.id);
+  const hold = store.holdRemove(entry.id, null);
   ui.say(t("loose_removed"), undo(hold.cancel), () => {
     void hold.commit().then((res) => {
       if (!res.ok) ui.fail(tell("remove_failed", res.failure));
@@ -92,10 +97,13 @@ export function move(entry: PlanEntry, from: string, to: string, isUndo = false)
   });
 }
 
-/** Ingredients of plan entries on the shopping list. What went through is marked; what failed can be tried again. */
-export function toList(keys: EntryKey[]): void {
-  if (!keys.length) return;
-  void store.planToList(keys).then((res) => {
+/**
+ * Ingredients of plan entries on the shopping list. What went through is marked; what failed can be tried again.
+ * Resolves when the core has answered.
+ */
+export function toList(keys: EntryKey[]): Promise<void> {
+  if (!keys.length) return Promise.resolve();
+  return store.planToList(keys).then((res) => {
     if (!res.ok) {
       ui.fail(tell("listed_failed", res.failure), again(() => toList(keys)));
       return;

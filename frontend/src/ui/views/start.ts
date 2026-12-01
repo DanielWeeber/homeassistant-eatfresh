@@ -86,10 +86,6 @@ export class ViewStart extends LitElement {
         gap: 28px;
         align-items: stretch;
       }
-      /* without a dish today's card stays as short as its words */
-      .desk .today.none {
-        align-self: start;
-      }
 
       /* today */
       .today {
@@ -191,17 +187,14 @@ export class ViewStart extends LitElement {
         min-height: 58px;
         font-size: 19px;
       }
+      /* without a dish: the words and the one step at the card's own padding, from the top left; beside the column
+         the card still runs down to the column's foot */
       .today.none .in {
         display: grid;
         gap: 18px;
+        justify-content: stretch;
         justify-items: start;
-        padding-top: 26px;
-        padding-bottom: 26px;
-      }
-      .tablet .today.none .in,
-      .desk .today.none .in {
-        padding-top: 44px;
-        padding-bottom: 44px;
+        align-content: start;
       }
       .today.none .acts {
         display: flex;
@@ -486,7 +479,7 @@ export class ViewStart extends LitElement {
           </div>
           ${ready
             ? html`<nav class="tabs days" aria-label=${t("start_week")}>${store.week(monday).map((d) => this.tab(d, today, ui.layout === "desk"))}</nav>`
-            : html`<div class="tabs days" aria-hidden="true">${Array.from({ length: 7 }, () => html`<span class="tab wait"></span>`)}</div>`}
+            : html`<div class="tabs days" aria-hidden="true">${state === "error" ? nothing : Array.from({ length: 7 }, () => html`<span class="tab wait"></span>`)}</div>`}
         </div>
       </header>
       <div class="body">

@@ -8,6 +8,7 @@ import { ui } from "../app/ui";
 import { failureCard, waiting } from "../components/blocks";
 import "../components/clamp";
 import "../components/controls";
+import type { EfaTabs } from "../components/controls";
 import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
@@ -21,6 +22,8 @@ export class ViewWeek extends LitElement {
   /** Entry being dragged to another day (wide screens). */
   @state() private drag: { id: number; date: string } | null = null;
   @state() private overDate = "";
+  /** The button "Zutaten auf die Einkaufsliste" was used and has gone: the focus goes to the line of the week. */
+  private refocus = false;
 
   constructor() {
     super();
@@ -47,7 +50,8 @@ export class ViewWeek extends LitElement {
       .desk .tabs.wait {
         margin-top: 22px;
       }
-      /* plates where the tabs will stand, as wide as tabs are */
+      /* plates where the tabs will stand, as wide as tabs are (only while the week is on its way; after a failure the
+         field's lower edge stays bare) */
       .tablet .tabs.wait,
       .desk .tabs.wait {
         display: flex;
@@ -167,8 +171,7 @@ export class ViewWeek extends LitElement {
       .day.past .dtab {
         text-decoration: line-through;
       }
-      .day.free:not(.now) .dtab,
-      .loose .dtab {
+      .day.free:not(.now) .dtab {
         background: transparent;
         color: var(--ef-ink-2);
         border: 2px dashed var(--ef-ink-2);
@@ -402,7 +405,8 @@ export class ViewWeek extends LitElement {
         text-align: center;
       }
 
-      /* dishes that are in the plan without a day: one short line each, under a tab that is open like a free day */
+      /* dishes that are in the plan without a day: one green tab on one green edge, and below it one panel with a
+         short line for each dish, the lines parted by rules (the rule above the first line hides under the edge) */
       .loose {
         display: flex;
         flex-direction: column;
@@ -411,11 +415,14 @@ export class ViewWeek extends LitElement {
       .loose ul {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-        gap: 8px 16px;
+        gap: 0 16px;
+        overflow: hidden;
       }
       .loose li {
         display: flex;
         min-width: 0;
+        margin-top: -1px;
+        border-top: 1px solid var(--ef-rule);
       }
       .loose .media efa-photo {
         height: 100%;
@@ -455,6 +462,21 @@ export class ViewWeek extends LitElement {
       }
     `,
   ];
+
+  protected updated(): void {
+    // The tabs name the panel they open (an id cannot reach into their shadow root; the element can).
+    const tabs = this.renderRoot.querySelector<EfaTabs>("efa-tabs");
+    const panel = this.renderRoot.querySelector<HTMLElement>("[role=tabpanel]");
+    if (tabs && tabs.panel !== panel) tabs.panel = panel;
+    if (this.refocus) {
+      this.refocus = false;
+      const line = this.renderRoot.querySelector<HTMLElement>(".state .t3");
+      if (line && !this.renderRoot.querySelector(".state .primary, .bar .primary")) {
+        line.tabIndex = -1;
+        line.focus({ preventScroll: true });
+      }
+    }
+  }
 
   private get monday(): string {
     return this.chosen ?? store.thisMonday;
@@ -557,12 +579,12 @@ export class ViewWeek extends LitElement {
   private loose(list: PlanEntry[]): TemplateResult {
     return html`<section class="loose" aria-label=${t("loose_title")}>
       <h2 class="dtab"><b>${t("loose_title")}</b></h2>
-      <ul>
+      <ul class="card">
         ${list.map((e) => {
           const { title } = titleParts(e.name);
           const page = link({ name: "rezept", ref: own(e.id) });
           return html`<li>
-            <article class="card entry">
+            <article class="entry">
               <a class="media" href=${page} tabindex="-1" aria-hidden="true"><efa-photo .photo=${e.photo} ratio="fill" sizes="72px" label=${e.name}></efa-photo></a>
               <div class="loose-row">
                 <a class="entry-text" href=${page}><h3 class="t3"><efa-clamp .lines=${2} .text=${title}></efa-clamp></h3></a>
@@ -596,7 +618,10 @@ export class ViewWeek extends LitElement {
     const listed = !pending.length && days.some((d) => d.date >= today && d.entries.length);
     const inBar = pending.length > 0 && !ui.navTop;
     const loose = store.unscheduled;
-    const put = (): void => toList(pending);
+    const put = (): void => {
+      this.refocus = true;
+      void toList(pending);
+    };
     const panel =
       weekState === "ready"
         ? html`<div class="card state">
@@ -635,7 +660,7 @@ export class ViewWeek extends LitElement {
                 .value=${monday}
                 @change=${(e: CustomEvent<string>) => this.choose(e.detail)}
               ></efa-tabs>`
-            : html`<div class="tabs wait" aria-hidden="true">${Array.from({ length: 4 }, () => html`<span class="tab wait"></span>`)}</div>`}
+            : html`<div class="tabs wait" aria-hidden="true">${store.boardState() === "error" ? nothing : Array.from({ length: 4 }, () => html`<span class="tab wait"></span>`)}</div>`}
         </div>
       </header>
       <div class="body">

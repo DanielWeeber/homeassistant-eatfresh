@@ -135,7 +135,9 @@ class Router {
 
   /** Places that still live in the old interface: the address moves on to it. */
   private forward(raw: string | null): boolean {
-    const target = raw === null ? undefined : OLD[raw.replace(/\/+$/, "")];
+    const key = raw === null ? "" : raw.replace(/\/+$/, "");
+    // Only the places named there: "constructor" or "__proto__" in an address are no place of the old interface.
+    const target = Object.prototype.hasOwnProperty.call(OLD, key) ? OLD[key] : undefined;
     if (!target) return false;
     history.replaceState(history.state, "", target);
     changed(true);

@@ -157,7 +157,7 @@ export class SheetPick extends LitElement {
   }
   private hitRow(h: WsSearchHit): TemplateResult {
     const where = h.favorite ? t("cookbook") : store.sourceName(h.source) || hostOf(h.url);
-    return this.row({ ref: hit(h.key), title: h.title, photo: photoOf(h), servings: null }, h.total_time, where);
+    return this.row({ ref: hit(h.key), title: h.title, photo: photoOf(h), servings: null, saved: h.favorite || undefined }, h.total_time, where);
   }
   private idea(i: Idea): TemplateResult {
     const { title } = titleParts(i.title);

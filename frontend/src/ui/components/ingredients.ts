@@ -79,6 +79,10 @@ export class EfaIngredients extends LitElement {
       .note {
         color: var(--ef-ink-2);
       }
+      /* the number that explains the rounding moves to the next line with its word, never alone */
+      .note.calc {
+        white-space: nowrap;
+      }
       .gone {
         margin-left: 6px;
         font-family: var(--ef-font-narrow);
@@ -111,7 +115,7 @@ export class EfaIngredients extends LitElement {
             <span class="q">${qty}</span>
             <span class="n"
               >${i.name}${note ? html` <span class="note">${note}</span>` : nothing}${i.roundedFrom
-                ? html` <span class="note">(${t("calculated", { n: localNumber(i.roundedFrom) })})</span>`
+                ? html` <span class="note calc">(${t("calculated", { n: localNumber(i.roundedFrom) })})</span>`
                 : nothing}${i.missing ? html`<span class="gone">${t("missing_mark")}</span>` : nothing}</span
             >
           </button>

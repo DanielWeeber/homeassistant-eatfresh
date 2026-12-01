@@ -267,7 +267,13 @@ export class ViewCook extends LitElement {
   private async awake(): Promise<void> {
     try {
       const wl = (navigator as Navigator & { wakeLock?: { request(type: "screen"): Promise<WakeLockSentinelLike> } }).wakeLock;
-      this.lock = (await wl?.request("screen")) ?? null;
+      const lock = (await wl?.request("screen")) ?? null;
+      // Cooking was left while the browser was asked: the screen may go dark again.
+      if (!this.isConnected) {
+        void lock?.release().catch(() => undefined);
+        return;
+      }
+      this.lock = lock;
     } catch {
       this.lock = null;
     }

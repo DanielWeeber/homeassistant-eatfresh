@@ -92,10 +92,20 @@ export class EfaTabs extends LitElement {
   @property() value = "";
   @property() label = "";
   @property({ type: Boolean }) fit = false;
+  /** The panel the chosen tab opens. It lies outside this shadow root, where an id cannot reach. */
+  @property({ attribute: false }) panel: Element | null = null;
 
   constructor() {
     super();
     new Watch(this, ui);
+  }
+
+  protected updated(): void {
+    // aria-controls by reference to the element, where the browser knows it (an older one keeps the panel's own name).
+    for (const tab of this.renderRoot.querySelectorAll<HTMLElement & { ariaControlsElements?: Element[] | null }>("[role=tab]")) {
+      if (!("ariaControlsElements" in tab)) return;
+      tab.ariaControlsElements = tab.getAttribute("aria-selected") === "true" && this.panel ? [this.panel] : null;
+    }
   }
 
   static styles = [

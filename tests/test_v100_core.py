@@ -183,6 +183,9 @@ async def test_second_panel_with_file(
     custom = new.config["_panel_custom"]
     assert custom["name"] == "eatfresh-app"
     assert custom["embed_iframe"] is False
+    # The new surface pads for notch and home bar itself; the old one does not.
+    assert custom["handle_safe_area"] is True
+    assert old["handle_safe_area"] is False
     app_digest = hashlib.sha256(APP_JS).hexdigest()[:8]
     assert custom["module_url"] == (
         f"/eatfresh_static/eatfresh-app.js?v={VERSION}-{app_digest}"

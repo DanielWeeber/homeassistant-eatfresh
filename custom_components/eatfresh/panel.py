@@ -122,6 +122,10 @@ async def async_register_panel(hass: HomeAssistant) -> bool:
             module_url=_file_url(APP_FILENAME, app_version),
             embed_iframe=False,
             require_admin=False,
+            # The new surface keeps the notch and the home bar free itself (it
+            # reads --safe-area-inset-*). Without this flag Home Assistant pads
+            # the panel too, and the room would be left free twice.
+            handle_safe_area=True,
         )
         hass.data[DATA_APP_REGISTERED] = True
     return panel_version is not None

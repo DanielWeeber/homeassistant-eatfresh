@@ -56,6 +56,12 @@ export class SheetNote extends LitElement {
     return store.day(this.date).note;
   }
 
+  /** This sheet is still the one open (it was not closed, and no other took its place while the core answered). */
+  private get open(): boolean {
+    const sheet = ui.sheet;
+    return this.isConnected && sheet?.kind === "note" && sheet.date === this.date;
+  }
+
   /** Writes the note (an empty text removes it) and closes the sheet once the core has it. */
   private async write(text: string, had: string): Promise<void> {
     if (this.busy) return;
@@ -65,10 +71,24 @@ export class SheetNote extends LitElement {
     const res = await store.planNote(date, text);
     this.busy = false;
     if (!res.ok) {
-      this.error = tell("note_failed", res.failure);
+      // The sheet is gone meanwhile: the line says it, and "Nochmal" sends the same text again.
+      if (this.open) this.error = tell("note_failed", res.failure);
+      else ui.fail(tell("note_failed", res.failure), { label: t("retry"), run: () => SheetNote.send(date, text, had) });
       return;
     }
-    ui.closeSheet();
+    if (this.open) ui.closeSheet();
+    SheetNote.told(date, text, had);
+  }
+
+  /** Sends a note again from the toast. */
+  private static async send(date: string, text: string, had: string): Promise<void> {
+    const res = await store.planNote(date, text);
+    if (res.ok) SheetNote.told(date, text, had);
+    else ui.fail(tell("note_failed", res.failure), { label: t("retry"), run: () => SheetNote.send(date, text, had) });
+  }
+
+  /** The line after a note was written or removed; removing offers "Rückgängig". */
+  private static told(date: string, text: string, had: string): void {
     if (text) ui.say(t("note_saved"));
     else
       ui.say(t("note_deleted"), {
@@ -97,7 +117,6 @@ export class SheetNote extends LitElement {
         <input
           id="note-text"
           type="text"
-          maxlength=${NOTE_MAX}
           placeholder=${t("note_placeholder")}
           aria-label=${t("note_word")}
           aria-describedby=${this.error ? "note-error" : nothing}
@@ -106,7 +125,12 @@ export class SheetNote extends LitElement {
           ?disabled=${this.busy}
           .value=${text}
           @input=${(e: Event) => {
-            this.text = (e.target as HTMLInputElement).value;
+            // At most 120 signs as the core counts them (an attribute maxlength would count UTF-16 units: an emoji
+            // takes two). What goes beyond is cut off, as maxlength would do.
+            const input = e.target as HTMLInputElement;
+            const signs = [...input.value];
+            if (signs.length > NOTE_MAX) input.value = signs.slice(0, NOTE_MAX).join("");
+            this.text = input.value;
             this.error = "";
           }}
         />

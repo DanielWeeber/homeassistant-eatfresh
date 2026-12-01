@@ -173,6 +173,8 @@ interface Slot {
   recipe: Recipe | null;
   /** Servings tapped, while their amounts are on the way. */
   want: number | null;
+  /** Servings the first read (no recipe shown yet) asked for. */
+  asked: number | null;
   timer: number;
 }
 
@@ -192,6 +194,8 @@ const IDEAS = 6;
 const SLOTS = 12;
 const RECIPE_SERVINGS_MS = 250;
 const PLAN_SERVINGS_MS = 400;
+/** The core takes at most this many entries in one call to put ingredients on the list. */
+const LIST_BATCH = 42;
 export const SERVINGS_MIN = 1;
 export const SERVINGS_MAX = 99;
 
@@ -320,14 +324,15 @@ export class Store {
   /** The cookbook by number, built from the list it was read as. */
   private cookIndex: { of: CookRecipe[]; byId: Map<number, CookRecipe> } = { of: [], byId: new Map() };
   private slots = new Map<string, Slot>();
-  private ideasStock = stock<Idea[]>([]);
+  /** Ideas, and whether the recipe sites answered for them (both from the same answer). */
+  private ideasStock = stock<{ list: Idea[]; fromSites: boolean }>({ list: [], fromSites: true });
   private openStock = stock<number | null>(null);
   private sourcesStock = stock<WsSource[]>([]);
-  /** Hearts tapped whose call is on its way. */
-  private hearts = new Map<string, boolean>();
+  /** Hearts tapped whose call is on its way, with the number of the tap that set them. */
+  private hearts = new Map<string, { saved: boolean; tap: number }>();
+  private taps = 0;
   /** Hits that are in the cookbook now: key of the hit to the number of the recipe. */
   private kept = new Map<string, number>();
-  ideasFromSites = true;
   ideasBusy = false;
 
   constructor(readonly api: Api) {}
@@ -660,27 +665,38 @@ export class Store {
   }
 
   /**
-   * Takes an entry without a day out of sight. The core cannot put such an entry back, so nothing is sent until
-   * `commit`; `cancel` simply shows it again.
+   * Takes an entry out of sight, of a day or (date null) of the entries without a day. Nothing is sent until
+   * `commit`: the core cannot put an entry back as it was (an entry without a day cannot be added at all, and an
+   * entry of a day would lose the mark that its ingredients are on the list). `cancel` simply shows it again.
    */
-  holdUnscheduled(id: number): { cancel: () => void; commit: () => Promise<Result> } {
+  holdRemove(id: number, date: string | null): { cancel: () => void; commit: () => Promise<Result> } {
     const op = this.addOp((plan) => {
-      plan.unscheduled = plan.unscheduled.filter((e) => e.id !== id);
-    }, [null]);
+      if (date === null) plan.unscheduled = plan.unscheduled.filter((e) => e.id !== id);
+      else {
+        const list = plan.days.get(date);
+        if (list) plan.days.set(date, list.filter((e) => e.id !== id));
+      }
+    }, [date]);
     let closed = false;
+    const cancel = (): void => {
+      if (closed) return;
+      closed = true;
+      this.ops = this.ops.filter((o) => o !== op);
+      this.planChanged();
+    };
     return {
-      cancel: () => {
-        if (closed) return;
-        closed = true;
-        this.ops = this.ops.filter((o) => o !== op);
-        this.planChanged();
-      },
+      cancel,
       commit: () => {
         if (closed) return Promise.resolve(ok(undefined));
+        // Put on that day again meanwhile (a later change shows it): the user wants it there, nothing is sent.
+        if (date !== null && this.entry({ id, date })) {
+          cancel();
+          return Promise.resolve(ok(undefined));
+        }
         closed = true;
         return this.enqueue(async () => {
           try {
-            await this.api.planRemove(id, null);
+            await this.api.planRemove(id, date);
             this.settle(op);
             return ok(undefined);
           } catch (err) {
@@ -783,20 +799,28 @@ export class Store {
       for (const [date, list] of plan.days) for (const e of list) if (marked.has(entryKey({ id: e.id, date }))) e.onList = true;
     }, keys.map((k) => k.date));
     return this.enqueue(async () => {
-      try {
-        const res = await this.api.planToList(keys.map((k) => ({ kitchenowl_id: k.id, date: k.date })));
-        const failed = (res.results ?? [])
-          .filter((r) => r.status === "failed")
-          .map((r) => ({ id: r.kitchenowl_id, date: r.date, failure: { code: r.error ?? "unknown" } }));
-        for (const f of failed) marked.delete(entryKey(f));
-        this.settle(op);
-        this.planChanged();
-        void this.fill(this.openStock, () => this.api.listOpen());
-        return ok({ done: keys.filter((k) => marked.has(entryKey(k))), failed });
-      } catch (err) {
-        this.undoOp(op);
-        return fail(err);
+      const failed: Array<EntryKey & { failure: Failure }> = [];
+      // In batches the core takes; a batch that fails as a whole leaves its entries (and those after it) to "Nochmal".
+      for (let i = 0; i < keys.length; i += LIST_BATCH) {
+        const batch = keys.slice(i, i + LIST_BATCH);
+        try {
+          const res = await this.api.planToList(batch.map((k) => ({ kitchenowl_id: k.id, date: k.date })));
+          for (const r of res.results ?? []) if (r.status === "failed") failed.push({ id: r.kitchenowl_id, date: r.date, failure: { code: r.error ?? "unknown" } });
+        } catch (err) {
+          if (i === 0) {
+            this.undoOp(op);
+            return fail(err);
+          }
+          const failure = failureOf(err);
+          for (const k of keys.slice(i)) failed.push({ ...k, failure });
+          break;
+        }
       }
+      for (const f of failed) marked.delete(entryKey(f));
+      this.settle(op);
+      this.planChanged();
+      void this.fill(this.openStock, () => this.api.listOpen());
+      return ok({ done: keys.filter((k) => marked.has(entryKey(k))), failed });
     });
   }
 
@@ -847,10 +871,10 @@ export class Store {
   /** In the cookbook? A heart tapped a moment ago counts before the core has answered. */
   isSaved(given: RecipeRef): boolean {
     const tapped = this.hearts.get(refKey(given));
-    if (tapped !== undefined) return tapped;
+    if (tapped !== undefined) return tapped.saved;
     const ref = this.resolve(given);
     const again = this.hearts.get(refKey(ref));
-    if (again !== undefined) return again;
+    if (again !== undefined) return again.saved;
     if (ref.kind === "hit") return this.slots.get(refKey(ref))?.recipe?.saved ?? false;
     const known = this.cooks.get(ref.id);
     if (known) return !known.hidden;
@@ -869,27 +893,34 @@ export class Store {
     const slot = this.slots.get(refKey(ref));
     if (slot?.recipe && !this.slots.has(refKey(now))) {
       // The page shows on under its new name; its amounts are read again from the cookbook, quietly.
-      this.slots.set(refKey(now), { ...slot, ref: now, at: 0, seq: 0, want: null, timer: 0, recipe: { ...slot.recipe, ref: now, id, saved: true } });
+      this.slots.set(refKey(now), { ...slot, ref: now, at: 0, seq: 0, want: null, asked: null, timer: 0, recipe: { ...slot.recipe, ref: now, id, saved: true } });
     }
-    this.ideasStock.data = this.ideasStock.data.map((i) => (sameRef(i.ref, ref) ? { ...i, ref: now } : i));
+    const ideas = this.ideasStock.data;
+    this.ideasStock.data = { ...ideas, list: ideas.list.map((i) => (sameRef(i.ref, ref) ? { ...i, ref: now } : i)) };
     void this.reloadCookbook();
     this.emit();
   }
 
   /** The heart: keep a hit, bring a hidden recipe back, or take a recipe out (it is hidden, never deleted). */
   setSaved(given: RecipeRef, saved: boolean): Promise<Result<{ ref: RecipeRef }>> {
-    const ref = this.resolve(given);
-    const k = refKey(ref);
-    this.hearts.set(k, saved);
+    const k = refKey(this.resolve(given));
+    const tap = ++this.taps;
+    this.hearts.set(k, { saved, tap });
     this.emit();
+    // Only the newest tap clears what the heart shows; an older answer leaves it to the tap after it.
+    const settled = (): void => {
+      if (this.hearts.get(k)?.tap === tap) this.hearts.delete(k);
+    };
     return this.enqueue(async () => {
       try {
+        // A hit kept by a tap before this one (its answer came while this one waited) goes by its number now.
+        const ref = this.resolve(given);
         let now = ref;
         if (ref.kind === "hit") {
           if (saved) now = own((await this.keep(ref)).id);
         } else if (saved) await this.api.unhide(ref.id);
         else await this.api.hide(ref.id);
-        this.hearts.delete(k);
+        settled();
         if (now.kind === "own") {
           const known = this.cooks.get(now.id);
           if (known) known.hidden = !saved;
@@ -900,7 +931,7 @@ export class Store {
         this.emit();
         return ok({ ref: now });
       } catch (err) {
-        this.hearts.delete(k);
+        settled();
         this.emit();
         return fail(err);
       }
@@ -916,7 +947,7 @@ export class Store {
       // Used again: it moves to the young end.
       this.slots.delete(k);
     } else {
-      slot = { ref, state: "idle", failure: null, at: 0, seq: 0, recipe: null, want: null, timer: 0 };
+      slot = { ref, state: "idle", failure: null, at: 0, seq: 0, recipe: null, want: null, asked: null, timer: 0 };
       for (const old of [...this.slots.keys()].slice(0, Math.max(0, this.slots.size - SLOTS + 1))) this.slots.delete(old);
     }
     this.slots.set(k, slot);
@@ -939,7 +970,12 @@ export class Store {
   wantRecipe(given: RecipeRef, servings: number | null = null, keep = false): void {
     const ref = this.resolve(given);
     const slot = this.slot(ref);
-    if (slot.state === "loading") return;
+    if (slot.state === "loading") {
+      // The first read is on its way. The plan, which came meanwhile, wants other servings: those are read
+      // instead (the answer of the older read is dropped).
+      if (!keep && servings !== null && servings !== slot.asked) void this.loadRecipe(slot, servings);
+      return;
+    }
     const r = slot.recipe;
     if (r && slot.state !== "error") {
       const target = keep || !r.scalable ? null : (servings ?? r.start);
@@ -957,6 +993,7 @@ export class Store {
     if (!slot.recipe) {
       slot.state = "loading";
       slot.failure = null;
+      slot.asked = servings;
       this.emit();
     }
     try {
@@ -1039,10 +1076,10 @@ export class Store {
 
   // ------------------------------------------------------------------ ideas, list, settings
 
-  private readIdeas = async (): Promise<Idea[]> => {
+  private readIdeas = async (): Promise<{ list: Idea[]; fromSites: boolean }> => {
     const res = await this.api.suggestions(IDEAS);
-    this.ideasFromSites = res.sources_ok !== false;
-    return (res.suggestions ?? []).filter((s) => s && (s.kind === "collection" || s.kind === "new")).map(toIdea);
+    const list = (res.suggestions ?? []).filter((s) => s && (s.kind === "collection" || s.kind === "new")).map(toIdea);
+    return { list, fromSites: res.sources_ok !== false };
   };
   /** Ideas are read when a place first shows them, and anew when the user comes back after a while. */
   needIdeas(returned = false): void {
@@ -1061,7 +1098,11 @@ export class Store {
     this.emit();
   }
   get ideas(): Idea[] {
-    return this.ideasStock.data;
+    return this.ideasStock.data.list;
+  }
+  /** False when the recipe sites did not answer for the ideas shown (they come from the cookbook only). */
+  get ideasFromSites(): boolean {
+    return this.ideasStock.data.fromSites;
   }
   get ideasState(): Load {
     return this.ideasStock.state;
