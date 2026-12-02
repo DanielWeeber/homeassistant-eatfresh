@@ -1,8 +1,6 @@
 # Changelog
 
-## 1.0.0.dev4 (2026-12-02)
-
-Working state of 1.0.0, not released (no tag, no release); when 1.0.0 is released, this section is called "1.0.0".
+## 1.0.0 (2026-12-03)
 
 1.0.0 replaces the interface of the panel with a new one and adds to the core what it needs. Everything scripts use stays as it is: all actions, `sensor.eatfresh_heute`, `sensor.eatfresh_version`, `calendar.eatfresh_wochenplan`, the dashboard cards and all 34 WebSocket commands of 0.6.3, without a new required field. New are 11 WebSocket commands, optional fields of two existing commands, more fields in answers, one HTTP path for own photos and store version 1.7. No new action, no new requirement in `manifest.json`, no new address outside Home Assistant.
 

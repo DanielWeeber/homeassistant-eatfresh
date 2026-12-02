@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0.dev4",
-  "date": "2026-12-02",
+  "version": "1.0.0",
+  "date": "2026-12-03",
   "surface_only": false,
   "core_changed": true,
   "storage_version": "1.7",
@@ -11,7 +11,7 @@
   "new_ws_commands": ["eatfresh/planner/range", "eatfresh/shopping/summary", "eatfresh/collection/recipe_form", "eatfresh/collection/update", "eatfresh/collection/create", "eatfresh/collection/undo_update", "eatfresh/shopping/add", "eatfresh/shopping/update", "eatfresh/shopping/remove", "eatfresh/shopping/undo", "eatfresh/shopping/set_buyer"],
   "new_entities": [],
   "kitchenowl_rights_changed": true,
-  "summary": "Working state of 1.0.0, not released. Compared with 0.6.3: a new interface is the only panel under /eatfresh (start, week, recipes, recipe page, cooking mode, shopping list, Picnic; the paths of 0.6.3 lead to the new pages); change and create own recipes with an own photo, typed entries, amount changes and removing entries of the shopping list with undo, and the origin of list entries with the choice \"self or Picnic\", all written to KitchenOwl only after a tap in the panel; photos in two widths with a cache of at most 300 MB (Pillow optional); the font Archivo shipped with the integration. 11 new WebSocket commands, store 1.7, no new action, requirement or outside address; EatFresh never deletes a recipe, an item or a file and never orders at Picnic.",
+  "summary": "Compared with 0.6.3: a new interface is the only panel under /eatfresh (start, week, recipes, recipe page, cooking mode, shopping list, Picnic; the paths of 0.6.3 lead to the new pages); change and create own recipes with an own photo, typed entries, amount changes and removing entries of the shopping list with undo, and the origin of list entries with the choice \"self or Picnic\", all written to KitchenOwl only after a tap in the panel; photos in two widths with a cache of at most 300 MB (Pillow optional); the font Archivo shipped with the integration. 11 new WebSocket commands, store 1.7, no new action, requirement or outside address; EatFresh never deletes a recipe, an item or a file and never orders at Picnic.",
   "fonts": {
     "files": {
       "custom_components/eatfresh/frontend/fonts/archivo-latin.woff2": "6343d46f0452e8514792531d4541b6d57dcaf7105c15b66ebab217ae7d406978",
