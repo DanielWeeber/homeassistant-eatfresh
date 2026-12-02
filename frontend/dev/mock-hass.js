@@ -39,6 +39,8 @@
 //   ?fail=form,update,create,undo        the command fails (the store is out of reach); ?failonce= the first time only
 //   ?failonce=create_lost                the recipe is created, but the answer is lost: the next try with the same
 //                                        request_id gets it back with created: false
+//   Like the core, a create with the request_id of a create that is still held back waits for that one, then
+//   answers its result with created: false.
 //   ?err=<command>:<code>[:field[:index]]  the next call of form, update, create or undo fails with this code of the
 //                                        core, e.g. err=update:invalid_recipe:steps:1 or err=undo:undo_expired
 //   ?changed=1         right after a recipe is read for the form it changes "elsewhere": saving answers recipe_changed
@@ -54,7 +56,9 @@
 //   ?favhit=nolink     the same hit is kept, but under a recipe whose address differs (the page cannot find it)
 // At run time, for tests: window.mock = { calls, photos, hold(type, count), release(type),
 //   failNext(type, code, placeholders), touch(id) (a recipe changes "elsewhere"),
-//   partialNext(type) (the next "eatfresh/collection/update" writes, then fails like a store that broke off) }.
+//   partialNext(type) (the next "eatfresh/collection/update" writes, then fails like a store that broke off),
+//   recipes() (id and name of every recipe of the cookbook), answers (request_id and created of every answered
+//   create) }.
 
 const pad = (n) => String(n).padStart(2, "0");
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -358,6 +362,9 @@ export function createMock(params = new URLSearchParams(location.search), seed =
   // undo token -> the state before the change; request id -> the answer of the recipe it created
   const undos = new Map();
   const createdBy = new Map();
+  // request id -> the gate of a create that is held back (a second create with that id waits for it, like the core)
+  const createsHeld = new Map();
+  const createAnswers = [];
   let dropFirstPhoto = params.get("expired") === "1";
   const touched = new Set();
   // Commands whose next call writes and then fails (window.mock.partialNext).
@@ -776,7 +783,10 @@ export function createMock(params = new URLSearchParams(location.search), seed =
     // 1.0.0 (S10): a recipe of one's own; the same request_id never creates a second one.
     "eatfresh/collection/create": (msg) => {
       if (typeof msg.request_id !== "string" || !/^[A-Za-z0-9_-]{8,64}$/.test(msg.request_id)) throw invalid("request_id", "The request id needs 8 to 64 signs");
-      if (createdBy.has(msg.request_id)) return { ...createdBy.get(msg.request_id), created: false };
+      if (createdBy.has(msg.request_id)) {
+        createAnswers.push({ request_id: msg.request_id, created: false });
+        return { ...createdBy.get(msg.request_id), created: false };
+      }
       check("create");
       script("create");
       const clean = checkForm(msg, true);
@@ -788,6 +798,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       const photoMissing = writeForm(r, clean);
       const out = { ...editAnswer(r), created: true, photo_missing: photoMissing };
       createdBy.set(msg.request_id, out);
+      createAnswers.push({ request_id: msg.request_id, created: true });
       if (failOnce.delete("create_lost")) throw wsError("kitchenowl_error", "Mock: the answer of the store got lost");
       return out;
     },
@@ -1066,6 +1077,8 @@ export function createMock(params = new URLSearchParams(location.search), seed =
     failNext: (type, code = "kitchenowl_error", placeholders = null) => failing.set(type, { code, placeholders }),
     partialNext: (type) => partial.add(type),
     touch,
+    recipes: () => collection.map((r) => ({ id: r.kitchenowl_id, name: r.name })),
+    answers: createAnswers,
   };
   for (const type of (params.get("hold") ?? "").split(",").filter(Boolean)) hold(type, 1);
   const run = (msg) => {
@@ -1098,11 +1111,16 @@ export function createMock(params = new URLSearchParams(location.search), seed =
         } catch (err) {
           error = err;
         }
+        const own = msg.type === "eatfresh/collection/create" && typeof msg.request_id === "string" ? msg.request_id : null;
+        if (own !== null) createsHeld.set(own, held.gate);
         await held.gate;
+        if (own !== null && createsHeld.get(own) === held.gate) createsHeld.delete(own);
         if (error) throw error;
         return out;
       }
       await wait();
+      // The core answers one create at a time: the same request_id waits for the first call, then gets its result.
+      if (msg.type === "eatfresh/collection/create" && createsHeld.has(msg.request_id)) await createsHeld.get(msg.request_id);
       return run(msg);
     },
     // 1.0.0, stage 2: the HTTP API of Home Assistant as the signed-in user. Only the photo call exists here.

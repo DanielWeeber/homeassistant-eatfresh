@@ -740,6 +740,13 @@ export class ViewEdit extends LitElement {
       if (kept.revision) this.revision = kept.revision;
       if (kept.base) this.loaded = kept.base;
     }
+    // A new recipe goes on with the saving of the kept input: a try that got through answers again (created false)
+    // and never becomes a second recipe. The photo file of that try is not known any more (photos are never kept).
+    if (this.recipe === null && own && kept.request) {
+      this.request = kept.request;
+      this.firstSent = kept.firstSent ?? null;
+      this.firstBlob = null;
+    }
     if (kept.photoGone && this.recipe !== null && this.photo.kind !== "none") {
       this.dropPhoto();
       this.photo = { kind: "none" };
@@ -780,7 +787,9 @@ export class ViewEdit extends LitElement {
     }
     const photoGone = this.photo.kind === "none" && !!this.stored && this.recipe !== null;
     const own = this.recipe !== null;
-    writeDraft(this.key, storedOf(this.draft, this.photo.kind === "new" || this.photoAgain, photoGone, own ? this.revision : undefined, own ? this.loaded : undefined));
+    // A new recipe keeps its request_id and what its first try sent: saving again after "Wiederherstellen" is the same.
+    const save = own ? undefined : { request: this.request, firstSent: this.firstSent };
+    writeDraft(this.key, storedOf(this.draft, this.photo.kind === "new" || this.photoAgain, photoGone, own ? this.revision : undefined, own ? this.loaded : undefined, save));
   };
 
   private onHidden = (): void => {
@@ -1276,6 +1285,8 @@ export class ViewEdit extends LitElement {
     if (this.firstSent === null) {
       this.firstSent = sent;
       this.firstBlob = blob;
+      // Kept before it goes out: input that comes back after the page went knows what was sent, and with which number.
+      this.keepNow();
     }
     // The same number for every try of this form: a first try that got through never becomes a second recipe.
     const res = await store.createRecipe(this.request, fields);
@@ -1286,10 +1297,12 @@ export class ViewEdit extends LitElement {
     }
     if (res.ok && !res.value.created && (sent !== this.firstSent || blob !== this.firstBlob)) {
       // A first try got through with other input: the recipe exists. What was typed since then is not lost; it
-      // opens as unsaved changes of that recipe. A photo chosen since then has to be chosen again (photoNew), one
-      // taken out since then goes out of the recipe (photoGone).
+      // opens as unsaved changes of that recipe. A photo chosen since then has to be chosen again (photoNew), also
+      // the photo of the first try when the store did not take it (photo_missing); one taken out since then goes
+      // out of the recipe (photoGone).
       const id = res.value.kitchenowl_id;
-      const kept = storedOf(this.draft, blob !== null, blob === null && this.firstBlob !== null);
+      const again = blob !== null && (blob !== this.firstBlob || !!res.value.photo_missing);
+      const kept = storedOf(this.draft, again, blob === null && this.firstBlob !== null);
       if (!this.isConnected) {
         // The panel was left meanwhile: the form of that recipe offers the input on the next visit.
         writeDraft(draftKey(shell.hass?.user?.id, id), kept);
