@@ -102,13 +102,15 @@ export class SheetShopItem extends LitElement {
     }
     this.saving = true;
     this.said = "";
-    const said = await updateAmount(item, text, this.seen ?? undefined);
+    let current: string | null = null;
+    const said = await updateAmount(item, text, this.seen ?? undefined, (now) => (current = now ?? null));
     this.saving = false;
     if (said === null) ui.closeSheet();
     else {
       this.said = said;
-      // The sentence told what the list holds now: the next save is based on that.
-      this.seen = null;
+      // The sentence told what the list holds now: the next save is based on that (without it, on the amount at
+      // the next keystroke).
+      this.seen = current;
       void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLInputElement>("#shop-amount")?.focus());
     }
   }
@@ -133,7 +135,7 @@ export class SheetShopItem extends LitElement {
               aria-invalid=${this.said ? "true" : "false"}
               aria-describedby=${this.said ? "shop-amount-error" : "shop-amount-hint"}
               @input=${(e: Event) => {
-                if (this.typed === null) this.seen = item.description;
+                if (this.seen === null) this.seen = item.description;
                 this.typed = (e.target as HTMLInputElement).value;
                 this.said = "";
               }}

@@ -6,6 +6,8 @@
  * Light or dark follows Home Assistant (attribute data-ha-dark, set from hass.themes.darkMode).
  * Gutters follow the width of the panel (container query), not of the window: the sidebar takes part of it.
  * Room for a notch and the home indicator comes from the variables of Home Assistant, which know the sidebar.
+ * The panel clips (overflow: clip) instead of hiding its overflow: a box that clips cannot scroll, so a sheet that
+ * takes the focus while it still lies below the edge (it comes up from there) does not move the whole panel up.
  */
 export const TOKENS_CSS = `
 :host {
@@ -98,6 +100,7 @@ export const TOKENS_CSS = `
   position: relative;
   height: 100%;
   overflow: hidden;
+  overflow: clip;
   contain: layout paint;
   container: ef-panel / inline-size;
   background: var(--ef-ground);

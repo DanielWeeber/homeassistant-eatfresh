@@ -29,7 +29,7 @@ import { link, router, type Route } from "./router";
 import { shell } from "./shell";
 import { dishesText } from "./shop-actions";
 import { Watch, store } from "./store";
-import { ui, type SheetSpec, type Toast } from "./ui";
+import { moving, ui, type SheetSpec, type Toast } from "./ui";
 import { element } from "../define";
 
 type Place = "start" | "woche" | "rezepte" | "einkauf";
@@ -57,14 +57,32 @@ const holds = (outer: Element, inner: Element): boolean => {
   return false;
 };
 
+/** A sheet as it was last drawn: kept for its exit after it closed. */
+interface DrawnSheet {
+  key: string;
+  heading: string;
+  sub: string;
+  edge: string;
+  body: TemplateResult;
+}
+
 /** The frame: the green bar with the navigation, the current view, the open sheet and the toast. */
 @element("efa-frame")
 export class EfaFrame extends LitElement {
   private hadSheet = false;
   private opener: HTMLElement | null = null;
+  /** Counts the sheets opened: a sheet opened while the last one still leaves is a new dialog. */
+  private sheetSeq = 0;
+  private drawn: DrawnSheet | null = null;
+  /** The sheet that just closed, during its exit (the page is free already). */
+  private leaving: DrawnSheet | null = null;
+  /** A change of page closes the sheet without an exit. */
+  private noExit = false;
   private offRoute?: () => void;
   /** The page last shown (the router counts pages; a new address of the same page does not count). */
   private page = router.epoch;
+  /** Set by the panel on a frame of a new panel element: its first connection opens the view. */
+  opening = false;
 
   constructor() {
     super();
@@ -83,8 +101,11 @@ export class EfaFrame extends LitElement {
     }
     document.addEventListener("visibilitychange", this.onReturn);
     window.addEventListener("pagehide", this.onLeave);
-    // Home Assistant builds the panel anew when the user comes back from another panel: that opens the view.
-    store.visit(router.route, true, true);
+    // Home Assistant builds the panel anew when the user comes back from another panel: that opens the view, once.
+    // The same panel put in again (after some time in the background) and a new frame after a change of language
+    // only read (tidy: false).
+    store.visit(router.route, true, this.opening);
+    this.opening = false;
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -112,6 +133,8 @@ export class EfaFrame extends LitElement {
   /** A new page starts at the top, "back" returns to the old place. */
   private onRoute(): void {
     const y = router.restore;
+    this.noExit = true;
+    this.leaving = null;
     ui.closeSheet();
     store.visit(router.route);
     this.requestUpdate();
@@ -326,11 +349,28 @@ export class EfaFrame extends LitElement {
           transform: translate(-50%, 10px);
         }
       }
+      /* a toast whose time is up fades out; one the user closed goes at once */
+      .toast.out {
+        animation: toast-out 0.12s cubic-bezier(0.4, 0, 1, 1) forwards;
+        pointer-events: none;
+      }
+      @keyframes toast-out {
+        to {
+          opacity: 0;
+        }
+      }
     `,
   ];
 
   willUpdate(): void {
-    if (ui.sheet && !this.hadSheet) this.opener = deepActive();
+    if (ui.sheet && !this.hadSheet) {
+      this.opener = deepActive();
+      this.sheetSeq += 1;
+      this.leaving = null;
+    }
+    // Closed: the sheet stays for its exit, unless the page changed or motion is reduced.
+    if (!ui.sheet && this.hadSheet && !this.noExit && moving()) this.leaving = this.drawn;
+    this.noExit = false;
   }
 
   updated(): void {
@@ -352,7 +392,7 @@ export class EfaFrame extends LitElement {
    * page the page moves up by as much, so that control does not lie under the toast that just came.
    */
   private keepRoom(): void {
-    const toast = ui.sheet ? null : this.renderRoot.querySelector<HTMLElement>(".toast");
+    const toast = ui.sheet ? null : this.renderRoot.querySelector<HTMLElement>(".toast:not(.out)");
     const room = toast ? Math.ceil(toast.getBoundingClientRect().height) + 12 : 0;
     if (room === this.toastRoom) return;
     const sc = shell.scroller;
@@ -464,8 +504,29 @@ export class EfaFrame extends LitElement {
         body = html`<efa-sheet-picnic-send></efa-sheet-picnic-send>`;
         break;
     }
-    // A new kind gets a new dialog, so focus and scroll start fresh.
-    return html`${keyed(spec.kind, html`<efa-sheet heading=${heading} sub=${sub} edge=${edge} ?wide=${ui.layout !== "phone"} @closed=${() => ui.closeSheet()}>${body}</efa-sheet>`)}`;
+    // A new kind gets a new dialog, so focus and scroll start fresh; so does a sheet opened while the last one leaves.
+    this.drawn = { key: `${spec.kind}:${this.sheetSeq}`, heading, sub, edge, body };
+    return this.sheetOf(this.drawn, false);
+  }
+
+  private sheetOf(d: DrawnSheet, leaving: boolean): TemplateResult {
+    return html`${keyed(
+      d.key,
+      html`<efa-sheet
+        heading=${d.heading}
+        sub=${d.sub}
+        edge=${d.edge}
+        ?wide=${ui.layout !== "phone"}
+        ?leaving=${leaving}
+        @closed=${() => ui.closeSheet()}
+        @gone=${() => {
+          if (this.leaving?.key !== d.key) return;
+          this.leaving = null;
+          this.requestUpdate();
+        }}
+        >${d.body}</efa-sheet
+      >`,
+    )}`;
   }
 
   /**
@@ -473,10 +534,11 @@ export class EfaFrame extends LitElement {
    * home indicator; without it the toast does so itself). While a sheet is open it stands at the top instead,
    * above the scrim: there it covers nothing of the sheet and can still be read and used.
    */
-  private toast(toast: Toast, lift: number, tabbar: boolean): TemplateResult {
+  private toast(toast: Toast, lift: number, tabbar: boolean, out = false): TemplateResult {
     const place = ui.sheet ? "top: calc(12px + var(--ef-safe-top))" : `bottom: calc(var(--ef-nav-h, 0px) + ${lift}px${tabbar ? "" : " + var(--ef-safe-bottom)"})`;
     const two = !!toast.more && !!toast.action;
-    return html`<div class="toast ${two ? "two" : ""}" role=${toast.alert ? "alert" : "status"} style=${place}>
+    // Fading out it is no longer news: no role, hidden from screen readers, no input.
+    return html`<div class="toast ${two ? "two" : ""} ${out ? "out" : ""}" role=${out ? nothing : toast.alert ? "alert" : "status"} aria-hidden=${out ? "true" : nothing} ?inert=${out} style=${place}>
       <span>${toast.text}</span>
       ${toast.more || toast.action
         ? html`<div class="acts">
@@ -530,8 +592,12 @@ export class EfaFrame extends LitElement {
             ${places().map((p) => html`<a href=${p.href} aria-current=${active === p.name ? "page" : nothing}>${icon(p.icon)}<span>${p.label}</span></a>`)}
           </nav>`
         : nothing}
-      ${ui.sheet ? this.sheet(ui.sheet) : nothing}
-      ${ui.toast ? keyed(ui.toast.id, this.toast(ui.toast, lift, tabbar)) : nothing}
+      ${ui.sheet ? this.sheet(ui.sheet) : this.leaving ? this.sheetOf(this.leaving, true) : nothing}
+      ${ui.toast
+        ? keyed(ui.toast.id, this.toast(ui.toast, lift, tabbar))
+        : ui.faded && moving()
+          ? keyed(ui.faded.id, this.toast(ui.faded, lift, tabbar, true))
+          : nothing}
     </div>`;
   }
 }

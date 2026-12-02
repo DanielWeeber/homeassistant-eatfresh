@@ -106,10 +106,17 @@ export class ViewRecipes extends LitElement {
     if (wanted) this.choose(wanted);
     else if (q.length >= SEARCH_MIN && lastWeb?.q === q) this.web = lastWeb.res;
     else if (q) this.search(0);
+    this.offerLink();
     this.offRoute = router.subscribe(() => {
       const tab = router.take();
       if (tab) this.choose(tab);
+      this.offerLink();
     });
+  }
+  /** The old path "link/<address>": the sheet "Link einfügen" opens with the address in it (fetched only on a tap). */
+  private offerLink(): void {
+    const link = router.takeLink();
+    if (link) ui.openSheet({ kind: "link", url: link });
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -205,8 +212,10 @@ export class ViewRecipes extends LitElement {
       .desk .gap {
         padding: 22px 24px 24px;
       }
+      /* The sentence of the slot is quiet; its one action is written in ink like every framed button. */
       .gap .btn {
         margin-left: -2px;
+        color: var(--ef-ink);
       }
       .grid {
         display: grid;

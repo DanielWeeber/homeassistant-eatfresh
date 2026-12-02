@@ -129,6 +129,10 @@ export class SheetPlan extends LitElement {
       .date .btn {
         min-height: 52px;
       }
+      /* Brought into view below the field, the sentence keeps the room of the sheet's foot (and of the home indicator). */
+      .error {
+        scroll-margin-bottom: calc(22px + var(--ef-safe-bottom));
+      }
     `,
   ];
 

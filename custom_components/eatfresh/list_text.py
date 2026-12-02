@@ -63,8 +63,9 @@ _UNIT_WORD = r"(?P<unit>[^\W\d_]+\.?)"
 # digits is a decimal comma ("6x1,5l"), never a separator.
 _END_SEP = r"(?:\s*(?:(?<!\d),|,(?!\d))\s*|\s+)"
 _AMOUNT_END = re.compile(rf"^(?P<name>.*?){_END_SEP}{_AMOUNT}\s*{_UNIT_WORD}?$")
-# R1 exception: a grade of flour ("Mehl Type 405") is part of the name.
-_GRADE_WORD = re.compile(r"(?:^|[\s,])type?$", re.IGNORECASE)
+# R1 exception: a grade of flour ("Mehl Type 405", "Mehl-Type 405") is part
+# of the name; with a unit after the number it is an amount ("Typ 500 g").
+_GRADE_WORD = re.compile(r"(?:^|[\s,-])type?$", re.IGNORECASE)
 # A whole amount text: number, optional range, optional unit.
 _AMOUNT_ONLY = re.compile(rf"^{_AMOUNT}\s*{_UNIT_WORD}?$")
 # Units of measure that are never the name of an entry ("2 l").
@@ -124,9 +125,9 @@ def _amount_at_end(text: str) -> tuple[str, str] | None:
     if match is None:
         return None
     name = match.group("name").strip(" ,")
-    if not _LETTER.search(name) or _GRADE_WORD.search(name):
-        return None
     word = match.group("unit")
+    if not _LETTER.search(name) or (not word and _GRADE_WORD.search(name)):
+        return None
     unit = _unit_of(word)
     if word and unit is None:
         return None

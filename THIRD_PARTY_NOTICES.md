@@ -1,20 +1,19 @@
 # Third-party notices
 
-The panel file `custom_components/eatfresh/frontend/eatfresh-panel.js` is built from `frontend/` with Rollup and contains the following third-party packages in bundled form. Their copyright and license notices are reproduced here as their licenses require. EatFresh itself is licensed under the MIT License (see `LICENSE`).
+Two script files are built from `frontend/` with Rollup and contain third-party packages in bundled form: the sidebar panel `custom_components/eatfresh/frontend/eatfresh-panel.js` and the dashboard cards `custom_components/eatfresh/frontend/eatfresh-cards.js`. Their copyright and license notices are reproduced here as their licenses require. EatFresh itself is licensed under the MIT License (see `LICENSE`).
 
-| Package | Version | License | Copyright |
-| --- | --- | --- | --- |
-| [lit](https://github.com/lit/lit) | 3.3.3 | BSD-3-Clause | Copyright (c) 2017 Google LLC |
-| [@lit/reactive-element](https://github.com/lit/lit) | 2.1.2 | BSD-3-Clause | Copyright (c) 2017 Google LLC |
-| [lit-element](https://github.com/lit/lit) | 4.2.2 | BSD-3-Clause | Copyright (c) 2017 Google LLC |
-| [lit-html](https://github.com/lit/lit) | 3.3.3 | BSD-3-Clause | Copyright (c) 2017 Google LLC |
-| [@mdi/js](https://github.com/Templarian/MaterialDesign-JS) (Material Design Icons, Pictogrammers) | 7.4.47 | Apache-2.0 (icons), MIT (code) | Austin Andrews and Pictogrammers contributors |
+| Package | Version | License | Copyright | In the panel | In the cards |
+| --- | --- | --- | --- | --- | --- |
+| [lit](https://github.com/lit/lit) | 3.3.3 | BSD-3-Clause | Copyright (c) 2017 Google LLC | yes | yes |
+| [@lit/reactive-element](https://github.com/lit/lit) | 2.1.2 | BSD-3-Clause | Copyright (c) 2017 Google LLC | yes | yes |
+| [lit-element](https://github.com/lit/lit) | 4.2.2 | BSD-3-Clause | Copyright (c) 2017 Google LLC | yes | yes |
+| [lit-html](https://github.com/lit/lit) | 3.3.3 | BSD-3-Clause | Copyright (c) 2017 Google LLC | yes | yes |
+| [tslib](https://github.com/microsoft/tslib) | 2.9.1 | 0BSD | Copyright (c) Microsoft Corporation | yes | yes |
+| [@mdi/js](https://github.com/Templarian/MaterialDesign-JS) (Material Design Icons, Pictogrammers) | 7.4.47 | Apache-2.0 (icons), MIT (code) | Austin Andrews and Pictogrammers contributors | no | yes |
 
-The Lit packages are listed in the dependency tree of `lit` (`npm ls --omit=dev --all`). `@mdi/js` is a build-time import whose icon paths are copied into the panel file, so it is listed as well.
+`lit` is the package the sources import; its code lives in the other three Lit packages of its dependency tree (`npm ls --omit=dev --all`). `tslib` brings the helper the TypeScript compiler uses for decorators. `@mdi/js` is a build-time import whose icon paths (three icons) are copied into the cards file. The panel holds nothing of `@mdi/js`: its icons are drawn for EatFresh. The panel's typeface is shipped as font files, see "SIL Open Font License 1.1 (Archivo)" below.
 
-The file of the new interface, `custom_components/eatfresh/frontend/eatfresh-app.js` (1.0.0), is built the same way. It contains the same Lit packages and nothing of `@mdi/js`: its icons are drawn for EatFresh. Its typeface is shipped as font files, see "SIL Open Font License 1.1 (Archivo)" below.
-
-Two more packages appear in that dependency tree but are not part of the panel file: `@lit-labs/ssr-dom-shim` 1.6.0 (BSD-3-Clause, Copyright (c) 2017 Google LLC) is only used by the Node.js build of Lit, and `@types/trusted-types` 2.0.7 (MIT) contains type declarations only.
+Two more packages appear in the dependency tree of `lit` but are not part of either file: `@lit-labs/ssr-dom-shim` 1.6.0 (BSD-3-Clause, Copyright (c) 2017 Google LLC) is only used by the Node.js build of Lit, and `@types/trusted-types` 2.0.7 (MIT) contains type declarations only.
 
 ## BSD 3-Clause License (lit, @lit/reactive-element, lit-element, lit-html)
 
@@ -155,16 +154,33 @@ The MIT license named by the Pictogrammers notice is the standard MIT License:
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
+## Zero-Clause BSD License (tslib)
+
+The `tslib` package carries this license notice:
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission to use, copy, modify, and/or distribute this software for any
+    purpose with or without fee is hereby granted.
+
+    THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+    REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+    AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+    INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+    LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+    OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+    PERFORMANCE OF THIS SOFTWARE.
+
 ## SIL Open Font License 1.1 (Archivo)
 
 The new interface is set in Archivo. Two font files are shipped in `custom_components/eatfresh/frontend/fonts/` and served by Home Assistant itself, so the interface asks no other host for them:
 
 | File | Content |
 | --- | --- |
-| `archivo-latin.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo), variable font (weight 400 to 800, width 62 to 125), Latin subset |
+| `archivo-latin.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo) version 2.001, variable font (weight 100 to 900, width 62 to 125; the interface uses weight 400 to 800), Latin subset |
 | `archivo-latin-ext.woff2` | the same font, Latin Extended subset |
 
-The files are the subsets of the family as Google Fonts serves them (version 25 of its files), unchanged. The license text lies next to them in `fonts/OFL.txt` and reads:
+The files are cut from the variable font `fonts/variable/Archivo[wdth,wght].ttf` of the Archivo project, commit `211127690e8ff106c36c935f7e5e697114cff103` (the project publishes no releases or tags), with `pyftsubset` from fontTools 4.60.1 and Brotli 1.1.0. Only characters, layout features and hinting are removed; outlines, axes and metrics are those of the source. `release.json` (section `fonts`) holds the SHA-256 of the source file and of the shipped files, the code points of each file and the command to cut them again. The license text lies next to them in `fonts/OFL.txt`, byte for byte the `OFL.txt` of the same commit, and reads:
 
     Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 

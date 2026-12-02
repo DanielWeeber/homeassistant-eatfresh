@@ -48,7 +48,10 @@ export function define(name: string, cls: CustomElementConstructor): void {
     noteUpdate();
     return;
   }
-  if (!customElements.get(name)) customElements.define(name, cls);
+  // A name taken although no older build runs: two classes of this build under one name, or an element of
+  // someone else. Said in the console, so it shows in every check of the panel.
+  if (customElements.get(name)) console.error(`EatFresh: the element name ${name} is already taken`);
+  else customElements.define(name, cls);
 }
 
 /** Class decorator: `@element("efa-…")` registers the class under that name (see define). */

@@ -67,6 +67,11 @@ function skipExpression(code, from) {
  * tagged css`...` of each compiled module, so that no other string or pattern of the bundle can be touched.
  * Each template is read to its real end, also when a ${…} inside it holds another template. A comment that
  * still stands in a style sheet afterwards (one that runs across a ${…}) stops the build.
+ *
+ * Limits (the tag is found with a regular expression, not with a parser): "css`" may stand in the sources only as
+ * the tag of a style sheet, never in a comment, a string or the text of another template; and a ${…} inside a
+ * style sheet holds no regular expression with a quote or a backquote in it. Neither happens today (every style
+ * sheet is plain text), and most breaches stop the build (see noCommentLeft), but not every one would.
  */
 const stripCssComments = {
   name: "strip-css-comments",

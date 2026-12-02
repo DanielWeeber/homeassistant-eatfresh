@@ -407,6 +407,8 @@ class EatFreshData:
     # The fetch of the meal plan that callers of
     # ``async_current_planner_entries`` share while it runs.
     _planner_fetch: asyncio.Task[list[dict[str, Any]]] | None = None
+    # ``plan_generation`` when the shared fetch began.
+    _planner_fetch_generation: int = 0
     # One transfer to (or undo in) the Picnic cart at a time.
     _picnic_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # One restore of remembered ingredients at a time (button or transfer),
@@ -1792,7 +1794,9 @@ class EatFreshData:
         """Fetch the meal plan and share it with the calendar and the sensor."""
         generation = self._plan_generation
         entries = await self.client.list_planner(self.household_id)
-        if self.coordinator is not None:
+        # A plan read before a change began or ended may not show it: it is
+        # returned to its caller, but never stands as the fresh plan.
+        if self.coordinator is not None and generation == self._plan_generation:
             self.coordinator.data_generation = generation
             self.coordinator.async_set_updated_data(entries)
         self.prune_on_list(entries, generation)
@@ -1851,8 +1855,14 @@ class EatFreshData:
             if cached is not None:
                 self.prune_on_list(cached, self.coordinator.data_generation)
                 return cached
-        # Many callers at once (cards, scripts) share one running fetch.
-        if (task := self._planner_fetch) is None or task.done():
+        # Many callers at once (cards, scripts) share one running fetch, but
+        # not one that began before the last change of the plan.
+        if (
+            (task := self._planner_fetch) is None
+            or task.done()
+            or self._planner_fetch_generation != self._plan_generation
+        ):
+            self._planner_fetch_generation = self._plan_generation
             task = self._planner_fetch = asyncio.ensure_future(
                 self.async_planner_entries()
             )

@@ -7,6 +7,7 @@ version 1.7 with its migration and the way back to 0.6.3.
 
 from __future__ import annotations
 
+import asyncio
 from datetime import date, timedelta
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -168,6 +169,52 @@ async def test_range_fetches_when_plan_is_old(ws: WS, mock_client: MagicMock) ->
         msg = await ws.call(RANGE, weeks=3)
     assert msg["success"]
     assert mock_client.list_planner.await_count == calls + 1
+
+
+# A refresh of the coordinator itself needs no such test: Home Assistant runs
+# its refreshes one after another, so the refresh after a change always ends
+# after one that began before it.
+@pytest.mark.parametrize("reader", ["entries", "shared"])
+async def test_read_from_before_a_change_is_not_kept_as_fresh(
+    ws: WS, mock_client: MagicMock, reader: str
+) -> None:
+    """A read of the plan that began before a change and ends after it never
+    stands as the fresh plan: the range right after the change shows it."""
+    plan = Plan(mock_client, [entry(11, TODAY)])
+    data = ws.entry.runtime_data
+    coordinator = data.coordinator
+    started = asyncio.Event()
+    gate = asyncio.Event()
+    real = plan.list
+
+    async def slow(household: int) -> list[dict[str, Any]]:
+        rows = await real(household)  # read before the change is written
+        started.set()
+        await gate.wait()
+        return rows
+
+    mock_client.list_planner.side_effect = slow
+    if reader == "entries":
+        old = asyncio.ensure_future(data.async_planner_entries())
+    else:
+        with patch.object(coordinator, "fresh_data", return_value=None):
+            old = asyncio.ensure_future(data.async_current_planner_entries())
+            await started.wait()
+    await started.wait()
+    mock_client.list_planner.side_effect = real
+    msg = await ws.call("eatfresh/planner/add", kitchenowl_id=12, date="2026-11-18")
+    assert msg["success"], msg
+    if reader == "shared":
+        # A caller after the change does not join the read from before it.
+        joined = await data.async_current_planner_entries()
+        assert sorted(e["recipe_id"] for e in joined) == [11, 12]
+    gate.set()
+    await old
+    msg = await ws.call(RANGE, weeks=1)
+    assert msg["success"], msg
+    days = entries_of(msg["result"])
+    assert sorted(e["kitchenowl_id"] for e in days["2026-11-18"]) == [11, 12]
+    assert sorted(e["recipe_id"] for e in coordinator.data) == [11, 12]
 
 
 # ----- S2: single entries to the list ---------------------------------------

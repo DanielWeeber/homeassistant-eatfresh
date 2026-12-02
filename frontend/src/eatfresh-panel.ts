@@ -72,7 +72,9 @@ class EatFreshPanel extends HTMLElement {
     ui.followWidth(this);
     router.enter();
     this.follow();
-    if (!this.scroller.firstElementChild) this.mount();
+    // A new element on this path (the page loaded, back from another panel) opens the view; the same element put
+    // in again (Home Assistant after some time in the background) keeps its frame, which only reads.
+    if (!this.scroller.firstElementChild) this.mount(true);
   }
 
   private basePath(): string {
@@ -95,8 +97,11 @@ class EatFreshPanel extends HTMLElement {
     if (first) store.visit(router.route, true);
   }
 
-  private mount(): void {
-    this.scroller?.replaceChildren(document.createElement("efa-frame"));
+  /** `opening`: the frame opens its view (the list is read with tidy: true); a new language only writes it anew. */
+  private mount(opening = false): void {
+    const frame = document.createElement("efa-frame") as HTMLElement & { opening?: boolean };
+    frame.opening = opening;
+    this.scroller?.replaceChildren(frame);
   }
 
   /** Links change the route without reloading Home Assistant: inside the panel, and over to its other panels. */

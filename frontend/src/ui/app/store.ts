@@ -431,6 +431,10 @@ export class Store {
   private shopBusy = new Set<number>();
   /** The last known form of each entry, so that one put back from "Erledigt" stands where it stood. */
   private shopSeen = new Map<number, WsShopItem>();
+  /** The place of each entry in the list as last read: one put back goes there until the list is read again. */
+  private shopPlace = new Map<number, number>();
+  /** The entry last put back on the list (undo of a tick, a tap under "Erledigt"); the list marks it for a moment. */
+  shopBack: { id: number; n: number } | null = null;
 
   constructor(readonly api: Api) {}
 
@@ -1548,7 +1552,10 @@ export class Store {
         done_days: res.done_days ?? 3,
         groups: res.groups ?? [],
       };
-      for (const i of this.shopBase.items) this.shopSeen.set(i.item_id, i);
+      this.shopBase.items.forEach((i, at) => {
+        this.shopSeen.set(i.item_id, i);
+        this.shopPlace.set(i.item_id, at);
+      });
       this.shopLoad = "ready";
       this.shopFail = null;
       this.shopAt = Date.now();
@@ -1662,11 +1669,11 @@ export class Store {
     });
   }
 
-  /** Puts an entry (as the core answered it) on the list, in place of the one with its number. */
-  private static upsert(shop: WsShopping, item: WsShopItem): void {
+  /** Puts an entry (as the core answered it) on the list, in place of the one with its number (or at `place`). */
+  private static upsert(shop: WsShopping, item: WsShopItem, place?: number): void {
     const at = shop.items.findIndex((i) => i.item_id === item.item_id);
     if (at >= 0) shop.items[at] = { ...item, from: [...item.from] };
-    else shop.items.push({ ...item, from: [...item.from] });
+    else shop.items.splice(Math.min(place ?? shop.items.length, shop.items.length), 0, { ...item, from: [...item.from] });
     shop.done = shop.done.filter((d) => d.item_id !== item.item_id);
   }
 
@@ -1712,11 +1719,15 @@ export class Store {
           group: "free",
           buyer: "self",
         };
+    if (this.shopBusy.has(id)) return null;
+    this.shopBack = { id, n: (this.shopBack?.n ?? 0) + 1 };
     return this.shopOnce(id, () =>
       this.shopRun(
         (shop) => {
           shop.done = shop.done.filter((d) => d.item_id !== id);
-          if (!shop.items.some((i) => i.item_id === id)) shop.items.push({ ...back, from: [...back.from] });
+          // The core gives the list in the order of the store (by name): the entry stands at its old place again.
+          const at = this.shopPlace.get(id) ?? shop.items.length;
+          if (!shop.items.some((i) => i.item_id === id)) shop.items.splice(Math.min(at, shop.items.length), 0, { ...back, from: [...back.from] });
         },
         () => this.api.shopUncheck(id),
       ),
@@ -1775,9 +1786,13 @@ export class Store {
           throw err;
         }
       },
-      (res) => (shop) => {
-        if (res.item) Store.upsert(shop, res.item);
-        else shop.items = shop.items.filter((i) => i.item_id !== id);
+      (res) => {
+        // An entry taken off comes back where it stood (the core gives the list by name), marked for a moment.
+        if (res.kind === "remove" && res.item) this.shopBack = { id: res.item.item_id, n: (this.shopBack?.n ?? 0) + 1 };
+        return (shop) => {
+          if (res.item) Store.upsert(shop, res.item, this.shopPlace.get(res.item.item_id));
+          else shop.items = shop.items.filter((i) => i.item_id !== id);
+        };
       },
     );
   }

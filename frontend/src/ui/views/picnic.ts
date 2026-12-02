@@ -53,6 +53,17 @@ export class ViewPicnic extends LitElement {
     picnic.see(store.shop);
   }
 
+  /** The result of a run last on screen (see updated). */
+  private shownResult: SendResult | null = null;
+  protected updated(): void {
+    // A new result where the button that started the run is gone (nothing left to send): the focus would be on the
+    // page itself, so it goes to the way on in the result card.
+    const r = picnic.result;
+    if (r && r !== this.shownResult && (!document.activeElement || document.activeElement === document.body))
+      this.renderRoot.querySelector<HTMLElement>("section.said a, section.said button")?.focus();
+    this.shownResult = r;
+  }
+
   static styles = [
     base,
     controls,
@@ -174,7 +185,7 @@ export class ViewPicnic extends LitElement {
         grid-template-columns: minmax(0, 1fr) auto;
         column-gap: 12px;
         align-items: center;
-        padding: 0 0 4px;
+        padding: 6px 0;
       }
       /* The band of the product keeps a target of 44px and lies 2px into the space above and below it. */
       .band > .prod {
@@ -245,8 +256,9 @@ export class ViewPicnic extends LitElement {
         align-items: baseline;
         column-gap: 10px;
       }
+      /* a name wraps at spaces; a single word breaks only when it cannot fit at all */
       .name {
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
       }
       .qty {
         color: var(--ef-ink-2);
@@ -413,6 +425,53 @@ export class ViewPicnic extends LitElement {
         color: var(--ef-ink-2);
       }
 
+      @container picnic-list (width < 560px) {
+        /* the step of a row without a product stands right beside the name, not under the column of the products */
+        .prow.empty .below > .choose {
+          margin-left: 0;
+        }
+        /*
+         * with a smaller pack both packs read the same way: the product with its pack below the name, then its pieces
+         * below it at the right. Each pack and its pieces are one pair: the text of the product sits at the foot of its
+         * 44px target, the pieces follow at a fixed gap, and the next pack stands clearly apart.
+         */
+        .prow.twin .pline.whole {
+          display: grid;
+          justify-items: end;
+          grid-column: 1 / -1;
+          margin-left: 42px;
+        }
+        .prow.twin .pline.whole,
+        .prow.twin .pline.small {
+          row-gap: 5px;
+        }
+        .prow.twin .pline.small {
+          margin-top: 12px;
+        }
+        .prow.twin .band,
+        .prow.twin .band > .prod {
+          align-items: flex-end;
+        }
+        .prow.twin .prod .pt {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        /* the arrow belongs to the line of the pack: lifted from the foot of the target to the middle of that line */
+        .prow.twin .prod > .ic {
+          margin-bottom: 3px;
+        }
+        .prow.twin .pn {
+          flex: none;
+        }
+        .prow.twin .pline.whole > .band {
+          justify-self: stretch;
+          margin-left: 0;
+        }
+        .prow.twin .pline.whole > efa-stepper {
+          grid-column: auto;
+          grid-row: auto;
+        }
+      }
       /* from a middle width on the ingredient stands beside its product, and a product line is one line */
       @container picnic-list (min-width: 560px) {
         .prow {
@@ -746,7 +805,7 @@ export class ViewPicnic extends LitElement {
       <div class="band">
       <button
         class="prod"
-        aria-label=${t(small ? "picnic_small_change_for" : "picnic_change_for", { name: item.name })}
+        aria-label=${`${product.name}${meta ? `, ${meta}` : ""}. ${t(small ? "picnic_small_change_for" : "picnic_change_for", { name: item.name })}`}
         aria-haspopup="dialog"
         ?disabled=${locked}
         @click=${() => ui.openSheet({ kind: "picnic-product", id: item.item_id, small })}
@@ -781,9 +840,9 @@ export class ViewPicnic extends LitElement {
     const choose = (): void => ui.openSheet({ kind: "picnic-product", id: item.item_id, small: false });
     const what = html`<span class="txt">
       <span class="what"><span class="name">${item.name}</span>${qty ? html`<span class="qty">${qty}</span>` : nothing}</span>
-      ${item.cart_hint ? html`<span class="sub">${t("shop_cart_hint", { qty: item.cart_hint })}</span>` : nothing}
+      ${item.cart_hint ? html`<span class="sub">${t("shop_cart_hint", { qty: qtyText(item.cart_hint) })}</span>` : nothing}
     </span>`;
-    return html`<li class="prow ${on ? "on" : ""} ${item.product ? "" : "empty"}">
+    return html`<li class="prow ${on ? "on" : ""} ${item.product ? "" : "empty"} ${item.product && item.small ? "twin" : ""}">
       ${item.product
         ? html`<button class="pick ${on ? "on" : ""}" role="checkbox" aria-checked=${on ? "true" : "false"} aria-label=${t("picnic_take", { name: said })} aria-disabled=${can ? "false" : "true"} @click=${() => can && picnic.setPicked(item, !on)}>
             <span class="box">${on ? icon("check", "s") : nothing}</span>${what}
@@ -796,7 +855,7 @@ export class ViewPicnic extends LitElement {
           ? this.line(item, false, locked)
           : html`<button
               class="btn small choose ${wanted ? "wanted" : ""}"
-              aria-label=${t("picnic_choose_for", { name: item.name })}
+              tabindex="-1"
               aria-haspopup="dialog"
               ?disabled=${locked || !shop.picnic.search}
               @click=${choose}

@@ -8,7 +8,7 @@ import type { WsBuyer, WsShopAdd, WsShopDone, WsShopItem } from "../api/types";
 import { t, type TextKey } from "../../i18n";
 import { tell } from "./actions";
 import { titleParts } from "./format";
-import { picnic } from "./picnic";
+import { picnic, qtyText } from "./picnic";
 import { aisleName, store, type Result } from "./store";
 import { ui, type Action } from "./ui";
 
@@ -54,17 +54,17 @@ export const dishesText = (item: WsShopItem): string => {
 export const listFailure = (f: Failure | null): { failure: Failure | null; place: TextKey } =>
   f?.code === "kitchenowl_error" ? { failure: null, place: "shop_store_down" } : { failure: f, place: "shop_failed" };
 
-/** The sentence for "entry_changed": what the list holds now. */
+/** The sentence for "entry_changed": what the list holds now, its amount written as the rows write it. */
 export const changedText = (f: Failure): string => {
   const current = f.where?.current ?? "";
-  return current ? t("shop_entry_changed", { current }) : t("shop_entry_changed_none");
+  return current ? t("shop_entry_changed", { current: qtyText(current) }) : t("shop_entry_changed_none");
 };
 
-/** One sentence for what S12 understood and did. */
+/** One sentence for what S12 understood and did; amounts are written as the rows write them. */
 export const addedText = (res: WsShopAdd): string => {
   const name = res.parsed.name || res.item.name;
-  const amount = res.parsed.description;
-  const total = res.item.description;
+  const amount = res.parsed.description ? qtyText(res.parsed.description) : "";
+  const total = res.item.description ? qtyText(res.item.description) : "";
   switch (res.status) {
     case "merged":
       return t("shop_merged", { name: res.item.name, amount, total });
@@ -133,7 +133,12 @@ const failLine = (lead: "shop_uncheck_failed" | "shop_check_failed" | "shop_remo
  * The amount of an entry (S13). Resolves with null when it is saved (or nothing changed), else with the sentence
  * for the sheet.
  */
-export async function updateAmount(item: WsShopItem, description: string, expect?: string): Promise<string | null> {
+export async function updateAmount(
+  item: WsShopItem,
+  description: string,
+  expect?: string,
+  changed?: (current: string | undefined) => void,
+): Promise<string | null> {
   const run = store.shopUpdate(item, description, expect);
   if (!run) return null;
   const res = await run;
@@ -142,12 +147,15 @@ export async function updateAmount(item: WsShopItem, description: string, expect
     if (!v.undo_token) ui.say(t("shop_amount_same"));
     else {
       const token = v.undo_token;
-      const text = v.item.description ? t("shop_set", { name: v.item.name, total: v.item.description }) : t("shop_set_none", { name: v.item.name });
+      const text = v.item.description ? t("shop_set", { name: v.item.name, total: qtyText(v.item.description) }) : t("shop_set_none", { name: v.item.name });
       ui.say(text, undo(() => undoShop(token, v.item.item_id)));
     }
     return null;
   }
-  if (res.failure.code === "entry_changed") return changedText(res.failure);
+  if (res.failure.code === "entry_changed") {
+    changed?.(res.failure.where?.current);
+    return changedText(res.failure);
+  }
   if (res.failure.code === "invalid_text") return t("shop_invalid_amount");
   return tell("shop_update_failed", res.failure);
 }

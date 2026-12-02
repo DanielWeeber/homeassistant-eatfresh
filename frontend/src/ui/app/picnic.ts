@@ -403,80 +403,91 @@ class Picnic {
     this.emit();
     this.flushPieces();
 
-    const sent: WsPicnicSend["sent"] = [];
-    const failed: WsPicnicSend["failed"] = [];
-    let broken: Failure | null = null;
-    let stopped = false;
-    let untried = 0;
-    for (let at = 0; at < wanted.length; at += SEND_MAX) {
-      const part = wanted.slice(at, at + SEND_MAX);
-      if (broken || stopped) {
-        // The core stopped at an error (or the call itself failed): no further part goes to Picnic.
-        untried += part.length;
-        if (stopped) for (const p of part) failed.push({ item_id: p.entry.item_id, code: "not_tried", message: "" });
-        continue;
+    // Whatever happens in the run, the button and the reading of the list come back (try/finally).
+    let released = false;
+    try {
+      const sent: WsPicnicSend["sent"] = [];
+      const failed: WsPicnicSend["failed"] = [];
+      let broken: Failure | null = null;
+      let stopped = false;
+      let untried = 0;
+      for (let at = 0; at < wanted.length; at += SEND_MAX) {
+        const part = wanted.slice(at, at + SEND_MAX);
+        if (broken || stopped) {
+          // The core stopped at an error (or the call itself failed): no further part goes to Picnic.
+          untried += part.length;
+          if (stopped) for (const p of part) failed.push({ item_id: p.entry.item_id, code: "not_tried", message: "" });
+          continue;
+        }
+        const res = await store.shopRun<WsPicnicSend>(
+          null,
+          () => store.api.picnicSend(part.map((p) => p.entry)),
+          (answer) => (list) => Picnic.mark(list, answer),
+        );
+        if (res.ok) {
+          sent.push(...(res.value.sent ?? []));
+          failed.push(...(res.value.failed ?? []));
+          if (Picnic.stoppedIn(part.map((p) => p.entry), res.value.failed ?? [])) stopped = true;
+        } else {
+          broken = res.failure;
+          untried += part.length;
+        }
+        this.sending = { done: Math.min(wanted.length, at + part.length), total: wanted.length };
+        this.emit();
       }
-      const res = await store.shopRun<WsPicnicSend>(
-        null,
-        () => store.api.picnicSend(part.map((p) => p.entry)),
-        (answer) => (list) => Picnic.mark(list, answer),
-      );
-      if (res.ok) {
-        sent.push(...(res.value.sent ?? []));
-        failed.push(...(res.value.failed ?? []));
-        if (Picnic.stoppedIn(part.map((p) => p.entry), res.value.failed ?? [])) stopped = true;
-      } else {
-        broken = res.failure;
-        untried += part.length;
+
+      const sentIds = new Set(sent.map((s) => s.item_id));
+      const maybeIds = new Set(failed.filter((f) => f.code === "maybe_sent").map((f) => f.item_id));
+      const smallFailed = failed.filter((f) => sentIds.has(f.item_id) && !maybeIds.has(f.item_id));
+      const other = failed.filter((f) => !sentIds.has(f.item_id) && !maybeIds.has(f.item_id));
+      // In the cart, or maybe: the pieces of the page are used up, and the row is ticked again only on purpose.
+      for (const id of [...sentIds, ...maybeIds]) {
+        this.choice.delete(id);
+        this.wasSent.add(id);
+        const name = wanted.find((w) => w.entry.item_id === id)?.name;
+        if (name) this.forgetLocal(name);
       }
-      this.sending = { done: Math.min(wanted.length, at + part.length), total: wanted.length };
+      for (const f of other) {
+        this.rowFailures.set(f.item_id, { code: `picnic_${f.code || "error"}` });
+        // Surely not in the cart: the row stays as it was ticked, so it can go again.
+        this.wasSent.delete(f.item_id);
+      }
+
+      const sure = sent.filter((s) => !maybeIds.has(s.item_id));
+      // No answer at all (the connection, or a fault of the page): the core may have worked, so nothing is said for sure.
+      const unclear = !!broken && (broken.code === "offline" || broken.code === "unknown");
+      const result: SendResult = {
+        kind: sure.length && !failed.length && !broken ? "done" : sure.length || maybeIds.size ? "partial" : unclear ? "unclear" : "failed",
+        total: wanted.length,
+        sent: sure.map((s) => s.item_id),
+        whole: sure.length - smallFailed.length,
+        products: sure.reduce((n, s) => n + (s.amount >= 1 ? 1 : 0) + ((s.small_amount ?? 0) >= 1 ? 1 : 0), 0),
+        maybe: maybeIds.size,
+        smallFailed: smallFailed.length,
+        other: other.filter((f) => f.code !== "not_tried").length,
+        stopped: failed.some((f) => f.code === "not_tried") || (!!broken && untried > 0 && sure.length + maybeIds.size > 0),
+        why: broken ? failText(broken, "picnic_send_failed") : "",
+      };
+      if (result.kind === "failed" && !broken) {
+        const first = other.find((f) => f.code !== "not_tried") ?? other[0];
+        result.why = first ? failText({ code: `picnic_${first.code || "error"}` }, "picnic_send_failed") : t("picnic_send_failed");
+      }
+      this.sending = null;
+      release();
+      released = true;
+      // The core answered for fewer entries than asked (one left the list meanwhile), or did not answer at all: the
+      // list shows what is there.
+      if (unclear || (!broken && sent.length + failed.length < wanted.length)) void store.loadShop(false);
+      if (this.watchers > 0) this.result = result;
+      else this.tellAway(result);
       this.emit();
+    } finally {
+      if (!released) {
+        this.sending = null;
+        release();
+        this.emit();
+      }
     }
-
-    const sentIds = new Set(sent.map((s) => s.item_id));
-    const maybeIds = new Set(failed.filter((f) => f.code === "maybe_sent").map((f) => f.item_id));
-    const smallFailed = failed.filter((f) => sentIds.has(f.item_id) && !maybeIds.has(f.item_id));
-    const other = failed.filter((f) => !sentIds.has(f.item_id) && !maybeIds.has(f.item_id));
-    // In the cart, or maybe: the pieces of the page are used up, and the row is ticked again only on purpose.
-    for (const id of [...sentIds, ...maybeIds]) {
-      this.choice.delete(id);
-      this.wasSent.add(id);
-      const name = wanted.find((w) => w.entry.item_id === id)?.name;
-      if (name) this.forgetLocal(name);
-    }
-    for (const f of other) {
-      this.rowFailures.set(f.item_id, { code: `picnic_${f.code || "error"}` });
-      // Surely not in the cart: the row stays as it was ticked, so it can go again.
-      this.wasSent.delete(f.item_id);
-    }
-
-    const sure = sent.filter((s) => !maybeIds.has(s.item_id));
-    // No answer at all (the connection, or a fault of the page): the core may have worked, so nothing is said for sure.
-    const unclear = !!broken && (broken.code === "offline" || broken.code === "unknown");
-    const result: SendResult = {
-      kind: sure.length && !failed.length && !broken ? "done" : sure.length || maybeIds.size ? "partial" : unclear ? "unclear" : "failed",
-      total: wanted.length,
-      sent: sure.map((s) => s.item_id),
-      whole: sure.length - smallFailed.length,
-      products: sure.reduce((n, s) => n + (s.amount >= 1 ? 1 : 0) + ((s.small_amount ?? 0) >= 1 ? 1 : 0), 0),
-      maybe: maybeIds.size,
-      smallFailed: smallFailed.length,
-      other: other.filter((f) => f.code !== "not_tried").length,
-      stopped: failed.some((f) => f.code === "not_tried") || (!!broken && untried > 0 && sure.length + maybeIds.size > 0),
-      why: broken ? failText(broken, "picnic_send_failed") : "",
-    };
-    if (result.kind === "failed" && !broken) {
-      const first = other.find((f) => f.code !== "not_tried") ?? other[0];
-      result.why = first ? failText({ code: `picnic_${first.code || "error"}` }, "picnic_send_failed") : t("picnic_send_failed");
-    }
-    this.sending = null;
-    release();
-    // The core answered for fewer entries than asked (one left the list meanwhile), or did not answer at all: the
-    // list shows what is there.
-    if (unclear || (!broken && sent.length + failed.length < wanted.length)) void store.loadShop(false);
-    if (this.watchers > 0) this.result = result;
-    else this.tellAway(result);
-    this.emit();
   }
 
   /**

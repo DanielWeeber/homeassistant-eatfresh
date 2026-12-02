@@ -17,7 +17,7 @@ const categories = (id: number, title: string): Action => ({ label: t("tags_titl
 
 /**
  * One sentence for a change the core refused: the reason, where the core gave one the interface has words for
- * ("Rezepte, Wochenplan und Einkaufsliste sind gerade nicht erreichbar."), else what did not work ("Das Einplanen hat nicht
+ * ("Rezepte und Listen sind gerade nicht erreichbar."), else what did not work ("Das Einplanen hat nicht
  * geklappt."). The change itself is taken back on the screen, so one of the two says enough.
  */
 export const tell = (lead: TextKey, failure: Failure): string => failText(failure, lead);

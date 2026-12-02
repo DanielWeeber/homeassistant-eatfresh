@@ -114,7 +114,7 @@ const decodePart = (text: string): string => {
  * The place a path of the panel before 1.0.0 stands for now, or null for a path that is not one of them. The old
  * panel read the first part only and took what followed as it came; so does this.
  */
-export const legacyPath = (path: string): { route: Route; tab: RecipesTab | null } | null => {
+export const legacyPath = (path: string): { route: Route; tab: RecipesTab | null; link?: string } | null => {
   const parts = path.replace(/^\/+/, "").split("/");
   const rest = parts.slice(1).join("/");
   switch (parts[0]) {
@@ -134,16 +134,19 @@ export const legacyPath = (path: string): { route: Route; tab: RecipesTab | null
       const key = decodePart(rest);
       return key ? { route: { name: "rezept", ref: hit(key) }, tab: null } : { route: { name: "rezepte" }, tab: "entdecken" };
     }
-    case "link":
-      // A recipe of any web page by its address: the new interface has no page of its own for it.
-      return { route: { name: "rezepte" }, tab: "entdecken" };
+    case "link": {
+      // A recipe of any web page by its address: the new interface has no page of its own for it. "Rezepte" opens
+      // the sheet "Link einfügen" with the address in it; nothing is fetched until the user taps "Rezept holen".
+      const link = decodePart(rest);
+      return { route: { name: "rezepte" }, tab: "entdecken", ...(link ? { link } : {}) };
+    }
     default:
       return null;
   }
 };
 
 /** Where a path below the panel leads, and whether the address has to be replaced by the address of that place. */
-const resolve = (raw: string): { route: Route; tab: RecipesTab | null; anew: boolean } => {
+const resolve = (raw: string): { route: Route; tab: RecipesTab | null; link?: string; anew: boolean } => {
   const route = parsePath(raw);
   if (route) return { route, tab: null, anew: raw.replace(/\/+$/, "") === "" };
   const old = legacyPath(raw);
@@ -167,6 +170,8 @@ class Router {
   private guard: Guard | null = null;
   /** Tab of "Rezepte" a path before 1.0.0 asked for, until the page takes it (see take). */
   private wanted: RecipesTab | null = null;
+  /** Address of a recipe page a path before 1.0.0 named ("link"), until the page takes it (see takeLink). */
+  private wantedLink: string | null = null;
 
   /** A page with unsaved input sets its guard; null takes it away. */
   hold(guard: Guard | null): void {
@@ -192,6 +197,7 @@ class Router {
     const place = raw === null ? null : resolve(raw);
     this.route = place?.route ?? { name: "start" };
     this.wanted = place?.tab ?? null;
+    this.wantedLink = place?.link ?? null;
     this.stack = [pathOf(this.route)];
     this.scroll.clear();
     this.restore = null;
@@ -221,6 +227,12 @@ class Router {
     this.wanted = null;
     return tab;
   }
+  /** The address of a recipe page a path before 1.0.0 named, once; null when none. */
+  takeLink(): string | null {
+    const link = this.wantedLink;
+    this.wantedLink = null;
+    return link;
+  }
 
   subscribe(fn: () => void): () => void {
     this.listeners.add(fn);
@@ -248,6 +260,7 @@ class Router {
     if (place.anew) {
       // The event of the new address brings the route.
       if (place.tab) this.wanted = place.tab;
+      if (place.link) this.wantedLink = place.link;
       this.rename(place.route);
       return;
     }

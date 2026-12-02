@@ -178,6 +178,13 @@ def test_check_name() -> None:
         # Other words before a number keep R1.
         ("Mehl 405", ("Mehl", "405")),
         ("Typen 3", ("Typen", "3")),
+        ("Prototyp 3", ("Prototyp", "3")),
+        # A hyphen before the word counts like a space.
+        ("Mehl-Type 405", ("Mehl-Type 405", "")),
+        ("Roggenmehl-Typ 1150", ("Roggenmehl-Typ 1150", "")),
+        # A unit after the number makes it an amount, not a grade.
+        ("Kaffee Typ 500 g", ("Kaffee Typ", "500g")),
+        ("Mehl Typ, 2 kg", ("Mehl Typ", "2kg")),
     ],
 )
 def test_type_and_a_number_stay_in_the_name(

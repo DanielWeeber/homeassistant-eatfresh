@@ -4,6 +4,9 @@ import type { Photo } from "./store";
 
 export type Layout = "phone" | "tablet" | "desk";
 
+/** Movement is wanted (no "reduced motion"): exits and the collapse of a row run; otherwise every change is at once. */
+export const moving = (): boolean => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** What a sheet plans or moves: enough of a dish to name and show it. */
 export interface Dish {
   ref: RecipeRef;
@@ -22,7 +25,7 @@ export type SheetSpec =
   | { kind: "note"; date: string }
   | { kind: "ingredients"; ref: RecipeRef }
   /** A recipe from the address of a web page. */
-  | { kind: "link" }
+  | { kind: "link"; url?: string }
   /** The categories of a recipe of the cookbook. */
   | { kind: "tags"; id: number; title: string }
   /** What else can be done with a recipe of the cookbook. */
@@ -59,6 +62,8 @@ const PLAIN_MS = 3200;
 const ACTION_MS = 6000;
 /** A toast with two steps stays a little longer: there is more to read and to choose. */
 const TWO_MS = 9000;
+/** A toast whose time is up fades out this long (the frame shows it, without role, while `faded` is set). */
+const FADE_MS = 120;
 
 class Ui {
   layout: Layout = "phone";
@@ -68,6 +73,9 @@ class Ui {
   menu = false;
   sheet: SheetSpec | null = null;
   toast: Toast | null = null;
+  /** The toast whose time just ran out, for its short fade; never read out, never used. */
+  faded: Toast | null = null;
+  private fadeTimer = 0;
   /** Checked ingredients per recipe, for this visit only. */
   private checked = new Map<string, Set<string>>();
   private listeners = new Set<() => void>();
@@ -119,8 +127,9 @@ class Ui {
   private show(toast: Omit<Toast, "id">, ms: number): number {
     const before = this.toast;
     window.clearTimeout(this.timer);
+    this.unfade();
     this.toast = { id: ++this.seq, ...toast };
-    this.timer = window.setTimeout(() => this.hush(), ms);
+    this.timer = window.setTimeout(() => this.expire(), ms);
     this.emit();
     before?.gone?.();
     return this.toast.id;
@@ -142,7 +151,7 @@ class Ui {
     this.toast = { ...toast, text, more };
     if (more) {
       window.clearTimeout(this.timer);
-      this.timer = window.setTimeout(() => this.hush(), TWO_MS);
+      this.timer = window.setTimeout(() => this.expire(), TWO_MS);
     }
     this.emit();
   }
@@ -150,6 +159,21 @@ class Ui {
   /** Returns the number of the toast. */
   fail(text: string, again?: { label: string; run: () => void | Promise<unknown> }): number {
     return this.show({ text, alert: true, action: again }, ACTION_MS);
+  }
+  /** The time of the toast is up: it goes like `hush`, and fades out on the way. */
+  private expire(): void {
+    if (!this.toast) return;
+    this.unfade();
+    this.faded = this.toast;
+    this.fadeTimer = window.setTimeout(() => {
+      this.faded = null;
+      this.emit();
+    }, FADE_MS + 40);
+    this.hush();
+  }
+  private unfade(): void {
+    window.clearTimeout(this.fadeTimer);
+    this.faded = null;
   }
   hush(): void {
     window.clearTimeout(this.timer);

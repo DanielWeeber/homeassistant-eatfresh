@@ -46,7 +46,7 @@ const de = {
   servings_unit: "Port.",
 
   // what went wrong
-  err_store: "Rezepte, Wochenplan und Einkaufsliste sind gerade nicht erreichbar.",
+  err_store: "Rezepte und Listen sind gerade nicht erreichbar.",
   err_auth: "EatFresh ist abgemeldet. Melde es in den Einstellungen von Home Assistant neu an.",
   err_source: "Die Rezeptseite antwortet gerade nicht.",
   err_blocked: "Die Rezeptseite lässt gerade keine Abrufe zu. Versuch es später noch einmal.",
@@ -613,31 +613,6 @@ const de = {
   picnic_code_cart_unreadable: "EatFresh konnte den Picnic-Warenkorb nicht lesen und hat nichts geändert. Versuch es später noch einmal.",
   picnic_code_cart_changed: "Im Picnic-Warenkorb liegen weniger Stücke davon, als EatFresh hineingelegt hat. EatFresh hat nichts herausgenommen. Sieh in der Picnic-App nach.",
   picnic_code_maybe_no_undo: "Bei „Vielleicht im Warenkorb“ nimmt EatFresh nichts heraus. Sieh in der Picnic-App nach und nimm es dort heraus.",
-
-  // Kept only because README.md still quotes the panel before 1.0.0 (tests/test_readme_texts.py).
-  // Nothing in the interface reads them. They go when the README describes the new interface.
-  readme_sugg_plan: "In den Wochenplan",
-  readme_sugg_save: "Zur Sammlung",
-  readme_sugg_more: "Andere Vorschläge",
-  readme_auto_saved: "In der Sammlung gespeichert.",
-  readme_auto_existing: "Lag schon in der Sammlung.",
-  readme_show_hidden: "Ausgeblendete anzeigen",
-  readme_unhide: "Wieder einblenden",
-  readme_miss_forget: "Aus Rezept entfernen",
-  readme_week_to_shopping: "Zutaten der Woche auf die Einkaufsliste",
-  readme_plan_servings_listed: "Die Woche steht schon auf der Einkaufsliste. Die Liste ändert sich dadurch nicht.",
-  readme_move_item: "Auf anderen Tag …",
-  readme_note_delete: "Löschen",
-  readme_shop_dept_change: "Kategorie ändern",
-  readme_shop_done_hint: "verschwindet nach {n} Tagen",
-  readme_shop_uncheck: "Zurück auf die Liste",
-  readme_shop_show_skipped: "Ausgenommene anzeigen",
-  readme_shop_in_cart_title: "Im Warenkorb",
-  readme_shop_pick_small: "Kleinere Packung wählen",
-  readme_shop_small_remove: "Kleinere Packung entfernen",
-  readme_link_open: "Rezept-Link",
-  readme_link_title: "Rezept-Link einfügen",
-  readme_shop_send: "In den Picnic-Warenkorb",
 } as const;
 
 export type TextKey = keyof typeof de;
@@ -676,7 +651,7 @@ const en: Record<TextKey, string> = {
   servings_unit: "serv.",
 
   // what went wrong
-  err_store: "Recipes, week plan and shopping list cannot be reached right now.",
+  err_store: "Recipes and lists cannot be reached right now.",
   err_auth: "EatFresh is signed out. Sign it in again in the settings of Home Assistant.",
   err_source: "The recipe site does not answer right now.",
   err_blocked: "The recipe site allows no requests right now. Try again later.",
@@ -1242,31 +1217,6 @@ const en: Record<TextKey, string> = {
   picnic_code_cart_unreadable: "EatFresh could not read the Picnic cart and changed nothing. Try again later.",
   picnic_code_cart_changed: "The Picnic cart has fewer pieces of it than EatFresh put in. EatFresh took nothing out. Check the Picnic app.",
   picnic_code_maybe_no_undo: "For “maybe in the cart” EatFresh takes nothing out. Check the Picnic app and take it out there.",
-
-  // Kept only because README.md still quotes the panel before 1.0.0 (tests/test_readme_texts.py).
-  // Nothing in the interface reads them. They go when the README describes the new interface.
-  readme_sugg_plan: "Add to week plan",
-  readme_sugg_save: "Add to collection",
-  readme_sugg_more: "Other ideas",
-  readme_auto_saved: "Saved to your collection.",
-  readme_auto_existing: "Was already in your collection.",
-  readme_show_hidden: "Show hidden",
-  readme_unhide: "Show again",
-  readme_miss_forget: "Remove from recipe",
-  readme_week_to_shopping: "Add the week’s ingredients to the shopping list",
-  readme_plan_servings_listed: "The week is already on the shopping list. The list does not change.",
-  readme_move_item: "Move to another day …",
-  readme_note_delete: "Delete",
-  readme_shop_dept_change: "Change category",
-  readme_shop_done_hint: "goes away after {n} days",
-  readme_shop_uncheck: "Back on the list",
-  readme_shop_show_skipped: "Show excluded",
-  readme_shop_in_cart_title: "In the cart",
-  readme_shop_pick_small: "Choose smaller package",
-  readme_shop_small_remove: "Remove smaller package",
-  readme_link_open: "Recipe link",
-  readme_link_title: "Paste a recipe link",
-  readme_shop_send: "Add to Picnic cart",
 };
 
 const TEXTS: Record<Lang, Record<TextKey, string>> = { de, en };

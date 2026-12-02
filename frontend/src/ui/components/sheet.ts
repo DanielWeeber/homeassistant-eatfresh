@@ -1,6 +1,7 @@
-import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { property, query } from "lit/decorators.js";
 import { shell } from "../app/shell";
+import { moving } from "../app/ui";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../../i18n";
@@ -10,6 +11,10 @@ import { element } from "../define";
  * A sheet: a card that comes up from the bottom on a phone and sits in the middle on wider panels.
  * The browser's top layer would cover the sidebar of Home Assistant, so the dialog opens in place, inside the
  * panel, with its own scrim; Escape closes it, and the page behind it is inert (see app.ts).
+ *
+ * Closing asks the frame ("closed"); the page is free again at once. The frame then keeps the sheet a moment longer
+ * with `leaving` set: it fades and drops a little (0.15s), takes no input, and says "gone" when it is done. Under
+ * reduced motion the frame drops it at once.
  */
 @element("efa-sheet")
 export class EfaSheet extends LitElement {
@@ -18,7 +23,10 @@ export class EfaSheet extends LitElement {
   @property({ type: Boolean, reflect: true }) wide = false;
   /** Colour of the top edge: "senf" for notes, the green of the field otherwise. */
   @property({ reflect: true }) edge = "";
+  /** Closed already: only its exit still runs (set by the frame). */
+  @property({ type: Boolean, reflect: true }) leaving = false;
   @query("dialog") private dlg!: HTMLDialogElement;
+  private exitTimer = 0;
 
   static styles = [
     base,
@@ -54,6 +62,16 @@ export class EfaSheet extends LitElement {
         z-index: 49;
         background: var(--ef-scrim);
         animation: fade 0.24s;
+      }
+      /* the exit: faster than the entry, accelerating, sheet and scrim on one clock */
+      :host([leaving]) dialog[open] {
+        animation: down 0.15s cubic-bezier(0.4, 0, 1, 1) forwards;
+      }
+      :host([leaving]) .scrim {
+        animation: fade-out 0.15s cubic-bezier(0.4, 0, 1, 1) forwards;
+      }
+      :host([leaving]) {
+        pointer-events: none;
       }
       dialog:focus {
         outline: none;
@@ -110,6 +128,17 @@ export class EfaSheet extends LitElement {
           opacity: 0;
         }
       }
+      @keyframes down {
+        to {
+          transform: translateY(16px);
+          opacity: 0;
+        }
+      }
+      @keyframes fade-out {
+        to {
+          opacity: 0;
+        }
+      }
     `,
   ];
 
@@ -123,30 +152,56 @@ export class EfaSheet extends LitElement {
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.clearTimeout(this.exitTimer);
     window.removeEventListener("keydown", this.onKey);
     shell.lockScroll(false);
   }
+
+  protected updated(changed: PropertyValues<this>): void {
+    if (!changed.has("leaving") || !this.leaving) return;
+    window.removeEventListener("keydown", this.onKey);
+    shell.lockScroll(false);
+    this.inert = true;
+    // The exit ends with its animation; the timer stands in should no animation run (a hidden tab, no motion).
+    this.exitTimer = window.setTimeout(() => this.gone(), moving() ? 260 : 0);
+  }
+  private gone = (): void => {
+    window.clearTimeout(this.exitTimer);
+    this.dispatchEvent(new CustomEvent("gone"));
+  };
+  private onExitEnd(e: AnimationEvent): void {
+    if (this.leaving && e.animationName === "down") this.gone();
+  }
+  /** Asks the frame to close the sheet. */
+  private close(): void {
+    if (!this.leaving) this.dispatchEvent(new CustomEvent("closed"));
+  }
   private onKey = (e: KeyboardEvent): void => {
-    if (e.key === "Escape" && this.dlg.open) {
+    // Escape in a dialog of Home Assistant above the panel (its search, a more-info dialog) belongs to that dialog:
+    // the sheet closes only for a key pressed in the panel or with the focus on the page itself.
+    const from = e.composedPath()[0];
+    const here = from === document.body || from === document.documentElement || from === document || from === window || (!!shell.host && e.composedPath().includes(shell.host));
+    if (e.key === "Escape" && this.dlg.open && here) {
       e.preventDefault();
-      this.dlg.close();
+      this.close();
     }
   };
 
+  /** The dialog was closed some other way than through the frame. */
   private closed(): void {
     shell.lockScroll(false);
-    this.dispatchEvent(new CustomEvent("closed"));
+    this.close();
   }
 
   render(): TemplateResult {
-    return html`<div class="scrim" @click=${() => this.dlg.close()}></div>
-      <dialog aria-label=${this.heading} aria-modal="true" tabindex="-1" @close=${this.closed}>
+    return html`<div class="scrim" @click=${() => this.close()}></div>
+      <dialog aria-label=${this.heading} aria-modal="true" tabindex="-1" @close=${this.closed} @animationend=${this.onExitEnd}>
         <header>
           <div class="titles">
             <h2>${this.heading}</h2>
             ${this.sub ? html`<p class="sub">${this.sub}</p>` : nothing}
           </div>
-          <button class="icon-btn" aria-label=${t("close")} @click=${() => this.dlg.close()}>${icon("x")}</button>
+          <button class="icon-btn" aria-label=${t("close")} @click=${() => this.close()}>${icon("x")}</button>
         </header>
         <div class="body"><slot></slot></div>
       </dialog>`;

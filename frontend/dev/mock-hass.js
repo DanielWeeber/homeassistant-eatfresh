@@ -738,6 +738,11 @@ export function createMock(params = new URLSearchParams(location.search), seed =
     }
     return `${a}, ${b}`;
   };
+  /**
+   * An entry that comes back (undo, "back on the list") stands where it stood: the store gives the list in its own
+   * order (by name), so a returning entry is not at the end. This list is not sorted by name; its old place stands in.
+   */
+  const putBack = (entry, place) => shopping.splice(Math.min(place ?? shopping.length, shopping.length), 0, entry);
   /** Puts something on the list the way a transfer of a recipe does: the same name adds up, the origin is noted. */
   const putOnList = (name, description, from = null, free = false) => {
     let it = shopping.find((i) => lc(i.name) === lc(name));
@@ -1659,10 +1664,11 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       const it = onListOrFail(item_id);
       elsewhere(it);
       if (expect != null && expect !== it.description) throw changed(it.description);
-      shopping.splice(shopping.indexOf(it), 1);
+      const place = shopping.indexOf(it);
+      shopping.splice(place, 1);
       const sent = picnicSent.get(item_id) ?? null;
       picnicSent.delete(item_id);
-      return { item_id, undo_token: undoToken({ kind: "remove", id: item_id, entry: structuredClone(it), sent }) };
+      return { item_id, undo_token: undoToken({ kind: "remove", id: item_id, entry: structuredClone(it), sent, place }) };
     },
     "eatfresh/shopping/undo": ({ undo_token }) => {
       check("shop_undo");
@@ -1672,7 +1678,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       if (u.kind === "remove") {
         u.used = true;
         if (it) it.description = it.description && u.entry.description ? addUp(it.description, u.entry.description) : it.description || u.entry.description;
-        else shopping.push(structuredClone(u.entry));
+        else putBack(structuredClone(u.entry), u.place);
         if (u.sent) picnicSent.set(u.id, u.sent);
         return { kind: "remove", item: shopItem(shopping.find((i) => i.item_id === u.id)) };
       }
@@ -1696,8 +1702,9 @@ export function createMock(params = new URLSearchParams(location.search), seed =
     "eatfresh/shopping/check": ({ item_id }) => {
       check("shop_check");
       const it = onListOrFail(item_id);
-      shopping.splice(shopping.indexOf(it), 1);
-      shopDone.set(item_id, { item_id, name: it.name, description: it.description, department: aisleOf(it.name), at: new Date().toISOString(), entry: structuredClone(it) });
+      const place = shopping.indexOf(it);
+      shopping.splice(place, 1);
+      shopDone.set(item_id, { item_id, name: it.name, description: it.description, department: aisleOf(it.name), at: new Date().toISOString(), entry: structuredClone(it), place });
       return {};
     },
     "eatfresh/shopping/uncheck": ({ item_id }) => {
@@ -1707,7 +1714,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       shopDone.delete(item_id);
       const it = shopping.find((i) => lc(i.name) === lc(d.name));
       if (it) it.description = it.description && d.description ? addUp(it.description, d.description) : it.description || d.description;
-      else shopping.push(structuredClone(d.entry));
+      else putBack(structuredClone(d.entry), d.place);
       return {};
     },
     "eatfresh/shopping/set_department": ({ item_id, name, department }) => {

@@ -3,12 +3,12 @@ import { state } from "lit/decorators.js";
 import type { WsShopDone, WsShopGroup, WsShopItem, WsShopping } from "../api/types";
 import { whenText } from "../app/actions";
 import { titleParts } from "../app/format";
-import { picnic } from "../app/picnic";
+import { picnic, qtyText } from "../app/picnic";
 import { link } from "../app/router";
 import { shell } from "../app/shell";
 import { addText, cartUndo, checkItem, chooseBuyer, listFailure, notInCart, recipesOf, requestId, someNames, uncheckItem } from "../app/shop-actions";
 import { Watch, aisleName, inCart, store } from "../app/store";
-import { ui } from "../app/ui";
+import { moving, ui } from "../app/ui";
 import { failureCard, waiting } from "../components/blocks";
 import "../components/clamp";
 import "../components/controls";
@@ -25,7 +25,13 @@ const memo: { mode: Mode; done: boolean } = { mode: "laden", done: false };
 /** How far a pull at the top of the list has to go before it reloads. */
 const PULL_PX = 72;
 const lower = (s: string): string => s.trim().toLocaleLowerCase();
-const moving = (): boolean => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** A ticked row stands filled and struck through this long before it goes (also under reduced motion). */
+const HOLD_MS = 200;
+/** Then it folds shut (not under reduced motion); an entry put back opens the same way. */
+const FOLD_MS = 160;
+const FOLD_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** An entry put back on the list is marked this long. */
+const BACK_MS = 600;
 
 /**
  * One line of the list: tick box, name, amount, small photos of its recipes, and the button for its menu. The lines
@@ -55,6 +61,21 @@ const rowCss = css`
     --gap: 10px;
     min-height: 48px;
     padding: 2px 0;
+  }
+  /* A row with a line below the name keeps the air of a system row; its menu stands on the line of the name. */
+  .phone .item:has(.sub) {
+    padding: 8px 0 6px;
+  }
+  .phone .rows > li:has(.sub) {
+    align-items: flex-start;
+  }
+  /* an entry just put back on the list: marked for a moment, then the mark fades */
+  .rows > li {
+    transition: background-color 0.4s;
+  }
+  .rows > li.back {
+    background: var(--ef-card-2);
+    transition: none;
   }
   .item > .box {
     grid-row: 1;
@@ -162,6 +183,13 @@ export class ViewShopping extends LitElement {
   @state() private showDone = memo.done;
   /** Ticked a moment ago: shown ticked before it moves to "Erledigt". */
   @state() private leaving = new Set<number>();
+  /** Rows folding shut: the rows below move under the finger, so the list takes no tick meanwhile. */
+  private folding = 0;
+  /** The entry just put back on the list (marked for a moment). */
+  @state() private back: number | null = null;
+  private backSeen = store.shopBack?.n ?? 0;
+  private backTimer = 0;
+  private grow = false;
   /** How far the list is pulled down at its top (touch). */
   @state() private pull = 0;
   @state() private reloading = false;
@@ -187,13 +215,30 @@ export class ViewShopping extends LitElement {
     super.disconnectedCallback();
     this.stopWatch?.();
     window.clearTimeout(this.blurTimer);
+    window.clearTimeout(this.backTimer);
     this.removeEventListener("touchstart", this.onTouchStart);
     this.removeEventListener("touchmove", this.onTouchMove);
     this.removeEventListener("touchend", this.onTouchEnd);
     this.removeEventListener("touchcancel", this.onTouchEnd);
   }
 
+  protected willUpdate(): void {
+    const b = store.shopBack;
+    if (b && b.n !== this.backSeen) {
+      this.backSeen = b.n;
+      this.back = b.id;
+      this.grow = moving();
+      window.clearTimeout(this.backTimer);
+      this.backTimer = window.setTimeout(() => (this.back = null), BACK_MS);
+    }
+  }
+
   protected updated(): void {
+    if (this.grow) {
+      this.grow = false;
+      const li = this.renderRoot.querySelector<HTMLElement>(".rows > li.back");
+      if (li) this.fold(li, false);
+    }
     const panel = this.renderRoot.querySelector(".panel");
     if (panel !== this.panelEl) {
       this.panelEl = panel;
@@ -285,22 +330,47 @@ export class ViewShopping extends LitElement {
       });
   }
 
+  /**
+   * A row folds shut (`shut`) or opens (an entry put back). The row element is reused by the next entry once the
+   * list has changed, so a fold that stays shut is taken off only after that render. The 1px rule on top of the row
+   * stays (a border between 0 and 1px is drawn as 1px, so it cannot fold away smoothly); a margin of -1px takes its
+   * place back, so a shut row adds nothing to the list and the rows below do not step when it is removed.
+   */
+  private fold(li: HTMLElement, shut: boolean): Animation {
+    const h = li.getBoundingClientRect().height;
+    const open = { height: `${h}px`, opacity: 1, marginBottom: "0px" };
+    const closed = { height: "0px", opacity: 0, marginBottom: "-1px" };
+    li.style.overflow = "hidden";
+    const anim = li.animate(shut ? [open, closed] : [closed, open], { duration: FOLD_MS, easing: FOLD_EASE, fill: shut ? "forwards" : "none" });
+    if (!shut) void anim.finished.then(() => li.style.removeProperty("overflow"), () => li.style.removeProperty("overflow"));
+    return anim;
+  }
+
   private check(item: WsShopItem): void {
-    if (this.leaving.has(item.item_id) || store.shopPending(item.item_id)) return;
+    if (this.leaving.has(item.item_id) || this.folding || store.shopPending(item.item_id)) return;
     const refocus = this.keepFocus(item.item_id, ".cols [role=checkbox]", "#shop-add");
-    if (!moving()) {
-      checkItem(item);
-      refocus();
-      return;
-    }
+    // The row stands ticked for a moment (also under reduced motion: that is no movement), then folds shut.
     this.leaving = new Set(this.leaving).add(item.item_id);
     window.setTimeout(() => {
-      checkItem(item);
-      const next = new Set(this.leaving);
-      next.delete(item.item_id);
-      this.leaving = next;
-      refocus();
-    }, 320);
+      const li = moving() ? this.renderRoot.querySelector<HTMLElement>(`[role=checkbox][data-id="${item.item_id}"]`)?.closest("li") : null;
+      const anim = li ? this.fold(li, true) : null;
+      if (anim) this.folding += 1;
+      const gone = (): void => {
+        checkItem(item);
+        const next = new Set(this.leaving);
+        next.delete(item.item_id);
+        this.leaving = next;
+        refocus();
+        if (!anim || !li) return;
+        void this.updateComplete.then(() => {
+          anim.cancel();
+          li.style.removeProperty("overflow");
+          this.folding -= 1;
+        });
+      };
+      if (anim) void anim.finished.then(gone, gone);
+      else gone();
+    }, HOLD_MS);
   }
 
   private uncheck(entry: WsShopDone): void {
@@ -708,15 +778,17 @@ export class ViewShopping extends LitElement {
           .slice(0, 2);
     const subs = [
       item.sent_uncertain ? t("shop_maybe_short") : "",
-      item.cart_hint ? t("shop_cart_hint", { qty: item.cart_hint }) : "",
+      item.cart_hint ? t("shop_cart_hint", { qty: qtyText(item.cart_hint) }) : "",
       by ? this.alsoFor(item) : "",
     ].filter(Boolean);
-    const label = item.description ? `${item.name}, ${item.description}` : item.name;
-    return html`<li>
+    // The amount as a cook reads it ("320 g", "4 Zehen"), as in Picnic; the field of the sheet keeps the text of the list.
+    const qty = item.description ? qtyText(item.description) : "";
+    const label = qty ? `${item.name}, ${qty}` : item.name;
+    return html`<li class=${this.back === item.item_id ? "back" : ""}>
       <button class="item ${on ? "on" : ""}" role="checkbox" data-id=${item.item_id} aria-checked=${on ? "true" : "false"} aria-label=${label} aria-disabled=${busy ? "true" : "false"} @click=${() => this.check(item)}>
         <span class="box">${on ? icon("check", "s") : nothing}</span>
         <span class="txt"><span class="name">${item.name}</span>${subs.map((s) => html`<span class="sub">${s}</span>`)}</span>
-        ${item.description ? html`<span class="qty">${item.description}</span>` : nothing}
+        ${qty ? html`<span class="qty">${qty}</span>` : nothing}
         ${photos.length ? html`<span class="from" aria-hidden="true">${photos.map((c) => html`<efa-photo .photo=${c!.photo} ratio="1 / 1" sizes="28px" label=${c!.name}></efa-photo>`)}</span>` : nothing}
       </button>
       <button class="icon-btn" aria-label=${t("shop_more_about", { name: item.name })} aria-haspopup="dialog" @click=${() => ui.openSheet({ kind: "shop-item", id: item.item_id })}>${icon("kebab")}</button>
@@ -799,7 +871,7 @@ export class ViewShopping extends LitElement {
         ${sure.map(
           (i) => html`<li>
             <span class="txt"><span class="name">${i.name}</span></span>
-            ${i.description ? html`<span class="qty">${i.description}</span>` : nothing}
+            ${i.description ? html`<span class="qty">${qtyText(i.description)}</span>` : nothing}
             <button class="btn quiet small" aria-label=${t("shop_cart_undo", { name: i.name })} ?disabled=${store.shopPending(i.item_id)} @click=${() => cartUndo(i)}>${t("undo")}</button>
           </li>`,
         )}
@@ -829,7 +901,7 @@ export class ViewShopping extends LitElement {
                   <button class="item on" role="checkbox" data-id=${d.item_id} aria-checked="true" aria-label=${t("shop_back_on_list", { name: d.name })} ?disabled=${store.shopPending(d.item_id)} @click=${() => this.uncheck(d)}>
                     <span class="box">${icon("check", "s")}</span>
                     <span class="txt"><span class="name">${d.name}</span></span>
-                    ${d.description ? html`<span class="qty">${d.description}</span>` : nothing}
+                    ${d.description ? html`<span class="qty">${qtyText(d.description)}</span>` : nothing}
                   </button>
                 </li>`,
               )}

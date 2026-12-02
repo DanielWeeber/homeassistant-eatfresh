@@ -101,10 +101,13 @@ export class ViewCook extends LitElement {
         height: 14px;
         border-radius: 5px 5px 0 0;
         background: var(--ef-tab);
-        transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s;
+        /* Form carries the change: the tick that comes up is red at once and only grows; only the tick that is done
+           changes its colour (red to done). */
+        transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       }
       .tick.done {
         background: var(--ef-tab-done);
+        transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s;
       }
       .tick.todo {
         background: transparent;

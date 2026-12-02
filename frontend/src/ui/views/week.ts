@@ -62,6 +62,11 @@ export class ViewWeek extends LitElement {
         flex: none;
         width: 160px;
       }
+      /* on the phone the week tabs carry a count under the name: the plates take their height */
+      .phone .tabs.wait {
+        --tab-h: 52px;
+        --tab-on-h: 62px;
+      }
       /* no tab is chosen yet (the first read is on its way, or failed): nothing is opened, so no red edge */
       .panel.bare {
         border-top: 0;
@@ -254,10 +259,11 @@ export class ViewWeek extends LitElement {
       .desk .day .entry-text .t3 {
         font-size: 17px;
       }
+      /* time over servings in every one of the seven cards, so each card has the same foot */
       .desk .day .entry-text .facts {
         display: flex;
-        flex-wrap: wrap;
-        align-content: center;
+        flex-direction: column;
+        justify-content: center;
         gap: 0 8px;
         min-height: 44px;
         margin-top: auto;
@@ -453,7 +459,30 @@ export class ViewWeek extends LitElement {
         padding: 0 8px;
       }
 
-      /* while a week is on its way */
+      /* while a week is on its way: the summary as a plate of its own lines, then the days */
+      .state.wait .stub {
+        display: inline-block;
+        width: 55%;
+        height: 0.8em;
+        vertical-align: middle;
+      }
+      .state.wait .stub.short {
+        width: 30%;
+      }
+      /* the line of facts lays out its parts as flex items: each plate keeps the height of a line of text */
+      .state.wait .meta .stub {
+        margin-block: calc((1.35em - 0.8em) / 2);
+      }
+      .state.wait .stub.long {
+        width: 75%;
+      }
+      /* the summary wraps to three lines on the phone (dates, then what is missing); on wide screens its main
+         button stands beside it */
+      .state.wait .stub.btn-place {
+        width: 240px;
+        height: 56px;
+        border-radius: 10px;
+      }
       .days .skel {
         min-height: 96px;
       }
@@ -648,6 +677,13 @@ export class ViewWeek extends LitElement {
         : weekState === "error"
           ? failureCard(store.weekFailure(monday), "week_failed", () => (monday === first ? store.retry() : store.retryWeek(monday)))
           : html`${waiting()}
+              <div class="card state wait" aria-hidden="true">
+                <div class="txt">
+                  <p class="t3"><span class="skel stub"></span></p>
+                  <p class="meta"><span class="skel stub short"></span>${ui.layout === "phone" ? html`<span class="skel stub long"></span><span class="skel stub"></span>` : nothing}</p>
+                </div>
+                ${ui.navTop ? html`<span class="skel stub btn-place"></span>` : nothing}
+              </div>
               <div class="days" aria-hidden="true">${Array.from({ length: 7 }, () => html`<div class="skel"></div>`)}</div>`;
     return html`<div class="page ${ui.layout} ${ui.navTop ? "top" : ""}" style=${inBar ? "--ef-bar-h: 81px" : ""}>
       <header class="field">
@@ -665,7 +701,7 @@ export class ViewWeek extends LitElement {
         </div>
       </header>
       <div class="body">
-        <div class="panel ${tabs ? "" : "bare"}" role="tabpanel" aria-label="${names[mondays.indexOf(monday)]}, ${weekRange(monday)}" aria-busy=${weekState === "loading" || weekState === "idle" ? "true" : "false"}>${panel}</div>
+        <div class="panel ${tabs || weekState === "loading" || weekState === "idle" ? "" : "bare"}" role="tabpanel" aria-label="${names[mondays.indexOf(monday)]}, ${weekRange(monday)}" aria-busy=${weekState === "loading" || weekState === "idle" ? "true" : "false"}>${panel}</div>
       </div>
       ${inBar ? html`<div class="bar"><button class="btn primary block" @click=${put}>${t("to_list")}</button></div>` : nothing}
     </div>`;

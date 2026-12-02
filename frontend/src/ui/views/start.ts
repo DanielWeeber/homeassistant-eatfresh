@@ -13,9 +13,15 @@ import { base, controls, surface } from "../styles";
 import { t, tn } from "../../i18n";
 import { element } from "../define";
 
+/** Today's tab has risen once since the page loaded: later visits of Start show it at its height at once. */
+let risen = false;
+
 /** Start: what is for dinner today, how the week stands, what is left to buy, and ideas. */
 @element("efa-view-start")
 export class ViewStart extends LitElement {
+  /** This view shows the one entrance of today's tab. */
+  private rise = false;
+
   constructor() {
     super();
     new Watch(this, store, ui);
@@ -39,8 +45,8 @@ export class ViewStart extends LitElement {
       .desk .days {
         margin-top: 22px;
       }
-      /* One-time entrance: today's tab grows to its full height. */
-      .days .tab.on {
+      /* One-time entrance: today's tab grows to its full height, the first time Start shows after the page loaded. */
+      .days.rise .tab.on {
         animation: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
       }
       @keyframes rise {
@@ -419,6 +425,13 @@ export class ViewStart extends LitElement {
     </div>`;
   }
 
+  protected willUpdate(): void {
+    if (!risen && store.boardState() === "ready") {
+      risen = true;
+      this.rise = true;
+    }
+  }
+
   render(): TemplateResult {
     const state = store.boardState();
     const ready = state === "ready";
@@ -432,7 +445,7 @@ export class ViewStart extends LitElement {
             ${ready ? html`<a class="status" href=${link({ name: "woche" })}>${t("start_planned", { n: store.plannedDays(monday) })} ${icon("right", "s")}</a>` : nothing}
           </div>
           ${ready
-            ? html`<nav class="tabs days" aria-label=${t("start_week")}>${store.week(monday).map((d) => this.tab(d, today, ui.layout === "desk"))}</nav>`
+            ? html`<nav class="tabs days ${this.rise ? "rise" : ""}" aria-label=${t("start_week")}>${store.week(monday).map((d) => this.tab(d, today, ui.layout === "desk"))}</nav>`
             : html`<div class="tabs days" aria-hidden="true">${state === "error" ? nothing : Array.from({ length: 7 }, () => html`<span class="tab wait"></span>`)}</div>`}
         </div>
       </header>

@@ -54,7 +54,7 @@
     "step": {
       "init": {
         "title": "Recipe sources and meal plan",
-        "description": "Choose the websites EatFresh searches. Pasting a recipe link always works. EatFresh only loads a page when you search or open a recipe.\n\nChefkoch is off by default. Its terms of use (section 5.1) restrict automated access. If you turn Chefkoch on, you use it at your own risk and responsibility.\n\nEatFresh fetches the KitchenOwl meal plan at the interval below and after every change made in EatFresh.\n\nA recipe of the collection opens with the default servings below.\n\nEatFresh sorts the shopping list into categories. With the switch below it also writes the category into KitchenOwl, for items that have none and when you move an entry yourself. A category an item already has is never changed by itself.",
+        "description": "Choose the websites EatFresh searches. “Paste a link” always works. EatFresh only loads a page when you search or open a recipe.\n\nChefkoch is off by default. Its terms of use (section 5.1) restrict automated access. If you turn Chefkoch on, you use it at your own risk and responsibility.\n\nEatFresh fetches the KitchenOwl meal plan at the interval below and after every change made in EatFresh.\n\nA recipe from the cookbook opens with the default servings below.\n\nEatFresh sorts the shopping list into categories. With the switch below it also writes the category into KitchenOwl, for items that have none and when you move an entry yourself. A category an item already has is never changed by itself.",
         "data": {
           "sources": "Active sources",
           "accept_chefkoch_terms": "I have read the Chefkoch terms (section 5.1) and use Chefkoch at my own responsibility",
@@ -65,7 +65,7 @@
         "data_description": {
           "accept_chefkoch_terms": "Required only if Chefkoch is selected.",
           "planner_interval": "How often EatFresh fetches the meal plan for the calendar, the sensor and the cards (1 to 60 minutes). Each fetch is one request to KitchenOwl.",
-          "default_servings": "A recipe of the collection opens with this many servings. Ingredients and the shopping list are scaled to it.",
+          "default_servings": "A recipe from the cookbook opens with this many servings. Ingredients and the shopping list are scaled to it.",
           "write_categories": "Off: EatFresh sorts the list only for itself and changes no category in KitchenOwl."
         }
       }

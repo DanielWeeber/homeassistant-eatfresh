@@ -66,6 +66,9 @@ export class SheetLink extends LitElement {
   ];
 
   firstUpdated(): void {
+    // An address handed over (the old path "link/<address>") stands in the field; nothing is fetched yet.
+    const spec = ui.sheet;
+    if (spec?.kind === "link" && spec.url && this.input) this.input.value = spec.url;
     setTimeout(() => this.input?.focus(), 0);
   }
 
