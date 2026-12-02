@@ -3111,7 +3111,9 @@ class EatFreshData:
         same ``DELETE`` as ticking off; the item and every recipe stay. Not
         remembered under "Done". The mark of the Picnic cart, the exact pack
         count and the origin of the entry go into the undo mark (the cart at
-        Picnic stays as it is; Picnic is never called).
+        Picnic stays as it is; Picnic is never called). The undo mark is
+        made before the store is saved; if only saving fails, the answer is
+        still the usual one with its ``undo_token`` (stage 4).
         """
         async with self._shop_writing():
             rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
@@ -3127,7 +3129,8 @@ class EatFreshData:
             origin = self.store.async_pop_shop_origin(item_id)
             self.store.async_remove_picnic_sent(item_id)
             self.store.async_remove_list_exact(item_id)
-            await self.store.async_save_now()
+            # The undo mark comes before saving: the entry is off the list
+            # already, so a failed save must not leave it without a way back.
             token = self.shop_undo.add(
                 shop_memory.ShopUndo(
                     kind="remove",
@@ -3140,6 +3143,13 @@ class EatFreshData:
                     exact=dict(exact) if exact is not None else None,
                 )
             )
+            try:
+                await self.store.async_save_now()
+            except Exception:
+                # Written already: the answer is the usual one with its undo
+                # mark. The changes stay in memory and go to disk with the
+                # next save.
+                _LOGGER.exception("Saving after taking an entry off the list failed")
             return {"item_id": item_id, "undo_token": token}
 
     async def async_shopping_undo(  # noqa: PLR0912, PLR0915

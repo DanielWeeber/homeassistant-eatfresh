@@ -158,3 +158,29 @@ def test_check_name() -> None:
     assert check_name("a" * 128)
     assert not check_name("a" * 129)
     assert not check_name("")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # "Type <number>" and "Typ <number>" are part of the name, never an
+        # amount (any case).
+        ("Mehl Type 405", ("Mehl Type 405", "")),
+        ("Roggenmehl Typ 1150", ("Roggenmehl Typ 1150", "")),
+        ("mehl TYPE 550", ("mehl TYPE 550", "")),
+        ("Weizenmehl typ 405", ("Weizenmehl typ 405", "")),
+        # An amount around it still reads as the amount.
+        ("Mehl Type 405 1 kg", ("Mehl Type 405", "1kg")),
+        ("1 kg Mehl Type 405", ("Mehl Type 405", "1kg")),
+        ("Mehl Type 405, 2 kg", ("Mehl Type 405", "2kg")),
+        ("2x Mehl Type 405", ("Mehl Type 405", "2")),
+        ("Mehl Type 405 2x", ("Mehl Type 405", "2")),
+        # Other words before a number keep R1.
+        ("Mehl 405", ("Mehl", "405")),
+        ("Typen 3", ("Typen", "3")),
+    ],
+)
+def test_type_and_a_number_stay_in_the_name(
+    text: str, expected: tuple[str, str]
+) -> None:
+    assert parse_list_text(text) == expected

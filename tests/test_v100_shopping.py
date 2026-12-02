@@ -1692,3 +1692,125 @@ async def test_group_name_is_the_one_of_the_last_transfer(
     # Tomaten comes before Zwiebel on the list; Zwiebel has the old name only.
     assert [i["item_id"] for i in result["items"]] == [705, 702]
     assert result["groups"][0]["name"] == "Shakshuka mit Feta"
+
+
+# ----- stage 4: rests of the core review of stage 3 ----------------------------------
+
+
+async def test_transfer_with_before_none_after_a_bought_entry(
+    ws: WS, ko: FakeKO
+) -> None:
+    """N4: reading the list before a transfer fails after an entry was bought.
+
+    The transfer goes on and the new recipe is remembered. Without ``before``
+    EatFresh cannot see that the row is new, so the parts of the bought entry
+    stay as well (known rest N2, see the docstring of ``_remember_origin``).
+    """
+    await ws.call("eatfresh/shopping_list/add", kitchenowl_ids=[11])
+    await shop(ws)
+    assert (await ws.call("eatfresh/shopping/check", item_id=702))["success"]
+    await shop(ws)
+    ko.fail_next["list"] = KitchenOwlError("read failed")
+    msg = await ws.call("eatfresh/shopping_list/add", kitchenowl_ids=[12])
+    assert msg["success"], msg
+    assert "list" not in ko.fail_next  # the read before the transfer failed
+    assert ko.text(702) == "2"
+    parts = store_of(ws).shop_origin(702)["from"]
+    assert [p["recipe_id"] for p in parts] == [11, 12]
+    result = await shop(ws)
+    onion = item_of(result, 702)
+    assert [p["kitchenowl_id"] for p in onion["from"]] == [11, 12]
+    assert onion["free"] is False
+    assert item_of(result, 703)["group"] == "recipe:12"
+    # "Done" keeps the bought entry while the item is not on the list only.
+    assert result["done"] == []
+    assert store_of(ws).shop_done(702) is not None
+
+
+async def test_uncheck_of_a_bought_entry_after_its_new_row_was_removed(
+    ws: WS, ko: FakeKO, mock_client: MagicMock
+) -> None:
+    """N4: bought, back on the list by a transfer, removed (S14), then uncheck."""
+    await ws.call("eatfresh/shopping_list/add", kitchenowl_ids=[11])
+    await shop(ws)
+    assert (await ws.call("eatfresh/shopping/check", item_id=702))["success"]
+    await ws.call("eatfresh/shopping_list/add", kitchenowl_ids=[12])
+    assert ko.text(702) == "2"
+    msg = await ws.call(REMOVE, item_id=702, expect="2")
+    assert msg["success"], msg
+    assert ko.row(702) is None
+    result = await shop(ws)
+    assert [d["item_id"] for d in result["done"]] == [702]
+    mock_client.add_item_to_shoppinglist.reset_mock()
+    msg = await ws.call("eatfresh/shopping/uncheck", item_id=702)
+    assert msg["success"], msg
+    # The amount ticked off comes back, not the one of the removed row.
+    mock_client.add_item_to_shoppinglist.assert_awaited_once_with(
+        2, 702, "Zwiebel", "1"
+    )
+    assert ko.text(702) == "1"
+    assert store_of(ws).shop_done(702) is None
+    result = await shop(ws)
+    assert result["done"] == []
+    onion = item_of(result, 702)
+    assert onion["description"] == "1"
+    # The origin went with the removed row (into its undo mark); the
+    # entry back on the list has none (known rest N1).
+    assert onion["group"] == "free"
+    assert onion["free"] is True
+    # The undo of the remove still adds up its own text.
+    undo = await ws.call(UNDO, undo_token=msg_token(ws, 702))
+    assert undo["success"], undo
+    assert ko.text(702) == _merge("1", "2")
+
+
+def msg_token(ws: WS, item_id: int) -> str:
+    """The token of the one undo mark of an item (S14)."""
+    memory = ws.entry.runtime_data.shop_undo  # type: ignore[attr-defined]
+    tokens = [t for t, m in memory._marks.items() if m.item_id == item_id]
+    assert len(tokens) == 1
+    return tokens[0]
+
+
+async def test_tidy_true_while_the_lock_is_held_tidies_no_marks(
+    hass: HomeAssistant, ws: WS, ko: FakeKO
+) -> None:
+    """N4: a read with tidy true during a change of the list keeps the marks."""
+    await ws.call("eatfresh/shopping_list/add", kitchenowl_ids=[11])
+    store = store_of(ws)
+    store.async_set_picnic_sent(705, "s1", 1, description="400g")
+    store.async_set_shop_buyer("recipe:11", "picnic")
+    ko.rows = []  # another app emptied the list
+    data = ws.entry.runtime_data  # type: ignore[attr-defined]
+    async with data._shop_lock:
+        result = await data.async_shopping(hass, tidy=True)
+    assert result["items"] == []
+    assert store.picnic_sent(705) is not None
+    assert store.shop_origin(705) is not None
+    assert store.shop_origin(702) is not None
+    assert store.shop_buyer("recipe:11") == "picnic"
+    # The next read without the lock tidies them.
+    await shop(ws)
+    assert store.picnic_sent(705) is None
+    assert store.shop_origin(705) is None
+    assert store.shop_origin(702) is None
+
+
+async def test_remove_keeps_its_undo_mark_when_saving_fails(ws: WS, ko: FakeKO) -> None:
+    """Idea 3: the DELETE went through, saving the store after it failed."""
+    await ws.call("eatfresh/shopping_list/add", kitchenowl_ids=[11])
+    store = store_of(ws)
+    with patch.object(
+        store, "async_save_now", AsyncMock(side_effect=OSError("disk full"))
+    ):
+        msg = await ws.call(REMOVE, item_id=705, expect="400g")
+    # Written already: the answer is the usual one, with its undo mark.
+    assert msg["success"], msg
+    assert msg["result"]["item_id"] == 705
+    token = msg["result"]["undo_token"]
+    assert re.fullmatch(r"[0-9a-f]{32}", token)
+    assert ko.row(705) is None
+    undo = await ws.call(UNDO, undo_token=token)
+    assert undo["success"], undo
+    assert ko.text(705) == "400g"
+    assert store.shop_origin(705)["from"][0]["recipe_id"] == 11
