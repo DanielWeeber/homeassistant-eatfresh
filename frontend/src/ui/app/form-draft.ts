@@ -2,9 +2,10 @@
  * Unsaved input of a recipe form, kept in the sessionStorage of the browser while the form is open. It brings
  * back what was typed when the panel was left by a way the form cannot ask on (the sidebar of Home Assistant, a
  * reload, another language). Only the text of the fields is kept: no photo, no picture data, no token; that a
- * photo was chosen or taken out is kept as yes or no. A new recipe also keeps the random number of its saving and
- * what its first try sent (without the photo), so that saving again after the input came back never creates a
- * second recipe. Nothing of it goes to the core or anywhere else.
+ * photo was chosen or taken out is kept as yes or no. From its first try to save on, a new recipe also keeps the
+ * random number of that saving and what the first try sent (without the photo): saving again after the input came
+ * back does not create a second recipe while the core still knows the number. Nothing of it goes to the core or
+ * anywhere else.
  *
  * Every read and write may fail (storage blocked or full, a private window): the form then works without it.
  */
@@ -30,16 +31,19 @@ export interface StoredDraft {
   /** "Rezept ändern": the revision and the fields the input was made on. */
   revision?: string;
   base?: Fields;
-  /** "Neues Rezept": the request_id of its saving (a random value of the browser, not an access). */
+  /**
+   * "Neues Rezept", only from its first try to save on and only together with firstSent: the request_id of that
+   * saving (a random value of the browser, not an access). A number never sent is not kept.
+   */
   request?: string;
-  /** "Neues Rezept": what the first try sent, without the photo, as the form compares it; absent before a try. */
+  /** "Neues Rezept", only together with request: what the first try sent, without the photo, as the form compares it. */
   firstSent?: string;
 }
 
-/** The saving of a new recipe: its request_id, and what its first try sent (null: no try yet). */
+/** The saving of a new recipe after its first try: its request_id and what that first try sent. */
 export interface CreateSave {
   request: string;
-  firstSent: string | null;
+  firstSent: string;
 }
 
 /** The key of a form: one per user of Home Assistant and per recipe ("neu" for a new one). */
@@ -76,9 +80,11 @@ function valid(v: unknown): v is StoredDraft {
   if (typeof d.photoNew !== "boolean" || typeof d.photoGone !== "boolean") return false;
   if (d.revision !== undefined && !isText(d.revision)) return false;
   if (d.base !== undefined && !validBase(d.base)) return false;
+  // Both or neither: what a first try sent belongs to the request_id it was sent with, and a request_id without a
+  // first try was never sent.
+  if ((d.request === undefined) !== (d.firstSent === undefined)) return false;
   if (d.request !== undefined && !isRequest(d.request)) return false;
-  // What a first try sent belongs to the request_id it was sent with.
-  if (d.firstSent !== undefined && (!isText(d.firstSent) || d.request === undefined)) return false;
+  if (d.firstSent !== undefined && !isText(d.firstSent)) return false;
   return Array.isArray(d.rows) && d.rows.every((r) => !!r && typeof r === "object" && isText((r as Record<string, unknown>).amount) && isText((r as Record<string, unknown>).name));
 }
 
@@ -127,7 +133,7 @@ export function dropDraft(key: string | null): void {
   }
 }
 
-/** The input of a form as it is kept; `save` only for a new recipe. */
+/** The input of a form as it is kept; `save` only for a new recipe after its first try. */
 export function storedOf(draft: Draft, photoNew: boolean, photoGone: boolean, revision?: string, base?: Fields, save?: CreateSave): StoredDraft {
   return {
     title: draft.title,
@@ -141,7 +147,7 @@ export function storedOf(draft: Draft, photoNew: boolean, photoGone: boolean, re
     photoGone,
     ...(revision !== undefined ? { revision } : {}),
     ...(base !== undefined ? { base } : {}),
-    ...(save !== undefined ? { request: save.request, ...(save.firstSent !== null ? { firstSent: save.firstSent } : {}) } : {}),
+    ...(save !== undefined ? { request: save.request, firstSent: save.firstSent } : {}),
   };
 }
 

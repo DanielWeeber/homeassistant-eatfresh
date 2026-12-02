@@ -671,6 +671,12 @@ export class ViewEdit extends LitElement {
   private async start(): Promise<void> {
     this.key = draftKey(shell.hass?.user?.id, this.recipe);
     if (this.recipe === null) {
+      // A form that begins anew (also the same element put in again by Home Assistant) saves with a number of its
+      // own and remembers no earlier try; only "Wiederherstellen" brings them back. A save still on its way judges
+      // its answer by its own values (create()).
+      this.request = requestId();
+      this.firstSent = null;
+      this.firstBlob = null;
       this.draft = emptyDraft();
       this.loaded = clean(this.draft).fields;
       this.offer = null;
@@ -741,10 +747,11 @@ export class ViewEdit extends LitElement {
       if (kept.base) this.loaded = kept.base;
     }
     // A new recipe goes on with the saving of the kept input: a try that got through answers again (created false)
-    // and never becomes a second recipe. The photo file of that try is not known any more (photos are never kept).
-    if (this.recipe === null && own && kept.request) {
+    // and does not become a second recipe. The photo file of that try is not known any more (photos are never kept).
+    // Input that was never sent keeps the number of this form.
+    if (this.recipe === null && own && kept.request && kept.firstSent) {
       this.request = kept.request;
-      this.firstSent = kept.firstSent ?? null;
+      this.firstSent = kept.firstSent;
       this.firstBlob = null;
     }
     if (kept.photoGone && this.recipe !== null && this.photo.kind !== "none") {
@@ -787,8 +794,9 @@ export class ViewEdit extends LitElement {
     }
     const photoGone = this.photo.kind === "none" && !!this.stored && this.recipe !== null;
     const own = this.recipe !== null;
-    // A new recipe keeps its request_id and what its first try sent: saving again after "Wiederherstellen" is the same.
-    const save = own ? undefined : { request: this.request, firstSent: this.firstSent };
+    // A new recipe keeps its request_id and what its first try sent, both from that first try on: saving again after
+    // "Wiederherstellen" is the same.
+    const save = !own && this.firstSent !== null ? { request: this.request, firstSent: this.firstSent } : undefined;
     writeDraft(this.key, storedOf(this.draft, this.photo.kind === "new" || this.photoAgain, photoGone, own ? this.revision : undefined, own ? this.loaded : undefined, save));
   };
 
@@ -1288,6 +1296,9 @@ export class ViewEdit extends LitElement {
       // Kept before it goes out: input that comes back after the page went knows what was sent, and with which number.
       this.keepNow();
     }
+    // The answer is judged by the values of this try: the form may begin anew (start()) while it is on its way.
+    const firstSent = this.firstSent;
+    const firstBlob = this.firstBlob;
     // The same number for every try of this form: a first try that got through never becomes a second recipe.
     const res = await store.createRecipe(this.request, fields);
     // Saved: nothing is kept, also when the panel was left while the answer was on its way.
@@ -1295,14 +1306,14 @@ export class ViewEdit extends LitElement {
       this.free = true;
       this.forget();
     }
-    if (res.ok && !res.value.created && (sent !== this.firstSent || blob !== this.firstBlob)) {
+    if (res.ok && !res.value.created && (sent !== firstSent || blob !== firstBlob)) {
       // A first try got through with other input: the recipe exists. What was typed since then is not lost; it
       // opens as unsaved changes of that recipe. A photo chosen since then has to be chosen again (photoNew), also
       // the photo of the first try when the store did not take it (photo_missing); one taken out since then goes
       // out of the recipe (photoGone).
       const id = res.value.kitchenowl_id;
-      const again = blob !== null && (blob !== this.firstBlob || !!res.value.photo_missing);
-      const kept = storedOf(this.draft, again, blob === null && this.firstBlob !== null);
+      const again = blob !== null && (blob !== firstBlob || !!res.value.photo_missing);
+      const kept = storedOf(this.draft, again, blob === null && firstBlob !== null);
       if (!this.isConnected) {
         // The panel was left meanwhile: the form of that recipe offers the input on the next visit.
         writeDraft(draftKey(shell.hass?.user?.id, id), kept);

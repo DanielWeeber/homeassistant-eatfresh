@@ -39,6 +39,11 @@
 //   ?fail=form,update,create,undo        the command fails (the store is out of reach); ?failonce= the first time only
 //   ?failonce=create_lost                the recipe is created, but the answer is lost: the next try with the same
 //                                        request_id gets it back with created: false
+//     What it stands for: the answer of the core to the browser is lost, and the core knows the result of that
+//     request_id. What it does not stand for: the answer of KitchenOwl to the core is lost. The core then only marks
+//     the request_id as unsure and on the next try looks for a recipe with the title, text and ingredient names of
+//     the input sent now; with changed input it creates a second recipe (known, see the CHANGELOG). Unlike the
+//     core, the mock keys results by request_id only (not by user and request_id) and keeps them without a time limit.
 //   Like the core, a create with the request_id of a create that is still held back waits for that one, then
 //   answers its result with created: false.
 //   ?err=<command>:<code>[:field[:index]]  the next call of form, update, create or undo fails with this code of the
