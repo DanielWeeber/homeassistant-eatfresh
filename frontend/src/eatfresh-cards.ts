@@ -53,6 +53,7 @@ type TextKey = keyof (typeof TEXTS)["de"];
 const pickLang = (language?: string): Lang => ((language ?? "").toLowerCase().startsWith("de") ? "de" : "en");
 const pageLang = (): Lang => pickLang(document.documentElement.lang || navigator.language);
 
+// Pages of the panel (1.0.0): /eatfresh/woche and /eatfresh/rezept/<number>.
 const PANEL = "/eatfresh";
 const REFRESH_MS = 10 * 60 * 1000;
 
@@ -298,7 +299,7 @@ abstract class EatFreshCardBase extends LitElement {
 
   protected _recipeRow(e: PlannerEntry): TemplateResult {
     return this._link(
-      `/collection/${e.kitchenowl_id}`,
+      `/rezept/${e.kitchenowl_id}`,
       html`${this._photo(e.image, "thumb")}<span class="name">${e.name}</span>`,
       "row",
     );
@@ -308,7 +309,7 @@ abstract class EatFreshCardBase extends LitElement {
     return html`<div class="header">
       <h2>${title}</h2>
       ${sub ? html`<span class="sub">${sub}</span>` : nothing}
-      ${this._link("/planner", icon(mdiCalendarWeek), "icon-btn")}
+      ${this._link("/woche", icon(mdiCalendarWeek), "icon-btn")}
     </div>`;
   }
 
@@ -322,7 +323,7 @@ abstract class EatFreshCardBase extends LitElement {
   protected _emptyNote(text: string): TemplateResult {
     return html`<div class="note">
       ${icon(mdiSilverwareForkKnife)}<span>${text}</span>
-      ${this._link("/planner", html`${this._t("plan_now")}`, "btn")}
+      ${this._link("/woche", html`${this._t("plan_now")}`, "btn")}
     </div>`;
   }
 }
@@ -416,7 +417,7 @@ export class EatFreshTodayCard extends EatFreshCardBase {
       const [first, ...more] = this._entriesOn(date);
       body = first
         ? html`${this._link(
-              `/collection/${first.kitchenowl_id}`,
+              `/rezept/${first.kitchenowl_id}`,
               html`${this._photo(first.image, "hero")}<div class="hero-name name">${first.name}</div>`,
               "hero-link",
             )}

@@ -1,12 +1,13 @@
 import { LitElement, html, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
 import { refKey, type RecipeRef } from "../app/router";
 import { Watch, store } from "../app/store";
 import "../components/ingredients";
 import { base } from "../styles";
+import { element } from "../define";
 
 /** Ingredients while cooking on a phone. */
-@customElement("efa-sheet-ingredients")
+@element("efa-sheet-ingredients")
 export class SheetIngredients extends LitElement {
   @property({ attribute: false }) ref!: RecipeRef;
 

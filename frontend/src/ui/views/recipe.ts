@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { forgetMissing, heart, recipeToList, restoreMissing, tell, toList, whenText } from "../app/actions";
 import { addDays, dayAndDate, hostOf, minutes, relDay, startServings, titleParts } from "../app/format";
 import { link, refKey, router, sameRef, type RecipeRef } from "../app/router";
@@ -14,9 +14,10 @@ import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { pieces, t, tn } from "../texts";
+import { element } from "../define";
 
 /** A recipe as one large card: photo first, one main action at the bottom, ingredients to tick off, steps large. */
-@customElement("efa-view-recipe")
+@element("efa-view-recipe")
 export class ViewRecipe extends LitElement {
   @property({ attribute: false }) ref!: RecipeRef;
   /** The ingredients are on their way to the shopping list. */

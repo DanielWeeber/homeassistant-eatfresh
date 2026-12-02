@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { customElement, property, query, state } from "lit/decorators.js";
+import { property, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { failText, type Failure } from "../api/errors";
 import type { WsPhotoChange, WsRecipeFields, WsRecipeForm } from "../api/types";
@@ -38,6 +38,7 @@ import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { t, tn, type TextKey } from "../texts";
+import { element } from "../define";
 
 /** The photo of the form: the one that is stored, none, or one from the device that waits in the core. */
 type PhotoState = { kind: "stored" } | { kind: "none" } | { kind: "new"; url: string; blob: Blob; token: string; at: number };
@@ -70,7 +71,7 @@ const requestId = (): string => {
  * page (photo, name, ingredients, steps) and puts a field where that page shows a text. Saving and leaving stand
  * in a bar at the lower edge, above the keyboard of a phone.
  */
-@customElement("efa-view-edit")
+@element("efa-view-edit")
 export class ViewEdit extends LitElement {
   /** Number of the recipe to change; null writes a new one. */
   @property({ attribute: false }) recipe: number | null = null;

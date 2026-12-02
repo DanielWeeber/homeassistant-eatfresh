@@ -1,5 +1,4 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import "../components/sheet";
 import { icon, type IconName } from "../icons";
@@ -29,6 +28,7 @@ import { link, router, type Route } from "./router";
 import { shell } from "./shell";
 import { Watch, store } from "./store";
 import { ui, type SheetSpec, type Toast } from "./ui";
+import { element } from "../define";
 
 type Place = "start" | "woche" | "rezepte" | "einkauf";
 
@@ -56,7 +56,7 @@ const holds = (outer: Element, inner: Element): boolean => {
 };
 
 /** The frame: the green bar with the navigation, the current view, the open sheet and the toast. */
-@customElement("efa-frame")
+@element("efa-frame")
 export class EfaFrame extends LitElement {
   private hadSheet = false;
   private opener: HTMLElement | null = null;

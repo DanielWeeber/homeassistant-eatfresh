@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property, query, state } from "lit/decorators.js";
+import { property, query, state } from "lit/decorators.js";
 import { saveTags } from "../app/actions";
 import { own } from "../app/router";
 import { Watch, store } from "../app/store";
@@ -9,6 +9,7 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /** Limits of the core (eatfresh/collection/set_tags). */
 const TAGS_MAX = 30;
@@ -20,7 +21,7 @@ const same = (a: string, b: string): boolean => a.toLocaleLowerCase() === b.toLo
  * "Kategorien": every category a recipe can get as a row to tick, and one of your own. Saving shows at once,
  * "Rückgängig" puts the old ones back.
  */
-@customElement("efa-sheet-tags")
+@element("efa-sheet-tags")
 export class SheetTags extends LitElement {
   @property({ type: Number }) recipe = 0;
   /** Chosen so far; null until the first tick (then the recipe's own categories count). */

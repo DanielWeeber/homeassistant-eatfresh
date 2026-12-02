@@ -12,7 +12,7 @@ class Shell {
   /** The connection to Home Assistant; replaced on every state update. */
   hass: Hass | null = null;
   /** Path of the panel, without a slash at the end. */
-  prefix = "/eatfresh-neu";
+  prefix = "/eatfresh";
 
   /** Time zone of Home Assistant. */
   get zone(): string | undefined {

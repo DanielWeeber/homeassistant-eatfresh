@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property, query, state } from "lit/decorators.js";
+import { property, query, state } from "lit/decorators.js";
 import { tell } from "../app/actions";
 import { Watch, store } from "../app/store";
 import { ui } from "../app/ui";
@@ -7,6 +7,7 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /** A note is one line of at most 120 signs (the core counts the same way). */
 const NOTE_MAX = 120;
@@ -20,7 +21,7 @@ const clean = (s: string): string =>
 const length = (s: string): number => [...s].length;
 
 /** One line of your own for a day. The sheet stays open until the core has the note: a typed text must not get lost. */
-@customElement("efa-sheet-note")
+@element("efa-sheet-note")
 export class SheetNote extends LitElement {
   @property() date = "";
   @state() private text: string | null = null;

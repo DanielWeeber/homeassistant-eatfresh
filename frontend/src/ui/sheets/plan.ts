@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { move, plan } from "../app/actions";
 import { addDays, dayMonth, dayShort, isPlanDay, shortTitle, startServings, weekDays } from "../app/format";
 import { SERVINGS_MAX, SERVINGS_MIN, Watch, store } from "../app/store";
@@ -10,9 +10,10 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /** "Einplanen" and "Verschieben": the days of this and the next week; one tap decides. Moving also takes any date. */
-@customElement("efa-sheet-plan")
+@element("efa-sheet-plan")
 export class SheetPlan extends LitElement {
   @property({ attribute: false }) dish!: Dish;
   /** Set when a planned dish moves: the entry it is now. */

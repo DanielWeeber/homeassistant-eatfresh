@@ -1,13 +1,14 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
 import { Watch } from "../app/store";
 import { ui } from "../app/ui";
 import { icon } from "../icons";
 import { base, surface } from "../styles";
 import { t } from "../texts";
+import { element } from "../define";
 
 /** − 3 + */
-@customElement("efa-stepper")
+@element("efa-stepper")
 export class EfaStepper extends LitElement {
   @property({ type: Number }) value = 3;
   @property({ type: Number }) min = 1;
@@ -83,7 +84,7 @@ export interface SegOption {
 }
 
 /** Two or three choices in one ink frame; the chosen one is filled with ink. A choice, not a navigation. */
-@customElement("efa-segmented")
+@element("efa-segmented")
 export class EfaSegmented extends LitElement {
   @property({ attribute: false }) options: SegOption[] = [];
   @property() value = "";
@@ -164,7 +165,7 @@ export interface TabOption {
  * fit where words differ in length. With `scrolling` a long row keeps every tab as wide as its words and scrolls
  * sideways to the edges of the screen; `ground` gives the tabs the green of the field, for a row on the ground.
  */
-@customElement("efa-tabs")
+@element("efa-tabs")
 export class EfaTabs extends LitElement {
   @property({ attribute: false }) options: TabOption[] = [];
   @property() value = "";

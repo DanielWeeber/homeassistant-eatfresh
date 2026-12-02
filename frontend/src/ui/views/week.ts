@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 import { move, removeLoose, toList } from "../app/actions";
 import { addDays, dayMonth, dayName, dayShort, minutes, servingsText, titleParts, weekRange } from "../app/format";
 import { link, own } from "../app/router";
@@ -13,9 +13,10 @@ import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { t, tn } from "../texts";
+import { element } from "../define";
 
 /** The week: every day a card with its tab, holding a dish with its photo, a note, or an empty place to fill. */
-@customElement("efa-view-week")
+@element("efa-view-week")
 export class ViewWeek extends LitElement {
   /** Monday of the week chosen; null follows the current week. */
   @state() private chosen: string | null = null;

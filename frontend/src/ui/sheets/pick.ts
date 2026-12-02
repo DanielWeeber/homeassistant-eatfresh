@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { failureOf, type Failure } from "../api/errors";
 import type { WsSearch, WsSearchHit } from "../api/types";
 import { plan, sitesSentence } from "../app/actions";
@@ -14,6 +14,7 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /** Recipes of the cookbook shown at first; a long cookbook shows more on request. */
 const PAGE = 40;
@@ -22,7 +23,7 @@ const SEARCH_MS = 700;
 const SEARCH_MIN = 3;
 
 /** "Gericht wählen": opened from an empty day. One tap plans a dish. */
-@customElement("efa-sheet-pick")
+@element("efa-sheet-pick")
 export class SheetPick extends LitElement {
   @property() date = "";
   @state() private q = "";

@@ -3,7 +3,7 @@ import terser from "@rollup/plugin-terser";
 import typescript from "@rollup/plugin-typescript";
 
 /**
- * Comments inside the style sheets of the new interface are notes for developers. The minifier takes out the
+ * Comments inside the style sheets of the panel are notes for developers. The minifier takes out the
  * comments of the script but not the text of the style sheets, so they go here, before it: only inside the
  * templates tagged css`...` of each compiled module, so that no other string or pattern of the bundle can be touched.
  */
@@ -17,7 +17,7 @@ const stripCssComments = {
   },
 };
 
-// Three self-contained files: the sidebar panel, the dashboard cards, and the new interface (1.0.0, second panel).
+// Two self-contained files: the sidebar panel (the interface of 1.0.0) and the dashboard cards.
 const bundle = (input, file, beforeMinify = []) => ({
   input,
   output: {
@@ -35,7 +35,6 @@ const bundle = (input, file, beforeMinify = []) => ({
 });
 
 export default [
-  bundle("src/eatfresh-panel.ts", "eatfresh-panel.js"),
+  bundle("src/eatfresh-panel.ts", "eatfresh-panel.js", [stripCssComments]),
   bundle("src/eatfresh-cards.ts", "eatfresh-cards.js"),
-  bundle("src/eatfresh-app.ts", "eatfresh-app.js", [stripCssComments]),
 ];

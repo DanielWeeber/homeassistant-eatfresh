@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 import type { WsShopDone, WsShopGroup, WsShopItem, WsShopping } from "../api/types";
 import { whenText } from "../app/actions";
 import { titleParts } from "../app/format";
@@ -16,6 +16,7 @@ import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { t, tn } from "../texts";
+import { element } from "../define";
 
 type Mode = "laden" | "rezept";
 /** The tab chosen stays while the panel is open. */
@@ -102,7 +103,7 @@ const rowCss = css`
  * The one shopping list: by aisle for the shop, by recipe for planning, with a field that takes anything typed in.
  * Opening it reads the list and tidies; while it is on screen it is read again every 20 seconds, only reading.
  */
-@customElement("efa-view-shopping")
+@element("efa-view-shopping")
 export class ViewShopping extends LitElement {
   @state() private mode: Mode = memo.mode;
   @state() private text = "";

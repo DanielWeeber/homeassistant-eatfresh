@@ -1,13 +1,14 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import type { Photo } from "../app/store";
 import { base } from "../styles";
+import { element } from "../define";
 
 /**
  * A photo in a fixed frame, cut square: the average colour shows until the image arrives.
  * A dish without a photo (or whose photo cannot be fetched) shows its first letter, set large.
  */
-@customElement("efa-photo")
+@element("efa-photo")
 export class EfaPhoto extends LitElement {
   @property({ attribute: false }) photo: Photo | null = null;
   /** Width to height, e.g. "4 / 3". With "fill" the photo takes the height of its place instead. */

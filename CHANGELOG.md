@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0.dev4 (2026-12-02)
+
+Working branch, not released (no tag, no release). Stage 4 of 1.0.0: the new interface is the only panel, the old one is removed.
+
+- Typed list entries keep a flour grade in the name: "Mehl Type 405" and "Roggenmehl Typ 1150" are names, not amounts ("Mehl Type 405 1 kg" still reads 1 kg).
+- `eatfresh/shopping/remove` makes its undo mark before saving; if only saving fails afterwards, the answer is the usual one with `undo_token` instead of an error.
+- The font files are now cut from the Archivo project's own variable font (version 2.001, commit 2111276) with a recorded `pyftsubset` command instead of being taken from Google Fonts; characters, axes, metrics and rendering are unchanged. `release.json` gains a `fonts` section with the SHA-256 of both font files and `OFL.txt`, the origin and the command to rebuild them.
+
 ## 1.0.0.dev3 (2026-12-02)
 
 Working branch, not released (no tag, no release). Stage 3 of 1.0.0, core and interface: free entries of the shopping list, origin of the entries, "self or Picnic", and the views "Einkauf" and "Picnic" of the new interface.

@@ -7,7 +7,7 @@
  */
 
 const FONT_PATH = "/eatfresh_static/fonts/";
-const STYLE_ID = "eatfresh-app-fonts";
+const STYLE_ID = "eatfresh-fonts";
 
 /** Subsets as the font is cut: the browser fetches the second file only for letters outside the first. */
 const FILES = [

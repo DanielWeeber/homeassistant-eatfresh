@@ -18,7 +18,7 @@
 //   ?empty=shopping    the KitchenOwl shopping list is empty
 // The source "Küchengötter" always reports an error in the search, to show the banner.
 //
-// New interface (1.0.0, dev/app.html): ?set=v100 switches to its own invented data (more recipes, a plan over
+// Interface of 1.0.0 (dev/index.html): ?set=v100 switches to its own invented data (more recipes, a plan over
 // four weeks, notes); a page may also hand in its own data as the second argument of createMock.
 //   ?loose=1           two entries of the plan without a day
 //   ?missing=1         the recipe of today has two ingredients that are gone from the store

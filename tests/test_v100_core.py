@@ -1,8 +1,8 @@
 """Tests for EatFresh 1.0.0, stage 1: collection fields, list summary, panels.
 
 S3 ``items`` and ``group`` in ``eatfresh/collection``, S5
-``eatfresh/shopping/summary`` and the second panel "EatFresh neu" with
-addresses that carry the SHA-256 sum of the file.
+``eatfresh/shopping/summary`` and the panel (since stage 4 the new surface
+is the only one) with an address that carries the SHA-256 sum of the file.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.components.frontend import DATA_PANELS
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
@@ -25,7 +26,7 @@ from custom_components.eatfresh.const import VERSION
 
 from .test_websocket_api import WS
 
-APP_JS = b"export const app = 1;\n"
+PANEL_JS = b"export const panel = 1;\n"
 
 
 @pytest.fixture
@@ -149,7 +150,7 @@ async def _setup(
     await hass.async_block_till_done()
 
 
-async def test_second_panel_with_file(
+async def test_one_panel_for_the_new_surface(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     patch_client: MagicMock,
@@ -157,67 +158,66 @@ async def test_second_panel_with_file(
     panel_dir: Path,
     aioclient_mock: AiohttpClientMocker,
 ) -> None:
-    (panel_dir / "eatfresh-app.js").write_bytes(APP_JS)
+    """Stage 4: the new surface is the only panel, under /eatfresh.
+
+    A file of the second panel of the working branch (eatfresh-app.js) that is
+    still in the folder adds nothing.
+    """
+    (panel_dir / "eatfresh-panel.js").write_bytes(PANEL_JS)
+    (panel_dir / "eatfresh-app.js").write_bytes(b"export const app = 1;\n")
     jobs: list[Any] = []
     real = hass.async_add_executor_job
 
     def add_job(target: Any, *args: Any) -> Any:
-        jobs.append(target)
+        jobs.append((target, args))
         return real(target, *args)
 
     with patch.object(hass, "async_add_executor_job", side_effect=add_job):
         await _setup(hass, config_entry, aioclient_mock)
-    # The sums were read in worker threads, not in the event loop.
-    assert jobs.count(panel_module._versions) == 2  # noqa: SLF001
+    # The sums were read in worker threads, not in the event loop: the panel
+    # file and the card file, nothing else.
+    read = [args for target, args in jobs if target is panel_module._versions]  # noqa: SLF001
+    assert [tuple(p.name for p in args) for args in read] == [
+        ("eatfresh-panel.js",),
+        ("eatfresh-cards.js",),
+    ]
 
-    panels = hass.data[DATA_PANELS]
-    old = panels["eatfresh"].config["_panel_custom"]
-    digest = hashlib.sha256(b"export {};\n").hexdigest()[:8]
-    assert (
-        old["module_url"] == f"/eatfresh_static/eatfresh-panel.js?v={VERSION}-{digest}"
-    )
-    new = panels["eatfresh-neu"]
-    assert new.sidebar_title == "EatFresh neu"
-    assert new.sidebar_icon == panels["eatfresh"].sidebar_icon
-    assert new.require_admin is False
-    custom = new.config["_panel_custom"]
-    assert custom["name"] == "eatfresh-app"
+    panels = {
+        key: value
+        for key, value in hass.data[DATA_PANELS].items()
+        if key.startswith("eatfresh")
+    }
+    assert set(panels) == {"eatfresh"}
+    panel = panels["eatfresh"]
+    assert panel.sidebar_title == "EatFresh"
+    assert panel.sidebar_icon == "mdi:silverware-fork-knife"
+    assert panel.require_admin is False
+    custom = panel.config["_panel_custom"]
+    assert custom["name"] == "eatfresh-panel"
     assert custom["embed_iframe"] is False
-    # The new surface pads for notch and home bar itself; the old one does not.
+    # The new surface keeps notch and home bar free itself.
     assert custom["handle_safe_area"] is True
-    assert old["handle_safe_area"] is False
-    app_digest = hashlib.sha256(APP_JS).hexdigest()[:8]
+    digest = hashlib.sha256(PANEL_JS).hexdigest()[:8]
     assert custom["module_url"] == (
-        f"/eatfresh_static/eatfresh-app.js?v={VERSION}-{app_digest}"
+        f"/eatfresh_static/eatfresh-panel.js?v={VERSION}-{digest}"
     )
 
     # A new build gets a new address after a reload.
-    (panel_dir / "eatfresh-app.js").write_bytes(APP_JS + b"//2\n")
+    (panel_dir / "eatfresh-panel.js").write_bytes(PANEL_JS + b"//2\n")
     assert await hass.config_entries.async_reload(config_entry.entry_id)
     await hass.async_block_till_done()
-    newer = hass.data[DATA_PANELS]["eatfresh-neu"].config["_panel_custom"]
+    newer = hass.data[DATA_PANELS]["eatfresh"].config["_panel_custom"]
     assert newer["module_url"] != custom["module_url"]
+    assert newer["handle_safe_area"] is True
+    assert "eatfresh-neu" not in hass.data[DATA_PANELS]
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
-    assert "eatfresh-neu" not in hass.data.get(DATA_PANELS, {})
     assert "eatfresh" not in hass.data.get(DATA_PANELS, {})
+    assert "eatfresh-neu" not in hass.data.get(DATA_PANELS, {})
 
 
-async def test_no_second_panel_without_file(
-    hass: HomeAssistant,
-    config_entry: MockConfigEntry,
-    patch_client: MagicMock,
-    mock_sources: MagicMock,
-    panel_dir: Path,
-    aioclient_mock: AiohttpClientMocker,
-) -> None:
-    await _setup(hass, config_entry, aioclient_mock)
-    assert "eatfresh" in hass.data[DATA_PANELS]
-    assert "eatfresh-neu" not in hass.data[DATA_PANELS]
-
-
-async def test_second_panel_alone(
+async def test_no_panel_from_the_old_second_file_alone(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     patch_client: MagicMock,
@@ -225,15 +225,15 @@ async def test_second_panel_alone(
     tmp_path: Path,
     aioclient_mock: AiohttpClientMocker,
 ) -> None:
-    """The new panel stands on its own file; the old one is just missing."""
-    (tmp_path / "eatfresh-app.js").write_bytes(APP_JS)
+    """Without eatfresh-panel.js there is no panel, whatever else lies there."""
+    (tmp_path / "eatfresh-app.js").write_bytes(b"export const app = 1;\n")
     with patch("custom_components.eatfresh.panel.FRONTEND_DIR", tmp_path):
         await _setup(hass, config_entry, aioclient_mock)
-    assert "eatfresh-neu" in hass.data[DATA_PANELS]
-    assert "eatfresh" not in hass.data[DATA_PANELS]
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert "eatfresh" not in hass.data.get(DATA_PANELS, {})
+    assert "eatfresh-neu" not in hass.data.get(DATA_PANELS, {})
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
-    assert "eatfresh-neu" not in hass.data.get(DATA_PANELS, {})
 
 
 def test_file_version_is_version_and_sum(tmp_path: Path) -> None:

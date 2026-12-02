@@ -1,2019 +1,5986 @@
-function e(e,t,i,s){var n,a=arguments.length,o=a<3?t:null===s?s=Object.getOwnPropertyDescriptor(t,i):s;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)o=Reflect.decorate(e,t,i,s);else for(var r=e.length-1;r>=0;r--)(n=e[r])&&(o=(a<3?n(o):a>3?n(t,i,o):n(t,i))||o);return a>3&&o&&Object.defineProperty(t,i,o),o}"function"==typeof SuppressedError&&SuppressedError;var t="M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z",i="M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.89 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.89 20.1 3 19 3M19 19H5V8H19V19M12 17V15H8V12H12V10L16 13.5L12 17Z",s="M19 19V8H5V19H19M16 1H18V3H19C20.11 3 21 3.9 21 5V19C21 20.11 20.11 21 19 21H5C3.89 21 3 20.1 3 19V5C3 3.89 3.89 3 5 3H6V1H8V3H16V1M11 9.5H13V12.5H16V14.5H13V17.5H11V14.5H8V12.5H11V9.5Z",n="M12 2C17.5 2 22 6.5 22 12S17.5 22 12 22 2 17.5 2 12 6.5 2 12 2M12 4C10.1 4 8.4 4.6 7.1 5.7L18.3 16.9C19.3 15.5 20 13.8 20 12C20 7.6 16.4 4 12 4M16.9 18.3L5.7 7.1C4.6 8.4 4 10.1 4 12C4 16.4 7.6 20 12 20C13.9 20 15.6 19.4 16.9 18.3Z",a="M9 20C9 21.1 8.1 22 7 22S5 21.1 5 20 5.9 18 7 18 9 18.9 9 20M17 18C15.9 18 15 18.9 15 20S15.9 22 17 22 19 21.1 19 20 18.1 18 17 18M7.2 14.8V14.7L8.1 13H15.5C16.2 13 16.9 12.6 17.2 12L21.1 5L19.4 4L15.5 11H8.5L4.3 2H1V4H3L6.6 11.6L5.2 14C5.1 14.3 5 14.6 5 15C5 16.1 5.9 17 7 17H19V15H7.4C7.3 15 7.2 14.9 7.2 14.8M18 2.8L16.6 1.4L11.8 6.2L9.2 3.6L7.8 5L11.8 9L18 2.8Z",o="M17,18A2,2 0 0,1 19,20A2,2 0 0,1 17,22C15.89,22 15,21.1 15,20C15,18.89 15.89,18 17,18M1,2H4.27L5.21,4H20A1,1 0 0,1 21,5C21,5.17 20.95,5.34 20.88,5.5L17.3,11.97C16.96,12.58 16.3,13 15.55,13H8.1L7.2,14.63L7.17,14.75A0.25,0.25 0 0,0 7.42,15H19V17H7C5.89,17 5,16.1 5,15C5,14.65 5.09,14.32 5.24,14.04L6.6,11.59L3,4H1V2M7,18A2,2 0 0,1 9,20A2,2 0 0,1 7,22C5.89,22 5,21.1 5,20C5,18.89 5.89,18 7,18M16,11L18.78,6H6.14L8.5,11H16Z",r="M11 9H13V6H16V4H13V1H11V4H8V6H11M7 18C5.9 18 5 18.9 5 20S5.9 22 7 22 9 21.1 9 20 8.1 18 7 18M17 18C15.9 18 15 18.9 15 20S15.9 22 17 22 19 21.1 19 20 18.1 18 17 18M7.2 14.8V14.7L8.1 13H15.5C16.2 13 16.9 12.6 17.2 12L21.1 5L19.4 4L15.5 11H8.5L4.3 2H1V4H3L6.6 11.6L5.2 14C5.1 14.3 5 14.6 5 15C5 16.1 5.9 17 7 17H19V15H7.4C7.3 15 7.2 14.9 7.2 14.8Z",l="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z",h="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z",c="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z",p="M2,5.27L3.28,4L20,20.72L18.73,22L15.65,18.92C14.5,19.3 13.28,19.5 12,19.5C7,19.5 2.73,16.39 1,12C1.69,10.24 2.79,8.69 4.19,7.46L2,5.27M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9M12,4.5C17,4.5 21.27,7.61 23,12C22.18,14.08 20.79,15.88 19,17.19L17.58,15.76C18.94,14.82 20.06,13.54 20.82,12C19.17,8.64 15.76,6.5 12,6.5C10.91,6.5 9.84,6.68 8.84,7L7.3,5.47C8.74,4.85 10.33,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C12.69,17.5 13.37,17.43 14,17.29L11.72,15C10.29,14.85 9.15,13.71 9,12.28L5.6,8.87C4.61,9.72 3.78,10.78 3.18,12Z",_="M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,4.5C17,4.5 21.27,7.61 23,12C21.27,16.39 17,19.5 12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C15.76,17.5 19.17,15.36 20.82,12C19.17,8.64 15.76,6.5 12,6.5C8.24,6.5 4.83,8.64 3.18,12Z",u="M12.1,18.55L12,18.65L11.89,18.55C7.14,14.24 4,11.39 4,8.5C4,6.5 5.5,5 7.5,5C9.04,5 10.54,6 11.07,7.36H12.93C13.46,6 14.96,5 16.5,5C18.5,5 20,6.5 20,8.5C20,11.39 16.86,14.24 12.1,18.55M16.5,3C14.76,3 13.09,3.81 12,5.08C10.91,3.81 9.24,3 7.5,3C4.42,3 2,5.41 2,8.5C2,12.27 5.4,15.36 10.55,20.03L12,21.35L13.45,20.03C18.6,15.36 22,12.27 22,8.5C22,5.41 19.58,3 16.5,3Z",g="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z",m="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z",f="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z",v="M19,13H5V11H19V13Z",y="M15 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V9L15 3M19 19H5V5H14V10H19M17 14H7V12H17M14 17H7V15H14",b="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",k="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z",w="M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z",$="M6.5 10C7.3 10 8 9.3 8 8.5S7.3 7 6.5 7 5 7.7 5 8.5 5.7 10 6.5 10M9 6L16 13L11 18L4 11V6H9M9 4H4C2.9 4 2 4.9 2 6V11C2 11.6 2.2 12.1 2.6 12.4L9.6 19.4C9.9 19.8 10.4 20 11 20S12.1 19.8 12.4 19.4L17.4 14.4C17.8 14 18 13.5 18 13C18 12.4 17.8 11.9 17.4 11.6L10.4 4.6C10.1 4.2 9.6 4 9 4M13.5 5.7L14.5 4.7L21.4 11.6C21.8 12 22 12.5 22 13S21.8 14.1 21.4 14.4L16 19.8L15 18.8L20.7 13L13.5 5.7Z",x="M13.5,7A6.5,6.5 0 0,1 20,13.5A6.5,6.5 0 0,1 13.5,20H10V18H13.5C16,18 18,16 18,13.5C18,11 16,9 13.5,9H7.83L10.91,12.09L9.5,13.5L4,8L9.5,2.5L10.92,3.91L7.83,7H13.5M6,18H8V20H6V18Z";const S=globalThis,A=S.ShadowRoot&&(void 0===S.ShadyCSS||S.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,C=Symbol(),P=new WeakMap;let T=class{constructor(e,t,i){if(this._$cssResult$=!0,i!==C)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o;const t=this.t;if(A&&void 0===e){const i=void 0!==t&&1===t.length;i&&(e=P.get(t)),void 0===e&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),i&&P.set(t,e))}return e}toString(){return this.cssText}};const E=A?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t="";for(const i of e.cssRules)t+=i.cssText;return(e=>new T("string"==typeof e?e:e+"",void 0,C))(t)})(e):e,{is:L,defineProperty:M,getOwnPropertyDescriptor:H,getOwnPropertyNames:V,getOwnPropertySymbols:z,getPrototypeOf:D}=Object,B=globalThis,N=B.trustedTypes,R=N?N.emptyScript:"",F=B.reactiveElementPolyfillSupport,O=(e,t)=>e,I={toAttribute(e,t){switch(t){case Boolean:e=e?R:null;break;case Object:case Array:e=null==e?e:JSON.stringify(e)}return e},fromAttribute(e,t){let i=e;switch(t){case Boolean:i=null!==e;break;case Number:i=null===e?null:Number(e);break;case Object:case Array:try{i=JSON.parse(e)}catch(e){i=null}}return i}},q=(e,t)=>!L(e,t),W={attribute:!0,type:String,converter:I,reflect:!1,useDefault:!1,hasChanged:q};Symbol.metadata??=Symbol("metadata"),B.litPropertyMetadata??=new WeakMap;let K=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=W){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){const i=Symbol(),s=this.getPropertyDescriptor(e,i,t);void 0!==s&&M(this.prototype,e,s)}}static getPropertyDescriptor(e,t,i){const{get:s,set:n}=H(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:s,set(t){const a=s?.call(this);n?.call(this,t),this.requestUpdate(e,a,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??W}static _$Ei(){if(this.hasOwnProperty(O("elementProperties")))return;const e=D(this);e.finalize(),void 0!==e.l&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(O("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(O("properties"))){const e=this.properties,t=[...V(e),...z(e)];for(const i of t)this.createProperty(i,e[i])}const e=this[Symbol.metadata];if(null!==e){const t=litPropertyMetadata.get(e);if(void 0!==t)for(const[e,i]of t)this.elementProperties.set(e,i)}this._$Eh=new Map;for(const[e,t]of this.elementProperties){const i=this._$Eu(e,t);void 0!==i&&this._$Eh.set(i,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){const t=[];if(Array.isArray(e)){const i=new Set(e.flat(1/0).reverse());for(const e of i)t.unshift(E(e))}else void 0!==e&&t.push(E(e));return t}static _$Eu(e,t){const i=t.attribute;return!1===i?void 0:"string"==typeof i?i:"string"==typeof e?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),void 0!==this.renderRoot&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){const e=new Map,t=this.constructor.elementProperties;for(const i of t.keys())this.hasOwnProperty(i)&&(e.set(i,this[i]),delete this[i]);e.size>0&&(this._$Ep=e)}createRenderRoot(){const e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((e,t)=>{if(A)e.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(const i of t){const t=document.createElement("style"),s=S.litNonce;void 0!==s&&t.setAttribute("nonce",s),t.textContent=i.cssText,e.appendChild(t)}})(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,i){this._$AK(e,i)}_$ET(e,t){const i=this.constructor.elementProperties.get(e),s=this.constructor._$Eu(e,i);if(void 0!==s&&!0===i.reflect){const n=(void 0!==i.converter?.toAttribute?i.converter:I).toAttribute(t,i.type);this._$Em=e,null==n?this.removeAttribute(s):this.setAttribute(s,n),this._$Em=null}}_$AK(e,t){const i=this.constructor,s=i._$Eh.get(e);if(void 0!==s&&this._$Em!==s){const e=i.getPropertyOptions(s),n="function"==typeof e.converter?{fromAttribute:e.converter}:void 0!==e.converter?.fromAttribute?e.converter:I;this._$Em=s;const a=n.fromAttribute(t,e.type);this[s]=a??this._$Ej?.get(s)??a,this._$Em=null}}requestUpdate(e,t,i,s=!1,n){if(void 0!==e){const a=this.constructor;if(!1===s&&(n=this[e]),i??=a.getPropertyOptions(e),!((i.hasChanged??q)(n,t)||i.useDefault&&i.reflect&&n===this._$Ej?.get(e)&&!this.hasAttribute(a._$Eu(e,i))))return;this.C(e,t,i)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:i,reflect:s,wrapped:n},a){i&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,a??t??this[e]),!0!==n||void 0!==a)||(this._$AL.has(e)||(this.hasUpdated||i||(t=void 0),this._$AL.set(e,t)),!0===s&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}const e=this.scheduleUpdate();return null!=e&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}const e=this.constructor.elementProperties;if(e.size>0)for(const[t,i]of e){const{wrapped:e}=i,s=this[t];!0!==e||this._$AL.has(t)||void 0===s||this.C(t,void 0,i,s)}}let e=!1;const t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};K.elementStyles=[],K.shadowRootOptions={mode:"open"},K[O("elementProperties")]=new Map,K[O("finalized")]=new Map,F?.({ReactiveElement:K}),(B.reactiveElementVersions??=[]).push("2.1.2");const Z=globalThis,U=e=>e,j=Z.trustedTypes,Q=j?j.createPolicy("lit-html",{createHTML:e=>e}):void 0,G="$lit$",Y=`lit$${Math.random().toFixed(9).slice(2)}$`,J="?"+Y,X=`<${J}>`,ee=document,te=()=>ee.createComment(""),ie=e=>null===e||"object"!=typeof e&&"function"!=typeof e,se=Array.isArray,ne="[ \t\n\f\r]",ae=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,oe=/-->/g,re=/>/g,le=RegExp(`>|${ne}(?:([^\\s"'>=/]+)(${ne}*=${ne}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),he=/'/g,ce=/"/g,de=/^(?:script|style|textarea|title)$/i,pe=e=>(t,...i)=>({_$litType$:e,strings:t,values:i}),_e=pe(1),ue=pe(2),ge=Symbol.for("lit-noChange"),me=Symbol.for("lit-nothing"),fe=new WeakMap,ve=ee.createTreeWalker(ee,129);function ye(e,t){if(!se(e)||!e.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==Q?Q.createHTML(t):t}class be{constructor({strings:e,_$litType$:t},i){let s;this.parts=[];let n=0,a=0;const o=e.length-1,r=this.parts,[l,h]=((e,t)=>{const i=e.length-1,s=[];let n,a=2===t?"<svg>":3===t?"<math>":"",o=ae;for(let t=0;t<i;t++){const i=e[t];let r,l,h=-1,c=0;for(;c<i.length&&(o.lastIndex=c,l=o.exec(i),null!==l);)c=o.lastIndex,o===ae?"!--"===l[1]?o=oe:void 0!==l[1]?o=re:void 0!==l[2]?(de.test(l[2])&&(n=RegExp("</"+l[2],"g")),o=le):void 0!==l[3]&&(o=le):o===le?">"===l[0]?(o=n??ae,h=-1):void 0===l[1]?h=-2:(h=o.lastIndex-l[2].length,r=l[1],o=void 0===l[3]?le:'"'===l[3]?ce:he):o===ce||o===he?o=le:o===oe||o===re?o=ae:(o=le,n=void 0);const d=o===le&&e[t+1].startsWith("/>")?" ":"";a+=o===ae?i+X:h>=0?(s.push(r),i.slice(0,h)+G+i.slice(h)+Y+d):i+Y+(-2===h?t:d)}return[ye(e,a+(e[i]||"<?>")+(2===t?"</svg>":3===t?"</math>":"")),s]})(e,t);if(this.el=be.createElement(l,i),ve.currentNode=this.el.content,2===t||3===t){const e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;null!==(s=ve.nextNode())&&r.length<o;){if(1===s.nodeType){if(s.hasAttributes())for(const e of s.getAttributeNames())if(e.endsWith(G)){const t=h[a++],i=s.getAttribute(e).split(Y),o=/([.?@])?(.*)/.exec(t);r.push({type:1,index:n,name:o[2],strings:i,ctor:"."===o[1]?Se:"?"===o[1]?Ae:"@"===o[1]?Ce:xe}),s.removeAttribute(e)}else e.startsWith(Y)&&(r.push({type:6,index:n}),s.removeAttribute(e));if(de.test(s.tagName)){const e=s.textContent.split(Y),t=e.length-1;if(t>0){s.textContent=j?j.emptyScript:"";for(let i=0;i<t;i++)s.append(e[i],te()),ve.nextNode(),r.push({type:2,index:++n});s.append(e[t],te())}}}else if(8===s.nodeType)if(s.data===J)r.push({type:2,index:n});else{let e=-1;for(;-1!==(e=s.data.indexOf(Y,e+1));)r.push({type:7,index:n}),e+=Y.length-1}n++}}static createElement(e,t){const i=ee.createElement("template");return i.innerHTML=e,i}}function ke(e,t,i=e,s){if(t===ge)return t;let n=void 0!==s?i._$Co?.[s]:i._$Cl;const a=ie(t)?void 0:t._$litDirective$;return n?.constructor!==a&&(n?._$AO?.(!1),void 0===a?n=void 0:(n=new a(e),n._$AT(e,i,s)),void 0!==s?(i._$Co??=[])[s]=n:i._$Cl=n),void 0!==n&&(t=ke(e,n._$AS(e,t.values),n,s)),t}class we{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){const{el:{content:t},parts:i}=this._$AD,s=(e?.creationScope??ee).importNode(t,!0);ve.currentNode=s;let n=ve.nextNode(),a=0,o=0,r=i[0];for(;void 0!==r;){if(a===r.index){let t;2===r.type?t=new $e(n,n.nextSibling,this,e):1===r.type?t=new r.ctor(n,r.name,r.strings,this,e):6===r.type&&(t=new Pe(n,this,e)),this._$AV.push(t),r=i[++o]}a!==r?.index&&(n=ve.nextNode(),a++)}return ve.currentNode=ee,s}p(e){let t=0;for(const i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(e,i,t),t+=i.strings.length-2):i._$AI(e[t])),t++}}class $e{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,i,s){this.type=2,this._$AH=me,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode;const t=this._$AM;return void 0!==t&&11===e?.nodeType&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=ke(this,e,t),ie(e)?e===me||null==e||""===e?(this._$AH!==me&&this._$AR(),this._$AH=me):e!==this._$AH&&e!==ge&&this._(e):void 0!==e._$litType$?this.$(e):void 0!==e.nodeType?this.T(e):(e=>se(e)||"function"==typeof e?.[Symbol.iterator])(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==me&&ie(this._$AH)?this._$AA.nextSibling.data=e:this.T(ee.createTextNode(e)),this._$AH=e}$(e){const{values:t,_$litType$:i}=e,s="number"==typeof i?this._$AC(e):(void 0===i.el&&(i.el=be.createElement(ye(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(t);else{const e=new we(s,this),i=e.u(this.options);e.p(t),this.T(i),this._$AH=e}}_$AC(e){let t=fe.get(e.strings);return void 0===t&&fe.set(e.strings,t=new be(e)),t}k(e){se(this._$AH)||(this._$AH=[],this._$AR());const t=this._$AH;let i,s=0;for(const n of e)s===t.length?t.push(i=new $e(this.O(te()),this.O(te()),this,this.options)):i=t[s],i._$AI(n),s++;s<t.length&&(this._$AR(i&&i._$AB.nextSibling,s),t.length=s)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){const t=U(e).nextSibling;U(e).remove(),e=t}}setConnected(e){void 0===this._$AM&&(this._$Cv=e,this._$AP?.(e))}}class xe{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,i,s,n){this.type=1,this._$AH=me,this._$AN=void 0,this.element=e,this.name=t,this._$AM=s,this.options=n,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=me}_$AI(e,t=this,i,s){const n=this.strings;let a=!1;if(void 0===n)e=ke(this,e,t,0),a=!ie(e)||e!==this._$AH&&e!==ge,a&&(this._$AH=e);else{const s=e;let o,r;for(e=n[0],o=0;o<n.length-1;o++)r=ke(this,s[i+o],t,o),r===ge&&(r=this._$AH[o]),a||=!ie(r)||r!==this._$AH[o],r===me?e=me:e!==me&&(e+=(r??"")+n[o+1]),this._$AH[o]=r}a&&!s&&this.j(e)}j(e){e===me?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}}class Se extends xe{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===me?void 0:e}}class Ae extends xe{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==me)}}class Ce extends xe{constructor(e,t,i,s,n){super(e,t,i,s,n),this.type=5}_$AI(e,t=this){if((e=ke(this,e,t,0)??me)===ge)return;const i=this._$AH,s=e===me&&i!==me||e.capture!==i.capture||e.once!==i.once||e.passive!==i.passive,n=e!==me&&(i===me||s);s&&this.element.removeEventListener(this.name,this,i),n&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}}class Pe{constructor(e,t,i){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(e){ke(this,e)}}const Te={I:$e},Ee=Z.litHtmlPolyfillSupport;Ee?.(be,$e),(Z.litHtmlVersions??=[]).push("3.3.3");const Le=globalThis;let Me=class extends K{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){const e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){const t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=((e,t,i)=>{const s=i?.renderBefore??t;let n=s._$litPart$;if(void 0===n){const e=i?.renderBefore??null;s._$litPart$=n=new $e(t.insertBefore(te(),e),e,void 0,i??{})}return n._$AI(e),n})(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return ge}};Me._$litElement$=!0,Me.finalized=!0,Le.litElementHydrateSupport?.({LitElement:Me});const He=Le.litElementPolyfillSupport;He?.({LitElement:Me}),(Le.litElementVersions??=[]).push("4.2.2");const Ve={attribute:!0,type:String,converter:I,reflect:!1,hasChanged:q},ze=(e=Ve,t,i)=>{const{kind:s,metadata:n}=i;let a=globalThis.litPropertyMetadata.get(n);if(void 0===a&&globalThis.litPropertyMetadata.set(n,a=new Map),"setter"===s&&((e=Object.create(e)).wrapped=!0),a.set(i.name,e),"accessor"===s){const{name:s}=i;return{set(i){const n=t.get.call(this);t.set.call(this,i),this.requestUpdate(s,n,e,!0,i)},init(t){return void 0!==t&&this.C(s,void 0,e,t),t}}}if("setter"===s){const{name:s}=i;return function(i){const n=this[s];t.call(this,i),this.requestUpdate(s,n,e,!0,i)}}throw Error("Unsupported decorator location: "+s)};function De(e){return(t,i)=>"object"==typeof i?ze(e,t,i):((e,t,i)=>{const s=t.hasOwnProperty(i);return t.constructor.createProperty(i,e),s?Object.getOwnPropertyDescriptor(t,i):void 0})(e,t,i)}function Be(e){return De({...e,state:!0,attribute:!1})}const Ne=1,Re=2,Fe=3,Oe=4,Ie=e=>(...t)=>({_$litDirective$:e,values:t});let qe=class{constructor(e){}get _$AU(){return this._$AM._$AU}_$AT(e,t,i){this._$Ct=e,this._$AM=t,this._$Ci=i}_$AS(e,t){return this.update(e,t)}update(e,t){return this.render(...t)}};const{I:We}=Te,Ke=e=>e,Ze=()=>document.createComment(""),Ue=(e,t,i)=>{const s=e._$AA.parentNode,n=void 0===t?e._$AB:t._$AA;if(void 0===i){const t=s.insertBefore(Ze(),n),a=s.insertBefore(Ze(),n);i=new We(t,a,e,e.options)}else{const t=i._$AB.nextSibling,a=i._$AM,o=a!==e;if(o){let t;i._$AQ?.(e),i._$AM=e,void 0!==i._$AP&&(t=e._$AU)!==a._$AU&&i._$AP(t)}if(t!==n||o){let e=i._$AA;for(;e!==t;){const t=Ke(e).nextSibling;Ke(s).insertBefore(e,n),e=t}}}return i},je=(e,t,i=e)=>(e._$AI(t,i),e),Qe={},Ge=(e,t=Qe)=>e._$AH=t,Ye=e=>{e._$AR(),e._$AA.remove()},Je=Ie(class extends qe{constructor(e){if(super(e),e.type!==Fe&&e.type!==Ne&&e.type!==Oe)throw Error("The `live` directive is not allowed on child or event bindings");if(!(e=>void 0===e.strings)(e))throw Error("`live` bindings can only contain a single expression")}render(e){return e}update(e,[t]){if(t===ge||t===me)return t;const i=e.element,s=e.name;if(e.type===Fe){if(t===i[s])return ge}else if(e.type===Oe){if(!!t===i.hasAttribute(s))return ge}else if(e.type===Ne&&i.getAttribute(s)===t+"")return ge;return Ge(e),t}}),Xe=(e,t,i)=>{const s=new Map;for(let n=t;n<=i;n++)s.set(e[n],n);return s},et=Ie(class extends qe{constructor(e){if(super(e),e.type!==Re)throw Error("repeat() can only be used in text expressions")}dt(e,t,i){let s;void 0===i?i=t:void 0!==t&&(s=t);const n=[],a=[];let o=0;for(const t of e)n[o]=s?s(t,o):o,a[o]=i(t,o),o++;return{values:a,keys:n}}render(e,t,i){return this.dt(e,t,i).values}update(e,[t,i,s]){const n=(e=>e._$AH)(e),{values:a,keys:o}=this.dt(t,i,s);if(!Array.isArray(n))return this.ut=o,a;const r=this.ut??=[],l=[];let h,c,d=0,p=n.length-1,_=0,u=a.length-1;for(;d<=p&&_<=u;)if(null===n[d])d++;else if(null===n[p])p--;else if(r[d]===o[_])l[_]=je(n[d],a[_]),d++,_++;else if(r[p]===o[u])l[u]=je(n[p],a[u]),p--,u--;else if(r[d]===o[u])l[u]=je(n[d],a[u]),Ue(e,l[u+1],n[d]),d++,u--;else if(r[p]===o[_])l[_]=je(n[p],a[_]),Ue(e,n[d],n[p]),p--,_++;else if(void 0===h&&(h=Xe(o,_,u),c=Xe(r,d,p)),h.has(r[d]))if(h.has(r[p])){const t=c.get(o[_]),i=void 0!==t?n[t]:null;if(null===i){const t=Ue(e,n[d]);je(t,a[_]),l[_]=t}else l[_]=je(i,a[_]),Ue(e,n[d],i),n[t]=null;_++}else Ye(n[p]),p--;else Ye(n[d]),d++;for(;_<=u;){const t=Ue(e,l[u+1]);je(t,a[_]),l[_++]=t}for(;d<=p;){const e=n[d++];null!==e&&Ye(e)}return this.ut=o,Ge(e,l),ge}}),tt={title:"EatFresh",menu:"Menü",nav_search:"Suche",nav_collection:"Sammlung",nav_label:"Ansichten",search_label:"Rezepte suchen",search_placeholder:"Was möchtest du kochen?",search_button:"Suchen",sources_label:"Quellen",link_title:"Rezept-Link einfügen",link_placeholder:"https://…",link_button:"Öffnen",link_hint:"Link zu einem Rezept von einer beliebigen Seite.",link_invalid:"Das ist kein gültiger Link. Er muss mit „https://“ beginnen.",search_start:"Gib oben ein, worauf du Lust hast, z. B. „Kürbissuppe“.",search_empty:"Keine Rezepte gefunden. Versuch es mit einem anderen Wort.",search_no_sources:"Wähle mindestens eine Quelle aus.",source_failed:"„{source}“ hat nicht geantwortet: {message}",loading:"Lädt …",retry:"Noch mal versuchen",back:"Zurück",favorite_add:"Merken",favorite_remove:"Nicht mehr merken",favorite_failed:"Merken hat nicht geklappt: {message}",unfavorite_failed:"Entfernen hat nicht geklappt: {message}",open_source:"Zur Quelle",ingredients:"Zutaten",steps:"Zubereitung",servings:"{n} Portionen",servings_one:"1 Portion",prep_time:"Vorbereitung",cook_time:"Kochen",total_time:"Gesamt",to_shopping_list:"Auf die Einkaufsliste",shopping_hint:"Merke das Rezept mit dem Herz, dann kannst du es auf die Einkaufsliste setzen.",added_items:"{n} Zutaten stehen jetzt auf der Einkaufsliste.",added_items_one:"1 Zutat steht jetzt auf der Einkaufsliste.",added_none:"Es gab nichts Neues für die Einkaufsliste.",shopping_failed:"Einkaufsliste hat nicht geklappt: {message}",shopping_partial:"{done} von {total} Rezepten sind schon auf der Einkaufsliste. Bei den übrigen hat es nicht geklappt: {message} Sie bleiben ausgewählt, du kannst es noch einmal versuchen.",recipe_failed:"Das Rezept ließ sich nicht laden.",recipe_missing:"Auf dieser Seite steht kein Rezept, das EatFresh lesen kann.",collection_intro:"Deine Rezepte aus KitchenOwl. Tippe ein Rezept an, um es zu öffnen. Mit dem Kästchen wählst du es für die Einkaufsliste aus.",collection_empty:"Noch keine Rezepte in KitchenOwl. Merke dir Rezepte in der Suche mit dem Herz.",collection_failed:"Die Sammlung ließ sich nicht laden.",selected:"{n} ausgewählt",clear_selection:"Auswahl aufheben",open_recipe:"Rezept öffnen",select_recipe:"Auswählen",minutes:"{n} Min.",hours:"{h} Std.",hours_minutes:"{h} Std. {m} Min.",no_photo:"Kein Foto",close:"Schließen",err_source_error:"Die Rezeptseite hat einen Fehler gemeldet.",err_source_blocked:"Die Rezeptseite blockt gerade Abrufe. Bitte später noch mal versuchen.",err_not_found:"Dazu wurde kein Rezept gefunden.",err_kitchenowl_error:"KitchenOwl hat einen Fehler gemeldet.",err_kitchenowl_auth:"KitchenOwl hat den Zugang abgelehnt. Bitte den Zugang in den Einstellungen der Integration prüfen.",err_unknown:"Unbekannter Fehler.",nav_planner:"Wochenplan",link_open:"Rezept-Link",collection_search_label:"In der Sammlung suchen",collection_search_placeholder:"Rezept in der Sammlung finden",filter_label:"Nach Kategorie filtern",filter_clear:"Filter aufheben",filter_empty:"Kein Rezept passt dazu.",show_hidden:"Ausgeblendete anzeigen",hidden_badge:"Ausgeblendet",miss_one:"1 Zutat fehlt in KitchenOwl. EatFresh hat sie sich gemerkt.",miss_many:"{n} Zutaten fehlen in KitchenOwl. EatFresh hat sie sich gemerkt.",miss_restore:"Wiederherstellen",miss_forget:"Aus Rezept entfernen",miss_forget_title:"Zutaten aus dem Rezept entfernen?",miss_forget_text:"Diese Zutaten aus dem Rezept in EatFresh entfernen? In KitchenOwl ändert sich nichts.",miss_forget_confirm:"Entfernen",miss_item:"fehlt in KitchenOwl",miss_restored:"Die Zutaten stehen wieder in KitchenOwl.",miss_restore_partial:"Nicht alle Zutaten ließen sich wiederherstellen.",miss_forgotten:"Die Zutaten sind aus dem Rezept in EatFresh entfernt.",miss_restore_failed:"Wiederherstellen hat nicht geklappt: {message}",miss_reload_failed:"Erledigt, aber das Rezept ließ sich nicht neu laden: {message}",miss_forget_failed:"Entfernen hat nicht geklappt: {message}",hide:"Ausblenden",unhide:"Wieder einblenden",hidden_done:"„{name}“ ist ausgeblendet. In KitchenOwl bleibt es.",unhidden_done:"„{name}“ ist wieder in der Sammlung.",hide_failed:"Ausblenden hat nicht geklappt: {message}",unhide_failed:"Einblenden hat nicht geklappt: {message}",undo:"Rückgängig",categories:"Kategorien",categories_title:"Kategorien für „{name}“",categories_custom:"Eigene Kategorie",categories_custom_placeholder:"z. B. „Grillen“",categories_add:"Hinzufügen",categories_saved:"Kategorien gespeichert.",categories_failed:"Kategorien ließen sich nicht speichern: {message}",categories_load_failed:"Kategorien ließen sich nicht laden: {message}",save:"Speichern",cancel:"Abbrechen",change:"Ändern",favorite_saved_tags:"Gemerkt mit den Kategorien {tags}.",favorite_saved:"Gemerkt. Kategorien kannst du jederzeit vergeben.",auto_saved:"In der Sammlung gespeichert.",auto_saved_tags:"In der Sammlung gespeichert. Kategorien: {tags}.",auto_existing:"Lag schon in der Sammlung.",auto_failed:"Speichern in der Sammlung hat nicht geklappt: {message}",auto_undone:"Rückgängig gemacht. Das Rezept ist ausgeblendet.",auto_undo_failed:"Rückgängig hat nicht geklappt: {message}",again:"Nochmal",plan:"Einplanen",plan_title:"„{name}“ einplanen",planned:"„{name}“ ist für {day} eingeplant.",plan_failed:"Einplanen hat nicht geklappt: {message}",planner_prev:"Vorige Woche",planner_next:"Nächste Woche",planner_this:"Diese Woche",planner_today:"Heute",planner_empty_day:"Nichts geplant",planner_add:"Rezept für {day} wählen",planner_unscheduled:"Ohne Tag",planner_unscheduled_hint:"In KitchenOwl geplant, aber noch ohne Tag.",planner_remove:"„{name}“ aus dem Wochenplan nehmen",removed:"„{name}“ ist aus dem Wochenplan genommen.",remove_failed:"Herausnehmen hat nicht geklappt: {message}",planner_failed:"Der Wochenplan ließ sich nicht laden.",week_to_shopping:"Zutaten der Woche auf die Einkaufsliste",week_to_shopping_short:"Zutaten der Woche",week_added:"{n} Zutaten aus {r} Rezepten stehen jetzt auf der Einkaufsliste.",week_nothing:"In dieser Woche ist noch nichts geplant.",week_again_title:"Zutaten schon auf der Liste",week_again_text:"Die Zutaten dieser Woche stehen seit {when} auf der Einkaufsliste. Noch einmal hinzufügen? Dann zählen die Mengen doppelt.",week_again_button:"Noch einmal hinzufügen",pick_title:"Rezept für {day}",pick_empty:"Keine passenden Rezepte in der Sammlung.",select_for_list:"Für die Einkaufsliste auswählen",nav_shopping:"Einkauf",shop_intro:"Wähle für jeden Eintrag einmal ein Picnic-Produkt. EatFresh merkt es sich für das nächste Mal. Bestellt wird nie: Das machst du selbst in der Picnic-App.",shop_open:"Noch {n} Einträge ohne Produkt. Tippe auf „Produkt wählen“.",shop_open_one:"Noch 1 Eintrag ohne Produkt. Tippe auf „Produkt wählen“.",shop_all_mapped:"Alle Einträge haben ein Produkt.",shop_send:"In den Picnic-Warenkorb",shop_none_picked:"Hake an, was in den Picnic-Warenkorb soll.",shop_picked:"{n} angehakt",shop_pick_product:"Produkt wählen",shop_take:"„{name}“ mitnehmen",shop_menu:"Mehr zu „{name}“",shop_other_product:"Anderes Produkt",shop_forget:"Zuordnung vergessen",shop_never:"Nie bei Picnic",shop_take_back:"Wieder aufnehmen",shop_show_skipped:"Ausgenommene anzeigen",shop_skipped_hint:"Diese Einträge schlägt EatFresh nie für Picnic vor.",shop_in_cart_title:"Im Warenkorb",shop_in_cart:"Im Warenkorb seit {when}",shop_qty:"Stückzahl",shop_less:"Eins weniger",shop_more:"Eins mehr",shop_price_unknown:"Preis unbekannt",shop_empty:"Die Einkaufsliste in KitchenOwl ist leer. Setze Zutaten aus der Sammlung oder dem Wochenplan darauf.",shop_all_done:"Alles erledigt: Jeder Eintrag liegt im Warenkorb oder ist ausgenommen.",shop_failed:"Die Einkaufsliste ließ sich nicht laden.",shop_no_picnic_title:"Picnic ist nicht eingerichtet",shop_no_picnic:"Damit EatFresh Produkte in deinen Picnic-Warenkorb legen kann, muss in Home Assistant die Picnic-Integration eingerichtet sein. Danach kannst du hier für jeden Eintrag ein Produkt wählen.",shop_picnic_off_title:"Picnic läuft gerade nicht",shop_picnic_off:"Die Picnic-Integration ist in Home Assistant eingerichtet, läuft aber gerade nicht. Prüfe sie in Home Assistant unter Einstellungen, Geräte & Dienste. Bis dahin legt EatFresh nichts in den Picnic-Warenkorb.",shop_reason:"Grund: {reason}",shop_no_search:"Die Produktsuche von Picnic ist gerade nicht verfügbar. Gemerkte Produkte kannst du trotzdem in den Warenkorb legen.",shop_refresh:"Neu laden",send_title:"In den Picnic-Warenkorb legen?",send_text:"{n} Produkte kommen in deinen Picnic-Warenkorb.",send_text_one:"1 Produkt kommt in deinen Picnic-Warenkorb.",send_no_order:"Bestellt wird nichts. Das machst du danach selbst in der Picnic-App.",send_confirm:"In den Warenkorb legen",send_done:"{n} Produkte liegen jetzt im Picnic-Warenkorb. Prüfe ihn vor dem Bestellen in der Picnic-App.",send_done_one:"1 Produkt liegt jetzt im Picnic-Warenkorb. Prüfe ihn vor dem Bestellen in der Picnic-App.",send_failed:"Nichts ist im Picnic-Warenkorb gelandet: {message}",send_partial_head:"{done} von {total} Einträgen liegen ganz im Picnic-Warenkorb.",send_partial_head_one:"1 von {total} Einträgen liegt ganz im Picnic-Warenkorb.",send_partial_lead:"Nicht alles kam in den Picnic-Warenkorb.",send_partial_lead_maybe:"Nicht bei allem ist sicher, ob es im Picnic-Warenkorb liegt.",send_partial_rest:"Bei {failed} Einträgen hat es nicht geklappt. Sie sind unten markiert und bleiben angehakt, du kannst es noch einmal versuchen.",send_partial_rest_one:"Bei 1 Eintrag hat es nicht geklappt. Er ist unten markiert und bleibt angehakt, du kannst es noch einmal versuchen.",send_stopped:"EatFresh hat beim ersten Fehler aufgehört und die übrigen Produkte nicht versucht.",send_maybe:"Bei {n} Produkten ist unklar, ob sie im Warenkorb liegen: Picnic hat nicht rechtzeitig oder nicht eindeutig geantwortet. Sieh in der Picnic-App nach. EatFresh legt sie nicht von selbst noch einmal hinein und nimmt sie nicht heraus.",send_maybe_one:"Bei 1 Produkt ist unklar, ob es im Warenkorb liegt: Picnic hat nicht rechtzeitig oder nicht eindeutig geantwortet. Sieh in der Picnic-App nach. EatFresh legt es nicht von selbst noch einmal hinein und nimmt es nicht heraus.",shop_maybe:"Vielleicht im Warenkorb: Picnic hat nicht eindeutig geantwortet. Sieh in der Picnic-App nach und nimm es bei Bedarf dort heraus.",shop_not_in_cart:"Ist nicht im Warenkorb",not_in_cart_done:"„{name}“ ist wieder auf der Liste und kann noch einmal in den Warenkorb.",picnic_code_not_set_up:"Die Picnic-Integration ist in Home Assistant nicht eingerichtet.",picnic_code_not_loaded:"Die Picnic-Integration ist eingerichtet, läuft aber nicht. Prüfe sie in Home Assistant unter Einstellungen, Geräte & Dienste.",picnic_code_unknown_form:"Die Picnic-Integration hat sich geändert. Mit dieser Version kann EatFresh nichts in den Picnic-Warenkorb legen.",picnic_code_no_search:"Diese Version der Picnic-Integration bietet keine Produktsuche.",picnic_code_no_remove:"Herausnehmen geht hier nicht. Nimm es in der Picnic-App aus dem Warenkorb.",picnic_code_auth:"Picnic hat die Anmeldung abgelehnt. Melde dich in Home Assistant bei der Picnic-Integration neu an.",picnic_code_timeout:"Picnic hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.",picnic_code_error:"Picnic hat einen Fehler gemeldet.",picnic_code_nothing_to_undo:"Für diesen Eintrag gibt es nichts rückgängig zu machen.",picnic_code_busy:"Gerade werden schon Produkte in den Picnic-Warenkorb gelegt. Warte einen Moment.",picnic_code_twice:"Der Eintrag war doppelt dabei.",picnic_code_not_on_list:"Der Eintrag steht nicht mehr auf der Einkaufsliste.",picnic_code_already_sent:"Der Eintrag liegt schon im Picnic-Warenkorb.",picnic_code_maybe_sent:"Picnic hat nicht eindeutig geantwortet. Vielleicht liegt es trotzdem im Warenkorb. Sieh in der Picnic-App nach.",picnic_code_not_added:"Picnic hat das Produkt nicht in den Warenkorb gelegt, zum Beispiel weil es gerade nicht lieferbar ist. EatFresh hat aufgehört.",picnic_code_not_tried:"Nicht versucht: EatFresh hat beim Fehler davor aufgehört.",picnic_code_search_running:"Es läuft schon eine Suche bei Picnic. Warte, bis sie fertig ist.",picnic_code_call_running:"Picnic ist noch mit dem Aufruf davor beschäftigt. Versuch es später noch einmal. Hilft das nicht, Home Assistant neu starten.",picnic_code_cart_unreadable:"EatFresh konnte den Picnic-Warenkorb nicht lesen und hat nichts geändert. Versuch es später noch einmal.",picnic_code_cart_changed:"Im Picnic-Warenkorb liegen weniger Stücke davon, als EatFresh hineingelegt hat. EatFresh hat nichts herausgenommen. Sieh in der Picnic-App nach.",picnic_code_maybe_no_undo:"Bei „Vielleicht im Warenkorb“ nimmt EatFresh nichts heraus. Sieh in der Picnic-App nach und nimm es dort heraus.",send_item_failed:"Hat nicht geklappt: {message}",sending:"Wird in den Warenkorb gelegt …",undo_done:"„{name}“ ist wieder aus dem Picnic-Warenkorb genommen.",undo_all_done:"Wieder aus dem Picnic-Warenkorb genommen.",mapped:"Für „{name}“ gemerkt: {product}.",map_failed:"Das Produkt ließ sich nicht merken: {message}",forgot:"Produkt für „{name}“ vergessen.",forget_failed:"Vergessen hat nicht geklappt: {message}",skipped_done:"„{name}“ kommt nie mehr in den Picnic-Warenkorb.",unskipped_done:"„{name}“ ist wieder dabei.",skip_failed:"Das hat nicht geklappt: {message}",amount_failed:"Die Stückzahl ließ sich nicht merken: {message}",product_title:"Produkt für „{name}“",product_hint:"Tippe auf „Suchen“. EatFresh merkt sich deine Wahl für das nächste Mal.",product_search_label:"Bei Picnic suchen",product_none:"Bei Picnic nichts gefunden. Versuch es mit einem anderen Wort.",product_failed:"Die Suche bei Picnic hat nicht geklappt: {message}",product_current:"Gewählt",portions_label:"Portionen",portions_word:"Portionen",portions_word_one:"Portion",portions_less:"Eine Portion weniger",portions_more:"Eine Portion mehr",portions_in_recipe:"Im Rezept: {n} Portionen",portions_in_recipe_one:"Im Rezept: 1 Portion",portions_calc:"gerechnet {n}",portions_failed:"Die Mengen ließen sich nicht umrechnen: {message}",plan_for:"Für {n} Portionen.",plan_for_one:"Für 1 Portion.",plan_servings_label:"Portionen für „{name}“",plan_servings_failed:"Die Portionen ließen sich nicht ändern: {message}",plan_servings_listed:"Die Woche steht schon auf der Einkaufsliste. Die Liste ändert sich dadurch nicht.",shop_rest:"Für den Rest (etwa {rest}) reicht eine kleinere Packung.",shop_pick_small:"Kleinere Packung wählen",shop_small_remove:"Kleinere Packung entfernen",shop_small_label:"Kleinere Packung",shop_small_other:"Andere kleinere Packung",shop_small_less:"Eine kleine Packung weniger",shop_small_more:"Eine kleine Packung mehr",shop_fits_rest:"reicht für den Rest",small_title:"Kleinere Packung für „{name}“",small_hint:"Gesucht wird eine Packung für den Rest von etwa {rest}. Tippe auf „Suchen“.",small_mapped:"Für „{name}“ gemerkt: „{product}“ als kleinere Packung.",small_removed:"Kleinere Packung für „{name}“ entfernt.",small_failed:"Die kleinere Packung ließ sich nicht merken: {message}",small_remove_failed:"Die kleinere Packung ließ sich nicht entfernen: {message}",send_small_failed_one:"Bei einem Eintrag kam nur das Hauptprodukt hinein, die kleinere Packung fehlt.",send_small_failed:"Bei {n} Einträgen kam nur das Hauptprodukt hinein, die kleinere Packung fehlt.",err_picnic_unavailable:"Picnic ist gerade nicht erreichbar. Bitte in Home Assistant die Picnic-Integration prüfen.",day_today:"heute",day_yesterday:"gestern",day_ago:"vor {n} Tagen",shop_check:"„{name}“ abhaken",shop_checked:"„{name}“ abgehakt.",shop_check_failed:"„{name}“ ließ sich nicht abhaken: {message}",shop_take_short:"mitnehmen",shop_done_title:"Erledigt ({n})",shop_done_hint:"verschwindet nach {n} Tagen",shop_done_hint_one:"verschwindet nach 1 Tag",shop_uncheck:"Zurück auf die Liste",shop_uncheck_short:"Zurück",shop_uncheck_label:"„{name}“ zurück auf die Liste",shop_unchecked:"„{name}“ steht wieder auf der Liste.",shop_uncheck_failed:"„{name}“ ließ sich nicht zurücklegen: {message}",shop_done_when:"abgehakt {when}",shop_in_cart_when:"Im Warenkorb, {when}",shop_dept_change:"Kategorie ändern",dept_title:"Kategorie für „{name}“",dept_changed:"„{name}“ steht jetzt unter {dept}.",dept_failed:"Die Kategorie ließ sich nicht ändern: {message}",dept_count:"{n} Einträge",dept_count_one:"1 Eintrag",shop_plain_hint:"Picnic ist nicht eingerichtet. Hake hier ab, was du gekauft hast.",shop_all_checked:"Alles abgehakt. Auf der Liste steht nichts mehr.",err_picnic_error:"Picnic hat einen Fehler gemeldet.",err_unscheduled_entry:"Dieses Rezept steht auch ohne Tag im Plan. Die Portionen lassen sich hier nicht ändern.",err_plan_entry_lost:"Der Eintrag ging beim Ändern verloren. Bitte plane das Rezept neu ein.",shop_cart_hint:"Schon im Warenkorb: {qty}",shop_pick_for:"Picnic-Produkt für {name} wählen",shop_pick_short:"Produkt wählen",shop_open_v5:"Noch {n} Einträge ohne Produkt. Tippe beim Eintrag auf die Lupe.",shop_open_one_v5:"Noch 1 Eintrag ohne Produkt. Tippe beim Eintrag auf die Lupe.",sugg_title:"Vorschläge fürs Abendessen",sugg_more:"Andere Vorschläge",sugg_from_collection:"Aus deiner Sammlung",sugg_in_collection:"In der Sammlung",sugg_plan:"In den Wochenplan",sugg_plan_label:"„{name}“ in den Wochenplan",sugg_save:"Zur Sammlung",sugg_save_label:"„{name}“ zur Sammlung",sugg_saving:"Wird gespeichert …",sugg_empty:"Gerade gibt es keine Vorschläge. Schau später noch einmal vorbei.",sugg_failed:"Die Vorschläge ließen sich gerade nicht laden.",sugg_sources_down:"Neue Rezepte gerade nicht erreichbar. Du siehst nur Rezepte aus deiner Sammlung.",entry_menu:"Mehr zu „{name}“",move_item:"Auf anderen Tag …",move_title:"„{name}“ verschieben",move_hint:"Tippe auf einen Tag. Das Rezept wandert sofort dorthin.",move_to:"Auf {day} verschieben",move_to_today:"Auf heute, {day} verschieben",move_current:"{day}, hier steht das Rezept jetzt",move_now_here:"jetzt",move_other:"Anderer Tag",move_date_label:"Datum",move_button:"Verschieben",move_date_invalid:"Bitte wähle ein gültiges Datum.",move_same_day:"An diesem Tag steht das Rezept schon. Wähle einen anderen Tag.",moved:"Verschoben auf {day}",moved_back:"Zurück auf {day}",move_failed:"Das Verschieben hat nicht geklappt: {message}",move_already_planned:"Das Rezept steht an dem Tag schon im Plan.",move_unscheduled_entry:"Dieses Rezept steht auch ohne Tag im Plan. Es lässt sich deshalb nicht verschieben.",move_entry_lost:"Achtung: Der Eintrag ging beim Verschieben verloren. Er steht an keinem Tag mehr im Plan. Bitte plane das Rezept neu ein.",move_not_found:"Das Rezept steht an dem Tag nicht mehr im Plan. Der Plan ist jetzt neu geladen.",move_plan_again:"Neu einplanen",move_wait:"Einen Moment, die Portionen werden noch gespeichert.",move_undo_wait:"Einen Moment, gleich wird zurückgeschoben.",note_label:"Notiz",note_title:"Notiz für {day}",note_hint:"Eine Zeile für den Tag, z. B. „Wir essen auswärts“. Sie steht nur hier im Wochenplan.",note_placeholder:"Notiz für den Tag",note_count:"{n} von {max} Zeichen",note_too_long:"{n} von {max} Zeichen, bitte kürzen",note_add_day:"Notiz für {day} schreiben",note_edit_day:"Notiz für {day} ändern",note_delete:"Löschen",note_saved:"Notiz gespeichert",note_deleted:"Notiz gelöscht",note_restored:"Notiz wiederhergestellt",note_failed:"Die Notiz wurde nicht gespeichert: {message}"},it={title:"EatFresh",menu:"Menu",nav_search:"Search",nav_collection:"Collection",nav_label:"Views",search_label:"Search recipes",search_placeholder:"What would you like to cook?",search_button:"Search",sources_label:"Sources",link_title:"Paste a recipe link",link_placeholder:"https://…",link_button:"Open",link_hint:"Link to a recipe on any website.",link_invalid:"That is not a valid link. It has to start with “https://”.",search_start:"Type what you feel like eating above, e.g. “pumpkin soup”.",search_empty:"No recipes found. Try another word.",search_no_sources:"Select at least one source.",source_failed:"“{source}” did not answer: {message}",loading:"Loading …",retry:"Try again",back:"Back",favorite_add:"Save",favorite_remove:"Remove from saved",favorite_failed:"Saving failed: {message}",unfavorite_failed:"Removing failed: {message}",open_source:"Open source",ingredients:"Ingredients",steps:"Instructions",servings:"{n} servings",servings_one:"1 serving",prep_time:"Prep",cook_time:"Cook",total_time:"Total",to_shopping_list:"Add to shopping list",shopping_hint:"Save the recipe with the heart, then you can add it to the shopping list.",added_items:"{n} ingredients are now on the shopping list.",added_items_one:"1 ingredient is now on the shopping list.",added_none:"There was nothing new for the shopping list.",shopping_failed:"Shopping list failed: {message}",shopping_partial:"{done} of {total} recipes are already on the shopping list. The others failed: {message} They stay selected, so you can try again.",recipe_failed:"The recipe could not be loaded.",recipe_missing:"This page has no recipe that EatFresh can read.",collection_intro:"Your recipes from KitchenOwl. Tap a recipe to open it. Use the box to select it for the shopping list.",collection_empty:"No recipes in KitchenOwl yet. Save recipes in the search with the heart.",collection_failed:"The collection could not be loaded.",selected:"{n} selected",clear_selection:"Clear selection",open_recipe:"Open recipe",select_recipe:"Select",minutes:"{n} min",hours:"{h} h",hours_minutes:"{h} h {m} min",no_photo:"No photo",close:"Close",err_source_error:"The recipe website reported an error.",err_source_blocked:"The recipe website is blocking requests right now. Please try again later.",err_not_found:"No recipe was found.",err_kitchenowl_error:"KitchenOwl reported an error.",err_kitchenowl_auth:"KitchenOwl rejected the access. Please check the access in the integration settings.",err_unknown:"Unknown error.",nav_planner:"Week plan",link_open:"Recipe link",collection_search_label:"Search the collection",collection_search_placeholder:"Find a recipe in your collection",filter_label:"Filter by category",filter_clear:"Clear filter",filter_empty:"No recipe matches.",show_hidden:"Show hidden",hidden_badge:"Hidden",miss_one:"1 ingredient is missing in KitchenOwl. EatFresh remembered it.",miss_many:"{n} ingredients are missing in KitchenOwl. EatFresh remembered them.",miss_restore:"Restore",miss_forget:"Remove from recipe",miss_forget_title:"Remove ingredients from the recipe?",miss_forget_text:"Remove these ingredients from the recipe in EatFresh? Nothing changes in KitchenOwl.",miss_forget_confirm:"Remove",miss_item:"missing in KitchenOwl",miss_restored:"The ingredients are back in KitchenOwl.",miss_restore_partial:"Not all ingredients could be restored.",miss_forgotten:"The ingredients are removed from the recipe in EatFresh.",miss_restore_failed:"Restoring did not work: {message}",miss_reload_failed:"Done, but the recipe could not be loaded again: {message}",miss_forget_failed:"Removing did not work: {message}",hide:"Hide",unhide:"Show again",hidden_done:"“{name}” is hidden. It stays in KitchenOwl.",unhidden_done:"“{name}” is back in the collection.",hide_failed:"Hiding failed: {message}",unhide_failed:"Showing again failed: {message}",undo:"Undo",categories:"Categories",categories_title:"Categories for “{name}”",categories_custom:"Own category",categories_custom_placeholder:"e.g. “Barbecue”",categories_add:"Add",categories_saved:"Categories saved.",categories_failed:"Categories could not be saved: {message}",categories_load_failed:"Categories could not be loaded: {message}",save:"Save",cancel:"Cancel",change:"Change",favorite_saved_tags:"Saved with the categories {tags}.",favorite_saved:"Saved. You can add categories at any time.",auto_saved:"Saved to your collection.",auto_saved_tags:"Saved to your collection. Categories: {tags}.",auto_existing:"Was already in your collection.",auto_failed:"Saving to the collection failed: {message}",auto_undone:"Undone. The recipe is hidden.",auto_undo_failed:"Undo failed: {message}",again:"Try again",plan:"Plan",plan_title:"Plan “{name}”",planned:"“{name}” is planned for {day}.",plan_failed:"Planning failed: {message}",planner_prev:"Previous week",planner_next:"Next week",planner_this:"This week",planner_today:"Today",planner_empty_day:"Nothing planned",planner_add:"Choose a recipe for {day}",planner_unscheduled:"No day",planner_unscheduled_hint:"Planned in KitchenOwl, but without a day yet.",planner_remove:"Remove “{name}” from the week plan",removed:"“{name}” was removed from the week plan.",remove_failed:"Removing failed: {message}",planner_failed:"The week plan could not be loaded.",week_to_shopping:"Add the week’s ingredients to the shopping list",week_to_shopping_short:"Week’s ingredients",week_added:"{n} ingredients from {r} recipes are now on the shopping list.",week_nothing:"Nothing is planned for this week yet.",week_again_title:"Ingredients already on the list",week_again_text:"The ingredients of this week have been on the shopping list since {when}. Add them again? The amounts will then count twice.",week_again_button:"Add again",pick_title:"Recipe for {day}",pick_empty:"No matching recipes in the collection.",select_for_list:"Select for the shopping list",nav_shopping:"Shopping",shop_intro:"Pick a Picnic product once for each entry. EatFresh remembers it for next time. Nothing is ever ordered: you do that yourself in the Picnic app.",shop_open:"{n} entries still have no product. Tap “Choose product”.",shop_open_one:"1 entry still has no product. Tap “Choose product”.",shop_all_mapped:"Every entry has a product.",shop_send:"Add to Picnic cart",shop_none_picked:"Tick what should go into the Picnic cart.",shop_picked:"{n} ticked",shop_pick_product:"Choose product",shop_take:"Take “{name}”",shop_menu:"More for “{name}”",shop_other_product:"Other product",shop_forget:"Forget product",shop_never:"Never at Picnic",shop_take_back:"Include again",shop_show_skipped:"Show excluded",shop_skipped_hint:"EatFresh never suggests these entries for Picnic.",shop_in_cart_title:"In the cart",shop_in_cart:"In the cart since {when}",shop_qty:"Quantity",shop_less:"One less",shop_more:"One more",shop_price_unknown:"Price unknown",shop_empty:"The KitchenOwl shopping list is empty. Add ingredients from the collection or the week plan.",shop_all_done:"All done: every entry is in the cart or excluded.",shop_failed:"The shopping list could not be loaded.",shop_no_picnic_title:"Picnic is not set up",shop_no_picnic:"For EatFresh to put products into your Picnic cart, the Picnic integration has to be set up in Home Assistant. Then you can choose a product for each entry here.",shop_picnic_off_title:"Picnic is not running",shop_picnic_off:"The Picnic integration is set up in Home Assistant but not running right now. Check it in Home Assistant under Settings, Devices & services. Until then EatFresh puts nothing into the Picnic cart.",shop_reason:"Reason: {reason}",shop_no_search:"Picnic's product search is not available right now. You can still add products you chose before to the cart.",shop_refresh:"Reload",send_title:"Add to the Picnic cart?",send_text:"{n} products go into your Picnic cart.",send_text_one:"1 product goes into your Picnic cart.",send_no_order:"Nothing is ordered. You do that yourself in the Picnic app afterwards.",send_confirm:"Add to cart",send_done:"{n} products are in your Picnic cart now. Check it in the Picnic app before you order.",send_done_one:"1 product is in your Picnic cart now. Check it in the Picnic app before you order.",send_failed:"Nothing went into the Picnic cart: {message}",send_partial_head:"{done} of {total} entries are fully in your Picnic cart.",send_partial_head_one:"1 of {total} entries is fully in your Picnic cart.",send_partial_lead:"Not everything got into your Picnic cart.",send_partial_lead_maybe:"It is not certain that everything is in your Picnic cart.",send_partial_rest:"{failed} entries did not work. They are marked below and stay ticked, so you can try again.",send_partial_rest_one:"1 entry did not work. It is marked below and stays ticked, so you can try again.",send_stopped:"EatFresh stopped at the first error and did not try the other products.",send_maybe:"For {n} products it is not clear whether they are in the cart: Picnic did not answer in time or not clearly. Check the Picnic app. EatFresh does not add them again by itself and does not take them out.",send_maybe_one:"For 1 product it is not clear whether it is in the cart: Picnic did not answer in time or not clearly. Check the Picnic app. EatFresh does not add it again by itself and does not take it out.",shop_maybe:"Maybe in the cart: Picnic's answer was not clear. Check the Picnic app and take it out there if needed.",shop_not_in_cart:"Not in the cart",not_in_cart_done:"“{name}” is back on the list and can go into the cart again.",picnic_code_not_set_up:"The Picnic integration is not set up in Home Assistant.",picnic_code_not_loaded:"The Picnic integration is set up but not running. Check it in Home Assistant under Settings, Devices & services.",picnic_code_unknown_form:"The Picnic integration has changed. With this version EatFresh cannot put anything into the Picnic cart.",picnic_code_no_search:"This version of the Picnic integration offers no product search.",picnic_code_no_remove:"Taking it out does not work here. Remove it from the cart in the Picnic app.",picnic_code_auth:"Picnic rejected the login. Sign in again in the Picnic integration of Home Assistant.",picnic_code_timeout:"Picnic did not answer in time. Try again in a moment.",picnic_code_error:"Picnic reported an error.",picnic_code_nothing_to_undo:"There is nothing to undo for this entry.",picnic_code_busy:"Products are being added to the Picnic cart already. Wait a moment.",picnic_code_twice:"The entry was in the request twice.",picnic_code_not_on_list:"The entry is no longer on the shopping list.",picnic_code_already_sent:"The entry is in the Picnic cart already.",picnic_code_maybe_sent:"Picnic's answer was not clear. It may be in the cart anyway. Check the Picnic app.",picnic_code_not_added:"Picnic did not put the product into the cart, for example because it is not available right now. EatFresh stopped.",picnic_code_not_tried:"Not tried: EatFresh stopped at the error before.",picnic_code_search_running:"A search at Picnic is running already. Wait until it is done.",picnic_code_call_running:"Picnic is still busy with the call before. Try again later. If that does not help, restart Home Assistant.",picnic_code_cart_unreadable:"EatFresh could not read the Picnic cart and changed nothing. Try again later.",picnic_code_cart_changed:"The Picnic cart has fewer pieces of it than EatFresh put in. EatFresh took nothing out. Check the Picnic app.",picnic_code_maybe_no_undo:"For “maybe in the cart” EatFresh takes nothing out. Check the Picnic app and take it out there.",send_item_failed:"Did not work: {message}",sending:"Adding to the cart …",undo_done:"“{name}” is out of the Picnic cart again.",undo_all_done:"Taken out of the Picnic cart again.",mapped:"Saved for “{name}”: {product}.",map_failed:"The product could not be saved: {message}",forgot:"Forgot the product for “{name}”.",forget_failed:"Forgetting failed: {message}",skipped_done:"“{name}” never goes into the Picnic cart now.",unskipped_done:"“{name}” is back in.",skip_failed:"That did not work: {message}",amount_failed:"The quantity could not be saved: {message}",product_title:"Product for “{name}”",product_hint:"Tap “Search”. EatFresh remembers your choice for next time.",product_search_label:"Search Picnic",product_none:"Nothing found at Picnic. Try another word.",product_failed:"The Picnic search failed: {message}",product_current:"Chosen",portions_label:"Servings",portions_word:"servings",portions_word_one:"serving",portions_less:"One serving less",portions_more:"One serving more",portions_in_recipe:"In the recipe: {n} servings",portions_in_recipe_one:"In the recipe: 1 serving",portions_calc:"calculated {n}",portions_failed:"The amounts could not be recalculated: {message}",plan_for:"For {n} servings.",plan_for_one:"For 1 serving.",plan_servings_label:"Servings for “{name}”",plan_servings_failed:"The servings could not be changed: {message}",plan_servings_listed:"The week is already on the shopping list. The list does not change.",shop_rest:"A smaller package is enough for the rest (about {rest}).",shop_pick_small:"Choose smaller package",shop_small_remove:"Remove smaller package",shop_small_label:"Smaller package",shop_small_other:"Other smaller package",shop_small_less:"One small package less",shop_small_more:"One small package more",shop_fits_rest:"enough for the rest",small_title:"Smaller package for “{name}”",small_hint:"Looking for a package for the rest of about {rest}. Tap “Search”.",small_mapped:"Remembered for “{name}”: “{product}” as the smaller package.",small_removed:"Smaller package for “{name}” removed.",small_failed:"The smaller package could not be remembered: {message}",small_remove_failed:"The smaller package could not be removed: {message}",send_small_failed_one:"For one entry only the main product got in, the smaller package is missing.",send_small_failed:"For {n} entries only the main product got in, the smaller package is missing.",err_picnic_unavailable:"Picnic cannot be reached right now. Please check the Picnic integration in Home Assistant.",day_today:"today",day_yesterday:"yesterday",day_ago:"{n} days ago",shop_check:"Tick off “{name}”",shop_checked:"“{name}” ticked off.",shop_check_failed:"“{name}” could not be ticked off: {message}",shop_take_short:"take",shop_done_title:"Done ({n})",shop_done_hint:"goes away after {n} days",shop_done_hint_one:"goes away after 1 day",shop_uncheck:"Back on the list",shop_uncheck_short:"Back",shop_uncheck_label:"Put “{name}” back on the list",shop_unchecked:"“{name}” is back on the list.",shop_uncheck_failed:"“{name}” could not be put back: {message}",shop_done_when:"ticked off {when}",shop_in_cart_when:"In the cart, {when}",shop_dept_change:"Change category",dept_title:"Category for “{name}”",dept_changed:"“{name}” is now under {dept}.",dept_failed:"The category could not be changed: {message}",dept_count:"{n} entries",dept_count_one:"1 entry",shop_plain_hint:"Picnic is not set up. Tick off here what you bought.",shop_all_checked:"All ticked off. Nothing is left on the list.",err_picnic_error:"Picnic reported an error.",err_unscheduled_entry:"This recipe is also in the plan without a day. The servings cannot be changed here.",err_plan_entry_lost:"The entry got lost while changing it. Please plan the recipe again.",shop_cart_hint:"Already in the cart: {qty}",shop_pick_for:"Choose a Picnic product for {name}",shop_pick_short:"Choose product",shop_open_v5:"{n} entries still have no product. Tap the magnifier next to an entry.",shop_open_one_v5:"1 entry still has no product. Tap the magnifier next to an entry.",sugg_title:"Dinner ideas",sugg_more:"Other ideas",sugg_from_collection:"From your collection",sugg_in_collection:"In your collection",sugg_plan:"Add to week plan",sugg_plan_label:"Add “{name}” to the week plan",sugg_save:"Add to collection",sugg_save_label:"Add “{name}” to the collection",sugg_saving:"Saving …",sugg_empty:"There are no ideas right now. Have another look later.",sugg_failed:"The ideas could not be loaded right now.",sugg_sources_down:"New recipes cannot be reached right now. You only see recipes from your collection.",entry_menu:"More for “{name}”",move_item:"Move to another day …",move_title:"Move “{name}”",move_hint:"Tap a day. The recipe moves there at once.",move_to:"Move to {day}",move_to_today:"Move to today, {day}",move_current:"{day}, the recipe is here now",move_now_here:"now",move_other:"Another day",move_date_label:"Date",move_button:"Move",move_date_invalid:"Please choose a valid date.",move_same_day:"The recipe is already on this day. Choose another day.",moved:"Moved to {day}",moved_back:"Back on {day}",move_failed:"Moving did not work: {message}",move_already_planned:"The recipe is already planned on that day.",move_unscheduled_entry:"This recipe is also in the plan without a day. That is why it cannot be moved.",move_entry_lost:"Attention: the entry got lost while moving it. It is no longer planned on any day. Please plan the recipe again.",move_not_found:"The recipe is no longer planned on that day. The plan has been reloaded.",move_plan_again:"Plan again",move_wait:"One moment, the servings are still being saved.",move_undo_wait:"One moment, it will be moved back right after.",note_label:"Note",note_title:"Note for {day}",note_hint:"One line for the day, e.g. “We eat out”. It is shown only here in the week plan.",note_placeholder:"Note for the day",note_count:"{n} of {max} characters",note_too_long:"{n} of {max} characters, please shorten it",note_add_day:"Write a note for {day}",note_edit_day:"Change the note for {day}",note_delete:"Delete",note_saved:"Note saved",note_deleted:"Note deleted",note_restored:"Note restored",note_failed:"The note was not saved: {message}"};function st(e,t,i={}){return("de"===e?tt:it)[t].replace(/\{(\w+)\}/g,(e,t)=>t in i?String(i[t]):`{${t}}`)}const nt=((e,...t)=>{const i=1===e.length?e[0]:t.reduce((t,i,s)=>t+(e=>{if(!0===e._$cssResult$)return e.cssText;if("number"==typeof e)return e;throw Error("Value passed to 'css' function must be a 'css' function result: "+e+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+e[s+1],e[0]);return new T(i,e,C)})`
+function e(e,t,i,n){var s,a=arguments.length,o=a<3?t:null===n?n=Object.getOwnPropertyDescriptor(t,i):n;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)o=Reflect.decorate(e,t,i,n);else for(var r=e.length-1;r>=0;r--)(s=e[r])&&(o=(a<3?s(o):a>3?s(t,i,o):s(t,i))||o);return a>3&&o&&Object.defineProperty(t,i,o),o}"function"==typeof SuppressedError&&SuppressedError;const t=globalThis,i=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,n=Symbol(),s=new WeakMap;let a=class{constructor(e,t,i){if(this._$cssResult$=!0,i!==n)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o;const t=this.t;if(i&&void 0===e){const i=void 0!==t&&1===t.length;i&&(e=s.get(t)),void 0===e&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),i&&s.set(t,e))}return e}toString(){return this.cssText}};const o=(e,...t)=>{const i=1===e.length?e[0]:t.reduce((t,i,n)=>t+(e=>{if(!0===e._$cssResult$)return e.cssText;if("number"==typeof e)return e;throw Error("Value passed to 'css' function must be a 'css' function result: "+e+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+e[n+1],e[0]);return new a(i,e,n)},r=i?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t="";for(const i of e.cssRules)t+=i.cssText;return(e=>new a("string"==typeof e?e:e+"",void 0,n))(t)})(e):e,{is:l,defineProperty:c,getOwnPropertyDescriptor:d,getOwnPropertyNames:h,getOwnPropertySymbols:p,getPrototypeOf:u}=Object,f=globalThis,g=f.trustedTypes,m=g?g.emptyScript:"",_=f.reactiveElementPolyfillSupport,b=(e,t)=>e,v={toAttribute(e,t){switch(t){case Boolean:e=e?m:null;break;case Object:case Array:e=null==e?e:JSON.stringify(e)}return e},fromAttribute(e,t){let i=e;switch(t){case Boolean:i=null!==e;break;case Number:i=null===e?null:Number(e);break;case Object:case Array:try{i=JSON.parse(e)}catch(e){i=null}}return i}},k=(e,t)=>!l(e,t),y={attribute:!0,type:String,converter:v,reflect:!1,useDefault:!1,hasChanged:k};Symbol.metadata??=Symbol("metadata"),f.litPropertyMetadata??=new WeakMap;let w=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=y){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){const i=Symbol(),n=this.getPropertyDescriptor(e,i,t);void 0!==n&&c(this.prototype,e,n)}}static getPropertyDescriptor(e,t,i){const{get:n,set:s}=d(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:n,set(t){const a=n?.call(this);s?.call(this,t),this.requestUpdate(e,a,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??y}static _$Ei(){if(this.hasOwnProperty(b("elementProperties")))return;const e=u(this);e.finalize(),void 0!==e.l&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(b("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(b("properties"))){const e=this.properties,t=[...h(e),...p(e)];for(const i of t)this.createProperty(i,e[i])}const e=this[Symbol.metadata];if(null!==e){const t=litPropertyMetadata.get(e);if(void 0!==t)for(const[e,i]of t)this.elementProperties.set(e,i)}this._$Eh=new Map;for(const[e,t]of this.elementProperties){const i=this._$Eu(e,t);void 0!==i&&this._$Eh.set(i,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){const t=[];if(Array.isArray(e)){const i=new Set(e.flat(1/0).reverse());for(const e of i)t.unshift(r(e))}else void 0!==e&&t.push(r(e));return t}static _$Eu(e,t){const i=t.attribute;return!1===i?void 0:"string"==typeof i?i:"string"==typeof e?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),void 0!==this.renderRoot&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){const e=new Map,t=this.constructor.elementProperties;for(const i of t.keys())this.hasOwnProperty(i)&&(e.set(i,this[i]),delete this[i]);e.size>0&&(this._$Ep=e)}createRenderRoot(){const e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((e,n)=>{if(i)e.adoptedStyleSheets=n.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(const i of n){const n=document.createElement("style"),s=t.litNonce;void 0!==s&&n.setAttribute("nonce",s),n.textContent=i.cssText,e.appendChild(n)}})(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,i){this._$AK(e,i)}_$ET(e,t){const i=this.constructor.elementProperties.get(e),n=this.constructor._$Eu(e,i);if(void 0!==n&&!0===i.reflect){const s=(void 0!==i.converter?.toAttribute?i.converter:v).toAttribute(t,i.type);this._$Em=e,null==s?this.removeAttribute(n):this.setAttribute(n,s),this._$Em=null}}_$AK(e,t){const i=this.constructor,n=i._$Eh.get(e);if(void 0!==n&&this._$Em!==n){const e=i.getPropertyOptions(n),s="function"==typeof e.converter?{fromAttribute:e.converter}:void 0!==e.converter?.fromAttribute?e.converter:v;this._$Em=n;const a=s.fromAttribute(t,e.type);this[n]=a??this._$Ej?.get(n)??a,this._$Em=null}}requestUpdate(e,t,i,n=!1,s){if(void 0!==e){const a=this.constructor;if(!1===n&&(s=this[e]),i??=a.getPropertyOptions(e),!((i.hasChanged??k)(s,t)||i.useDefault&&i.reflect&&s===this._$Ej?.get(e)&&!this.hasAttribute(a._$Eu(e,i))))return;this.C(e,t,i)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:i,reflect:n,wrapped:s},a){i&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,a??t??this[e]),!0!==s||void 0!==a)||(this._$AL.has(e)||(this.hasUpdated||i||(t=void 0),this._$AL.set(e,t)),!0===n&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}const e=this.scheduleUpdate();return null!=e&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}const e=this.constructor.elementProperties;if(e.size>0)for(const[t,i]of e){const{wrapped:e}=i,n=this[t];!0!==e||this._$AL.has(t)||void 0===n||this.C(t,void 0,i,n)}}let e=!1;const t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};w.elementStyles=[],w.shadowRootOptions={mode:"open"},w[b("elementProperties")]=new Map,w[b("finalized")]=new Map,_?.({ReactiveElement:w}),(f.reactiveElementVersions??=[]).push("2.1.2");const x=globalThis,$=e=>e,S=x.trustedTypes,z=S?S.createPolicy("lit-html",{createHTML:e=>e}):void 0,A="$lit$",P=`lit$${Math.random().toFixed(9).slice(2)}$`,T="?"+P,E=`<${T}>`,R=document,C=()=>R.createComment(""),M=e=>null===e||"object"!=typeof e&&"function"!=typeof e,D=Array.isArray,F="[ \t\n\f\r]",q=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,N=/-->/g,L=/>/g,U=RegExp(`>|${F}(?:([^\\s"'>=/]+)(${F}*=${F}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),O=/'/g,I=/"/g,B=/^(?:script|style|textarea|title)$/i,W=e=>(t,...i)=>({_$litType$:e,strings:t,values:i}),j=W(1),H=W(2),K=Symbol.for("lit-noChange"),Z=Symbol.for("lit-nothing"),V=new WeakMap,G=R.createTreeWalker(R,129);function Y(e,t){if(!D(e)||!e.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==z?z.createHTML(t):t}class J{constructor({strings:e,_$litType$:t},i){let n;this.parts=[];let s=0,a=0;const o=e.length-1,r=this.parts,[l,c]=((e,t)=>{const i=e.length-1,n=[];let s,a=2===t?"<svg>":3===t?"<math>":"",o=q;for(let t=0;t<i;t++){const i=e[t];let r,l,c=-1,d=0;for(;d<i.length&&(o.lastIndex=d,l=o.exec(i),null!==l);)d=o.lastIndex,o===q?"!--"===l[1]?o=N:void 0!==l[1]?o=L:void 0!==l[2]?(B.test(l[2])&&(s=RegExp("</"+l[2],"g")),o=U):void 0!==l[3]&&(o=U):o===U?">"===l[0]?(o=s??q,c=-1):void 0===l[1]?c=-2:(c=o.lastIndex-l[2].length,r=l[1],o=void 0===l[3]?U:'"'===l[3]?I:O):o===I||o===O?o=U:o===N||o===L?o=q:(o=U,s=void 0);const h=o===U&&e[t+1].startsWith("/>")?" ":"";a+=o===q?i+E:c>=0?(n.push(r),i.slice(0,c)+A+i.slice(c)+P+h):i+P+(-2===c?t:h)}return[Y(e,a+(e[i]||"<?>")+(2===t?"</svg>":3===t?"</math>":"")),n]})(e,t);if(this.el=J.createElement(l,i),G.currentNode=this.el.content,2===t||3===t){const e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;null!==(n=G.nextNode())&&r.length<o;){if(1===n.nodeType){if(n.hasAttributes())for(const e of n.getAttributeNames())if(e.endsWith(A)){const t=c[a++],i=n.getAttribute(e).split(P),o=/([.?@])?(.*)/.exec(t);r.push({type:1,index:s,name:o[2],strings:i,ctor:"."===o[1]?ie:"?"===o[1]?ne:"@"===o[1]?se:te}),n.removeAttribute(e)}else e.startsWith(P)&&(r.push({type:6,index:s}),n.removeAttribute(e));if(B.test(n.tagName)){const e=n.textContent.split(P),t=e.length-1;if(t>0){n.textContent=S?S.emptyScript:"";for(let i=0;i<t;i++)n.append(e[i],C()),G.nextNode(),r.push({type:2,index:++s});n.append(e[t],C())}}}else if(8===n.nodeType)if(n.data===T)r.push({type:2,index:s});else{let e=-1;for(;-1!==(e=n.data.indexOf(P,e+1));)r.push({type:7,index:s}),e+=P.length-1}s++}}static createElement(e,t){const i=R.createElement("template");return i.innerHTML=e,i}}function Q(e,t,i=e,n){if(t===K)return t;let s=void 0!==n?i._$Co?.[n]:i._$Cl;const a=M(t)?void 0:t._$litDirective$;return s?.constructor!==a&&(s?._$AO?.(!1),void 0===a?s=void 0:(s=new a(e),s._$AT(e,i,n)),void 0!==n?(i._$Co??=[])[n]=s:i._$Cl=s),void 0!==s&&(t=Q(e,s._$AS(e,t.values),s,n)),t}class X{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){const{el:{content:t},parts:i}=this._$AD,n=(e?.creationScope??R).importNode(t,!0);G.currentNode=n;let s=G.nextNode(),a=0,o=0,r=i[0];for(;void 0!==r;){if(a===r.index){let t;2===r.type?t=new ee(s,s.nextSibling,this,e):1===r.type?t=new r.ctor(s,r.name,r.strings,this,e):6===r.type&&(t=new ae(s,this,e)),this._$AV.push(t),r=i[++o]}a!==r?.index&&(s=G.nextNode(),a++)}return G.currentNode=R,n}p(e){let t=0;for(const i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(e,i,t),t+=i.strings.length-2):i._$AI(e[t])),t++}}class ee{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,i,n){this.type=2,this._$AH=Z,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=i,this.options=n,this._$Cv=n?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode;const t=this._$AM;return void 0!==t&&11===e?.nodeType&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=Q(this,e,t),M(e)?e===Z||null==e||""===e?(this._$AH!==Z&&this._$AR(),this._$AH=Z):e!==this._$AH&&e!==K&&this._(e):void 0!==e._$litType$?this.$(e):void 0!==e.nodeType?this.T(e):(e=>D(e)||"function"==typeof e?.[Symbol.iterator])(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==Z&&M(this._$AH)?this._$AA.nextSibling.data=e:this.T(R.createTextNode(e)),this._$AH=e}$(e){const{values:t,_$litType$:i}=e,n="number"==typeof i?this._$AC(e):(void 0===i.el&&(i.el=J.createElement(Y(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===n)this._$AH.p(t);else{const e=new X(n,this),i=e.u(this.options);e.p(t),this.T(i),this._$AH=e}}_$AC(e){let t=V.get(e.strings);return void 0===t&&V.set(e.strings,t=new J(e)),t}k(e){D(this._$AH)||(this._$AH=[],this._$AR());const t=this._$AH;let i,n=0;for(const s of e)n===t.length?t.push(i=new ee(this.O(C()),this.O(C()),this,this.options)):i=t[n],i._$AI(s),n++;n<t.length&&(this._$AR(i&&i._$AB.nextSibling,n),t.length=n)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){const t=$(e).nextSibling;$(e).remove(),e=t}}setConnected(e){void 0===this._$AM&&(this._$Cv=e,this._$AP?.(e))}}class te{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,i,n,s){this.type=1,this._$AH=Z,this._$AN=void 0,this.element=e,this.name=t,this._$AM=n,this.options=s,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=Z}_$AI(e,t=this,i,n){const s=this.strings;let a=!1;if(void 0===s)e=Q(this,e,t,0),a=!M(e)||e!==this._$AH&&e!==K,a&&(this._$AH=e);else{const n=e;let o,r;for(e=s[0],o=0;o<s.length-1;o++)r=Q(this,n[i+o],t,o),r===K&&(r=this._$AH[o]),a||=!M(r)||r!==this._$AH[o],r===Z?e=Z:e!==Z&&(e+=(r??"")+s[o+1]),this._$AH[o]=r}a&&!n&&this.j(e)}j(e){e===Z?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}}class ie extends te{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===Z?void 0:e}}class ne extends te{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==Z)}}class se extends te{constructor(e,t,i,n,s){super(e,t,i,n,s),this.type=5}_$AI(e,t=this){if((e=Q(this,e,t,0)??Z)===K)return;const i=this._$AH,n=e===Z&&i!==Z||e.capture!==i.capture||e.once!==i.once||e.passive!==i.passive,s=e!==Z&&(i===Z||n);n&&this.element.removeEventListener(this.name,this,i),s&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}}class ae{constructor(e,t,i){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(e){Q(this,e)}}const oe={I:ee},re=x.litHtmlPolyfillSupport;re?.(J,ee),(x.litHtmlVersions??=[]).push("3.3.3");const le=globalThis;let ce=class extends w{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){const e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){const t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=((e,t,i)=>{const n=i?.renderBefore??t;let s=n._$litPart$;if(void 0===s){const e=i?.renderBefore??null;n._$litPart$=s=new ee(t.insertBefore(C(),e),e,void 0,i??{})}return s._$AI(e),s})(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return K}};ce._$litElement$=!0,ce.finalized=!0,le.litElementHydrateSupport?.({LitElement:ce});const de=le.litElementPolyfillSupport;de?.({LitElement:ce}),(le.litElementVersions??=[]).push("4.2.2");const he=2,pe=e=>(...t)=>({_$litDirective$:e,values:t});let ue=class{constructor(e){}get _$AU(){return this._$AM._$AU}_$AT(e,t,i){this._$Ct=e,this._$AM=t,this._$Ci=i}_$AS(e,t){return this.update(e,t)}update(e,t){return this.render(...t)}};const{I:fe}=oe,ge=e=>e,me=()=>document.createComment(""),_e=(e,t,i)=>{const n=e._$AA.parentNode,s=void 0===t?e._$AB:t._$AA;if(void 0===i){const t=n.insertBefore(me(),s),a=n.insertBefore(me(),s);i=new fe(t,a,e,e.options)}else{const t=i._$AB.nextSibling,a=i._$AM,o=a!==e;if(o){let t;i._$AQ?.(e),i._$AM=e,void 0!==i._$AP&&(t=e._$AU)!==a._$AU&&i._$AP(t)}if(t!==s||o){let e=i._$AA;for(;e!==t;){const t=ge(e).nextSibling;ge(n).insertBefore(e,s),e=t}}}return i},be=(e,t,i=e)=>(e._$AI(t,i),e),ve={},ke=(e,t=ve)=>e._$AH=t,ye=e=>{e._$AR(),e._$AA.remove()},we=pe(class extends ue{constructor(){super(...arguments),this.key=Z}render(e,t){return this.key=e,t}update(e,[t,i]){return t!==this.key&&(ke(e),this.key=t),i}}),xe={attribute:!0,type:String,converter:v,reflect:!1,hasChanged:k},$e=(e=xe,t,i)=>{const{kind:n,metadata:s}=i;let a=globalThis.litPropertyMetadata.get(s);if(void 0===a&&globalThis.litPropertyMetadata.set(s,a=new Map),"setter"===n&&((e=Object.create(e)).wrapped=!0),a.set(i.name,e),"accessor"===n){const{name:n}=i;return{set(i){const s=t.get.call(this);t.set.call(this,i),this.requestUpdate(n,s,e,!0,i)},init(t){return void 0!==t&&this.C(n,void 0,e,t),t}}}if("setter"===n){const{name:n}=i;return function(i){const s=this[n];t.call(this,i),this.requestUpdate(n,s,e,!0,i)}}throw Error("Unsupported decorator location: "+n)};function Se(e){return(t,i)=>"object"==typeof i?$e(e,t,i):((e,t,i)=>{const n=t.hasOwnProperty(i);return t.constructor.createProperty(i,e),n?Object.getOwnPropertyDescriptor(t,i):void 0})(e,t,i)}function ze(e){return Se({...e,state:!0,attribute:!1})}function Ae(e,t){return(t,i,n)=>((e,t,i)=>(i.configurable=!0,i.enumerable=!0,Reflect.decorate&&"object"!=typeof t&&Object.defineProperty(e,t,i),i))(t,i,{get(){return(t=>t.renderRoot?.querySelector(e)??null)(this)}})}const Pe=new class{constructor(){this.host=null,this.scroller=null,this.hass=null,this.prefix="/eatfresh"}get zone(){return this.hass?.config?.time_zone}scrollY(){return this.scroller?.scrollTop??0}scrollTo(e){this.scroller?.scrollTo(0,e)}lockScroll(e){this.scroller&&(this.scroller.style.overflowY=e?"hidden":"")}toggleMenu(){this.host?.dispatchEvent(new Event("hass-toggle-menu",{bubbles:!0,composed:!0}))}leave(e){history.pushState(null,"",e),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:!1}}))}},Te={menu:H`<path d="M3 7h18M3 12h18M3 17h18"/>`,search:H`<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>`,plus:H`<path d="M12 4.5v15M4.5 12h15"/>`,minus:H`<path d="M4.5 12h15"/>`,x:H`<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>`,check:H`<path d="M4.5 12.5l5 5L19.5 7"/>`,back:H`<path d="M15 4.5 7.5 12l7.5 7.5"/>`,right:H`<path d="M9 4.5l7.5 7.5L9 19.5"/>`,arrow:H`<path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/>`,heart:H`<path d="M12 20.5 3.5 12a5 5 0 0 1 0-7 5 5 0 0 1 7 0L12 6.5 13.5 5a5 5 0 0 1 7 0 5 5 0 0 1 0 7z"/>`,home:H`<path d="M4 20.5v-10l8-6.5 8 6.5v10z"/><path d="M10 20.5V14h4v6.5"/>`,calendar:H`<path d="M3.5 5.5h17v15h-17zM3.5 10.5h17M8 3v5M16 3v5"/>`,cards:H`<path d="M3.5 9h17v11.5h-17z"/><path d="M6 9V5h7v4M7.5 13.5h9M7.5 17h5"/>`,basket:H`<path d="M3.5 9.5h17l-2 11h-13z"/><path d="M8.5 9.5 11 3.5M15.5 9.5 13 3.5"/>`,more:H`<path d="M4 10.5h3v3H4zM10.5 10.5h3v3h-3zM17 10.5h3v3h-3z" fill="currentColor" stroke="none"/>`,kebab:H`<path d="M10.5 4h3v3h-3zM10.5 10.5h3v3h-3zM10.5 17h3v3h-3z" fill="currentColor" stroke="none"/>`,list:H`<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M3.5 5h3v3h-3zM3.5 10.5h3v3h-3zM3.5 16h3v3h-3z" fill="currentColor" stroke="none"/>`,aisle:H`<path d="M3.5 20.5v-17h17v17"/><path d="M3.5 9h17M3.5 14.5h17"/>`,note:H`<path d="M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5z"/><path d="M13.5 7l3.5 3.5"/>`,trash:H`<path d="M4 7h16M9.5 7V4h5v3M6 7l1 13.5h10L18 7"/>`,move:H`<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>`,refresh:H`<path d="M20 4.5V10h-5.5M4 19.5V14h5.5"/><path d="M5 10a7.5 7.5 0 0 1 12.5-3l2.5 3M19 14a7.5 7.5 0 0 1-12.5 3L4 14"/>`,external:H`<path d="M13.5 4.5h6v6M19.5 4.5 10.5 13.5M17.5 14v5.5h-13v-13H10"/>`,link:H`<path d="M10.5 13.5l3-3"/><path d="M9 10.5 6 13.5a3.2 3.2 0 0 0 4.5 4.5l3-3M15 13.5l3-3A3.2 3.2 0 0 0 13.5 6l-3 3"/>`,tag:H`<path d="M3.5 3.5h8l9 9-8 8-9-9z"/><path d="M7.5 6.5h2v2h-2z" fill="currentColor"/>`,up:H`<path d="M4.5 15 12 7.5l7.5 7.5"/>`,down:H`<path d="M4.5 9l7.5 7.5L19.5 9"/>`,photo:H`<path d="M3.5 5.5h17v13h-17z"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><path d="M15 8h2.5v2.5H15z" fill="currentColor" stroke="none"/>`,hide:H`<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M9 12a3 3 0 0 0 6 0 3 3 0 0 0-6 0M4.5 19.5l15-15"/>`},Ee=(e,t="")=>j`<svg class="ic ${t}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${Te[e]}</svg>`,Re=o`
   :host {
-    --ef-primary: var(--primary-color, #03a9f4);
-    --ef-on-primary: var(--text-primary-color, #fff);
-    --ef-bg: var(--primary-background-color, #fafafa);
-    --ef-card: var(--card-background-color, #fff);
-    --ef-text: var(--primary-text-color, #212121);
-    --ef-text2: var(--secondary-text-color, #727272);
-    --ef-divider: var(--divider-color, rgba(0, 0, 0, 0.12));
-    --ef-error: var(--error-color, #db4437);
-    --ef-success: var(--success-color, #43a047);
-    --ef-radius: var(--ha-card-border-radius, 12px);
-    --ef-header-bg: var(--app-header-background-color, var(--ef-bg));
-    --ef-header-text: var(--app-header-text-color, var(--ef-text));
-    --ef-tint: color-mix(in srgb, var(--ef-primary) 14%, transparent);
-    --ef-tint-strong: color-mix(in srgb, var(--ef-primary) 24%, transparent);
-    --ef-hover: color-mix(in srgb, var(--ef-text) 7%, transparent);
     display: block;
-    height: 100dvh;
-    max-width: 100%;
-    overflow: hidden;
-    background: var(--ef-bg);
-    color: var(--ef-text);
-    font-family: var(--ha-font-family-body, var(--mdc-typography-font-family, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif));
-    font-size: clamp(14px, calc(13px + 0.25vw), 16px);
-    line-height: 1.45;
-    -webkit-font-smoothing: antialiased;
+    color: var(--ef-ink);
+    font-family: var(--ef-font);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
     -webkit-tap-highlight-color: transparent;
   }
-  *, *::before, *::after { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-
-  .shell { display: flex; flex-direction: column; height: 100%; min-width: 0; }
-
-  /* Header */
-  .top {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 56px;
-    padding: 0 8px 0 4px;
-    background: var(--ef-header-bg);
-    color: var(--ef-header-text);
-    border-bottom: 1px solid var(--ef-divider);
-  }
-  .top h1 {
-    flex: 1;
-    min-width: 0;
-    margin: 0 0 0 12px;
-    font-size: 1.25em;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .top .icon-btn + h1 { margin-left: 4px; }
-  .top-nav { display: flex; gap: 4px; }
-
-  /* Body with scrolling main area and toast layer */
-  .body { position: relative; flex: 1; min-height: 0; display: flex; }
-  main {
-    flex: 1;
-    min-width: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .content { width: 100%; max-width: 1120px; margin: 0 auto; padding: 16px; }
-
-  /* Bottom navigation (narrow layouts) */
-  .bottom-nav {
-    flex: none;
-    display: flex;
-    background: var(--ef-card);
-    border-top: 1px solid var(--ef-divider);
-  }
-  .bottom-nav .nav-btn {
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
-    min-height: 56px;
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
     border-radius: 0;
-    font-size: 0.8em;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    text-align: inherit;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  input {
+    font: inherit;
+    color: inherit;
+    caret-color: var(--ef-red);
+  }
+  ::selection {
+    background: var(--ef-senf);
+    color: var(--ef-on-senf);
+  }
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ef-focus, var(--ef-ink));
+    outline-offset: 2px;
+  }
+  
+  h1[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .ic {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+  }
+  .ic.s {
+    width: 18px;
+    height: 18px;
+  }
+  .ic.fill {
+    fill: currentColor;
   }
 
-  /* Buttons */
-  button, a.btn { font: inherit; color: inherit; }
-  button { cursor: pointer; }
-  button:disabled { cursor: default; opacity: 0.5; }
-  .icon-btn {
-    flex: none;
-    display: inline-grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
+  
+  .word,
+  .t1,
+  .t2,
+  .t3,
+  .label {
+    font-family: var(--ef-font-narrow);
   }
-  .icon-btn:hover { background: var(--ef-hover); }
-  .nav-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 22px;
-    background: transparent;
-    color: var(--ef-text2);
-    font-weight: 500;
+  .word {
+    font-size: 66px;
+    line-height: 1;
+    font-weight: 800;
+    font-stretch: 78%;
+    letter-spacing: -0.02em;
   }
-  .nav-btn[aria-current="page"] { color: var(--ef-primary); }
-  .top-nav .nav-btn[aria-current="page"] { background: var(--ef-tint); }
-  .nav-btn span { white-space: nowrap; }
-  /* Between tablet and laptop width: icon above the label, so four tabs fit. */
-  .mid .top-nav { gap: 2px; }
-  .mid .top-nav .nav-btn { flex-direction: column; gap: 0; min-height: 52px; padding: 2px 10px; border-radius: 12px; font-size: 0.78em; }
-  .nav-btn:hover { background: var(--ef-hover); }
+  .tablet .word {
+    font-size: 84px;
+  }
+  .desk .word {
+    font-size: 104px;
+  }
+  .t1 {
+    font-size: 29px;
+    line-height: 1.08;
+    font-weight: 750;
+    font-stretch: 90%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .tablet .t1 {
+    font-size: 36px;
+    line-height: 1.06;
+  }
+  .desk .t1 {
+    font-size: 44px;
+    line-height: 1.04;
+    font-stretch: 88%;
+    letter-spacing: -0.015em;
+  }
+  .t2 {
+    font-size: 23px;
+    line-height: 1.12;
+    font-weight: 750;
+    font-stretch: 88%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .tablet .t2,
+  .desk .t2 {
+    font-size: 26px;
+  }
+  .t3 {
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 700;
+    font-stretch: 88%;
+    letter-spacing: -0.005em;
+  }
+  .desk .t3 {
+    font-size: 19px;
+  }
+  .label {
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: 700;
+    font-stretch: 80%;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ef-ink-2);
+  }
+  .desk .label {
+    font-size: 13px;
+  }
+  .facts {
+    font-size: 15px;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .meta {
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--ef-ink-2);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .grow {
+    flex: 1;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  
+  .skel {
+    background: var(--ef-ground-2);
+    animation: wait 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes wait {
+    to {
+      opacity: 0.55;
+    }
+  }
+
+  
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
+  }
+`,Ce=o`
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 1px solid var(--ef-divider);
-    border-radius: 22px;
-    background: var(--ef-card);
-    color: var(--ef-text);
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .btn:hover { background: color-mix(in srgb, var(--ef-card) 90%, var(--ef-text)); }
-  .btn.primary { background: var(--ef-primary); border-color: var(--ef-primary); color: var(--ef-on-primary); }
-  .btn.primary:hover { background: color-mix(in srgb, var(--ef-primary) 88%, #000); }
-  .btn.small { min-height: 44px; padding: 0 14px; }
-  :focus-visible { outline: 2px solid var(--ef-primary); outline-offset: 2px; }
-  svg.i { width: 24px; height: 24px; fill: currentColor; flex: none; }
-  svg.i.s { width: 18px; height: 18px; }
-
-  /* Search form */
-  .search-form { display: flex; gap: 8px; }
-  .field {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 48px;
-    padding: 0 6px 0 12px;
-    border: 1px solid var(--ef-divider);
-    border-radius: 24px;
-    background: var(--ef-card);
-    color: var(--ef-text2);
-  }
-  .field:focus-within { border-color: var(--ef-primary); box-shadow: 0 0 0 1px var(--ef-primary); }
-  .field input {
-    flex: 1;
-    min-width: 0;
-    height: 46px;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--ef-text);
-    font: inherit;
-    font-size: max(16px, 1em); /* 16px stops iOS from zooming */
-  }
-  .field input::placeholder { color: var(--ef-text2); opacity: 0.8; }
-  .search-form .btn { min-height: 48px; }
-
-  .chips { min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; border: 0; }
-  .chips legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid var(--ef-divider);
-    border-radius: 22px;
-    background: transparent;
-    color: var(--ef-text);
-    font-size: 0.93em;
-  }
-  .chip[aria-pressed="true"] { background: var(--ef-tint); border-color: transparent; color: var(--ef-text); }
-  .chip svg.i { width: 18px; height: 18px; }
-
-
-  /* Status messages */
-  .note { margin: 28px auto; max-width: 34em; text-align: center; color: var(--ef-text2); }
-  .note > svg.i { display: block; margin: 0 auto 8px; width: 40px; height: 40px; opacity: 0.6; }
-  .note .btn { margin-top: 12px; }
-  .banner {
-    display: flex;
-    align-items: flex-start;
     gap: 10px;
-    margin: 12px 0 0;
-    padding: 10px 12px;
+    min-height: 50px;
+    padding: 0 20px;
     border-radius: 10px;
-    background: color-mix(in srgb, var(--ef-error) 12%, transparent);
-    color: var(--ef-text);
-    font-size: 0.93em;
+    border: 2px solid transparent;
+    font-size: 17px;
+    line-height: 1.15;
+    font-weight: 700;
+    text-align: center;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
   }
-  .banner svg.i { color: var(--ef-error); width: 20px; height: 20px; margin-top: 1px; }
-  .banner.info { background: var(--ef-tint); }
-  .banner.info svg.i { color: var(--ef-primary); }
-  .error-text { color: var(--ef-error); }
-  .panel-box > .miss-notice { margin: 0 0 8px; }
-  .miss-body { flex: 1; min-width: 0; }
-  .miss-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .miss-actions .btn { flex: 1 1 auto; white-space: normal; text-align: center; }
-  .banner.info .miss-actions .btn svg.i { color: inherit; margin-top: 0; }
-  .ingredients li.missing { color: var(--ef-text2); }
-  .ingredients .miss-mark { display: inline-flex; vertical-align: text-bottom; margin-left: 6px; color: var(--ef-text2); }
-  .ingredients .miss-mark svg.i { width: 16px; height: 16px; }
-
-  /* Recipe cards */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .wide .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
-  .card {
-    position: relative;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: var(--ef-radius);
-    background: var(--ef-card);
-    border: 1px solid var(--ef-divider);
-    box-shadow: var(--ha-card-box-shadow, none);
-  }
-  .card-link {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    text-decoration: none;
-  }
-  .card-link:hover .card-title { color: var(--ef-primary); }
-  .photo {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--ef-primary) 10%, var(--ef-card));
-    color: color-mix(in srgb, var(--ef-primary) 55%, var(--ef-card));
-  }
-  .photo svg.i { width: 36px; height: 36px; }
-  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .card-body { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; min-width: 0; }
-  .card-title {
-    margin: 0;
-    font-size: 1em;
-    font-weight: 500;
-    line-height: 1.3;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-  }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ef-text2); font-size: 0.86em; min-width: 0; }
-  .meta span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-  .meta .src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meta svg.i { width: 16px; height: 16px; }
-  .heart {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: #fff;
-  }
-  .heart::before {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.38);
-  }
-  .heart svg.i { position: relative; width: 22px; height: 22px; transition: transform 0.15s ease; }
-  .heart[aria-pressed="true"] svg.i { color: #ff5a70; }
-  .heart:active svg.i { transform: scale(0.85); }
-  .heart.busy svg.i { opacity: 0.75; }
-
-  /* Collection cards: tap opens, the box selects, actions below */
-  .card.selected { border-color: var(--ef-primary); box-shadow: 0 0 0 2px var(--ef-primary); }
-  .check-btn {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 52px;
-    height: 52px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-  .check {
-    width: 28px;
-    height: 28px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    border: 2px solid #fff;
-    background: rgba(0, 0, 0, 0.3);
-    color: #fff;
-  }
-  .card.selected .check { background: var(--ef-primary); border-color: var(--ef-primary); color: var(--ef-on-primary); }
-  .check svg.i { width: 18px; height: 18px; }
-  .intro { margin: 12px 0 0; color: var(--ef-text2); font-size: 0.93em; }
-  .card-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 2px;
-    margin-top: auto;
-    padding: 0 4px;
-    border-top: 1px solid var(--ef-divider);
-    color: var(--ef-text2);
-  }
-  .card-actions .icon-btn:hover { color: var(--ef-text); }
-  .card-actions .icon-btn.unhide { color: var(--ef-primary); }
-  .card-actions svg.i { width: 22px; height: 22px; }
-  .card.is-hidden .photo { opacity: 0.45; }
-  .card.is-hidden .card-title { color: var(--ef-text2); }
-  .tag-list { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 0; padding: 0; list-style: none; }
-  .tag-list li {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 10px;
-    border-radius: 12px;
-    background: var(--ef-tint);
-    font-size: 0.86em;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .tag-list.small li { padding: 1px 8px; font-size: 0.78em; }
-  .tag-list .badge { background: color-mix(in srgb, var(--ef-text) 12%, transparent); }
-  .tag-list svg.i { width: 16px; height: 16px; }
-  .tag-list:not(.small) { margin-top: 12px; }
-  .chip.toggle { border-style: dashed; color: var(--ef-text2); }
-  .chip.toggle[aria-pressed="true"] { border-style: solid; border-color: transparent; color: var(--ef-text); }
-  .field .icon-btn.clear { margin-right: -2px; color: var(--ef-text2); }
-
-  /* Selection bar: sticks to the top of the list, right under the header. */
-  .action-bar {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: -16px -16px 12px;
-    padding: 8px 16px 8px 8px;
-    background: color-mix(in srgb, var(--ef-card) 94%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--ef-divider);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  }
-  .action-bar .count { flex: 1; min-width: 0; font-weight: 500; }
-  .action-bar .btn.primary { flex: none; }
-
-  /* Recipe view */
-  /* Phone: title and actions first, then the photo. Wide: photo on the left. */
-  .recipe-head { display: grid; gap: 14px; grid-template-areas: "top" "photo" "rest"; }
-  .recipe-top { grid-area: top; min-width: 0; }
-  .recipe-head > .hero { grid-area: photo; }
-  .recipe-rest { grid-area: rest; min-width: 0; }
-  .recipe-rest:empty { display: none; }
-  .wide .recipe-head {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-areas: "photo top" "photo rest";
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    gap: 8px 24px;
-  }
-  .recipe-top .meta { margin-top: 4px; }
-  .hero { border-radius: var(--ef-radius); aspect-ratio: 16 / 9; }
-  .wide .hero { aspect-ratio: 16 / 10; }
-  .hero svg.i { width: 48px; height: 48px; }
-  .recipe-title { margin: 0; font-size: 1.5em; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
-  .recipe-desc { margin: 0; color: var(--ef-text2); }
-  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
-  .facts li {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 16px;
-    background: var(--ef-tint);
-    font-size: 0.9em;
-  }
-  .facts svg.i { width: 16px; height: 16px; color: var(--ef-primary); }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .btn.fav[aria-pressed="true"] svg.i { color: #e2405a; }
-  .hint { margin: 10px 0 0; color: var(--ef-text2); font-size: 0.9em; }
-  .recipe-body { display: grid; gap: 16px; margin-top: 20px; }
-  .wide .recipe-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
-  .panel-box { padding: 16px; border-radius: var(--ef-radius); background: var(--ef-card); border: 1px solid var(--ef-divider); min-width: 0; }
-  .panel-box h2 { margin: 0 0 8px; font-size: 1.1em; font-weight: 500; }
-  .ingredients { margin: 0; padding: 0; list-style: none; }
-  .ingredients li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--ef-divider); overflow-wrap: anywhere; }
-  .ingredients li:last-child { border-bottom: 0; }
-  .ingredients .qty { flex: none; width: 6.5em; color: var(--ef-text2); font-variant-numeric: tabular-nums; }
-  .ingredients .note { margin: 0; text-align: left; color: var(--ef-text2); }
-  .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-  .steps li { position: relative; padding: 4px 0 14px 44px; counter-increment: step; overflow-wrap: anywhere; }
-  .steps li::before {
-    content: counter(step);
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--ef-tint);
-    color: var(--ef-primary);
-    font-weight: 500;
-    font-size: 0.9em;
-  }
-  .back-row { margin: -4px 0 12px -8px; }
-  .back-row .nav-btn { color: var(--ef-text); padding-left: 8px; }
-
-  /* Skeletons */
-  .skel { background: var(--ef-hover); border-radius: 6px; animation: pulse 1.4s ease-in-out infinite; }
-  .skel.line { height: 0.9em; margin: 6px 0; }
-  .skel.line.short { width: 55%; }
-  @keyframes pulse { 50% { opacity: 0.45; } }
-  @media (prefers-reduced-motion: reduce) {
-    .skel { animation: none; }
-    .heart svg.i { transition: none; }
-  }
-
-  /* Toast */
-  .toast {
-    position: absolute;
-    left: 50%;
-    bottom: 16px;
-    z-index: 5;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: max-content;
-    max-width: calc(100% - 32px);
-    padding: 4px 4px 4px 16px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--ef-text) 90%, var(--ef-bg));
-    color: var(--ef-bg);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  }
-  .toast-action {
-    flex: none;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: color-mix(in srgb, var(--ef-primary) 55%, var(--ef-bg));
-    font-weight: 600;
-  }
-  .toast-action:hover { background: rgba(127, 127, 127, 0.25); }
-  .toast .msg { flex: 1; min-width: 0; padding: 8px 0; overflow-wrap: anywhere; }
-  .toast .acts { display: contents; }
-  /* Two actions: the buttons get their own row under the text. */
-  .toast.multi { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
-  .toast.multi .close { order: 2; }
-  .toast.multi .acts { order: 3; display: flex; flex-basis: 100%; justify-content: flex-end; gap: 4px; padding: 0 0 4px; }
-  /* Leave room under the content, so the hint never hides the end of the page. */
-  .content.with-toast { padding-bottom: 168px; }
-  .toast .icon-btn:hover { background: rgba(127, 127, 127, 0.25); }
-  .toast.error .lead { color: color-mix(in srgb, var(--ef-error) 70%, var(--ef-bg)); }
-  .toast.ok .lead { color: color-mix(in srgb, var(--ef-success) 70%, var(--ef-bg)); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  /* Week plan */
-  .week-head { display: flex; flex-direction: column; gap: 8px; }
-  .wide .week-head { flex-direction: row; align-items: center; justify-content: space-between; }
-  .week-nav { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .week-label { flex: 1; min-width: 0; margin: 0; text-align: center; font-size: 1.1em; font-weight: 500; }
-  .wide .week-label { flex: none; min-width: 14em; }
-  .week-actions { display: flex; gap: 8px; min-width: 0; }
-  .btn.grow { flex: 1; min-width: 0; }
-  .btn.grow span { overflow: hidden; text-overflow: ellipsis; }
-  .wide .btn.grow { flex: none; }
-  .days {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .day {
-    min-width: 0;
-    padding: 4px 4px 8px 14px;
-    border-radius: var(--ef-radius);
-    background: var(--ef-card);
-    border: 1px solid var(--ef-divider);
-  }
-  .day > .skel { margin: 12px 10px 12px 0; }
-  .day.today { border-color: var(--ef-primary); box-shadow: 0 0 0 1px var(--ef-primary); }
-  .day.unscheduled { margin-top: 16px; padding-top: 8px; }
-  .day-head { display: flex; align-items: center; gap: 4px; min-height: 44px; }
-  .day-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 1em; font-weight: 500; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
-  .day-head .dt { color: var(--ef-text2); font-weight: 400; }
-  .day.today .wd { color: var(--ef-primary); }
-  .today-badge {
-    padding: 1px 8px;
-    border-radius: 10px;
+  .btn.primary {
+    min-height: 56px;
     background: var(--ef-primary);
     color: var(--ef-on-primary);
-    font-size: 0.78em;
-    font-weight: 500;
+    font-size: 18px;
   }
-  .day-head .add { color: var(--ef-primary); }
-  .empty-inline { flex-basis: 100%; color: var(--ef-text2); font-weight: 400; font-size: 0.9em; }
-  .day:has(.empty-inline) { padding-bottom: 4px; }
-  .day:has(.empty-inline) .day-head { min-height: 52px; }
-  /* Phone: filter chips in one row that scrolls sideways. */
-  .chips.scroll {
-    min-width: 0; /* a fieldset is as wide as its content otherwise */
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-left: -16px;
-    margin-right: -16px;
-    padding: 0 16px;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
+  .btn.primary:active:not([disabled]) {
+    transform: translateY(1px);
   }
-  .chips.scroll::-webkit-scrollbar { display: none; }
-  .chips.scroll .chip { flex: none; }
-  .empty-day { margin: 0 0 4px; color: var(--ef-text2); font-size: 0.93em; }
-  /* Own note of a day (0.6.2): above the recipes, no photo, no servings. */
-  .day-head .note-btn svg.i { color: var(--ef-text2); }
-  .day-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    width: calc(100% - 10px);
+  .btn.secondary {
+    border-color: var(--ef-ink);
+    font-weight: 650;
+  }
+  .btn.quiet {
     min-height: 44px;
-    margin: 0 10px 6px 0;
-    padding: 10px 12px;
-    border: 1px dashed var(--ef-divider);
-    border-radius: 8px;
-    background: var(--ef-tint);
-    text-align: start;
-    line-height: 1.35;
+    padding: 0 12px;
+    font-size: 16px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
   }
-  .day-note:hover { background: var(--ef-hover); }
-  .day-note svg.i { margin-top: 1px; color: var(--ef-primary); }
-  .day-note-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-style: italic; }
-  .note-form { display: flex; flex-direction: column; gap: 4px; }
-  .note-count { margin: 0 12px; color: var(--ef-text2); font-size: 0.85em; text-align: end; }
-  .note-count.full { color: var(--ef-error); }
-  .dlg-foot .note-delete { margin-inline-end: auto; }
-  .entries { margin: 0; padding: 0; list-style: none; }
-  .entry { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .entry + .entry { border-top: 1px solid var(--ef-divider); }
-  .entry-link, .pick {
-    flex: 1;
-    min-width: 0;
+  .btn.danger {
+    color: var(--ef-danger);
+  }
+  .btn.block {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 56px;
-    padding: 4px 0;
-    color: inherit;
-    text-decoration: none;
+    width: 100%;
   }
-  .entry-link:hover .entry-name { color: var(--ef-primary); }
-  .photo.thumb { flex: none; width: 48px; height: 48px; aspect-ratio: auto; border-radius: 8px; }
-  .photo.thumb svg.i { width: 22px; height: 22px; }
-  .entry-name {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .btn.small {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
   }
-
-  /* Dialogs (native <dialog>, styled here) */
-  dialog.dlg {
-    width: min(520px, calc(100vw - 32px));
-    max-width: calc(100vw - 32px);
-    max-height: calc(100dvh - 96px);
-    margin: 72px auto auto;
-    padding: 0;
-    border: 0;
-    border-radius: var(--ef-radius);
-    background: var(--ef-card);
-    color: var(--ef-text);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    overflow: hidden;
+  .btn[disabled] {
+    opacity: 0.4;
+    cursor: default;
   }
-  dialog.dlg[open] { display: flex; flex-direction: column; }
-  dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
-  .dlg-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 6px 2px 20px; }
-  .dlg-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.1em; font-weight: 500; overflow-wrap: anywhere; }
-  .dlg-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 20px; }
-  .dlg-body > .chips { margin-top: 4px; }
-  .dlg-foot { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--ef-divider); }
-  /* Phone: long button texts wrap into a second row instead of leaving the dialog. */
-  .narrow .dlg-foot { flex-wrap: wrap; }
-  .narrow .dlg-foot .btn { flex: 1 1 auto; }
-  .dlg-hint { margin: 0 0 12px; color: var(--ef-text2); font-size: 0.93em; }
-  .dlg-sub { margin: 12px 0 8px; font-size: 0.9em; font-weight: 500; color: var(--ef-text2); }
-  .dlg-sub:first-child { margin-top: 4px; }
-  .day-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-  .btn.day-pick { flex-direction: column; gap: 0; min-height: 56px; padding: 6px 8px; border-radius: 12px; line-height: 1.25; }
-  .day-pick .dt { color: var(--ef-text2); font-size: 0.85em; font-weight: 400; }
-  .btn.day-pick.today { border-color: var(--ef-primary); }
-  .day-pick .mark { font-size: 0.75em; font-weight: 500; color: var(--ef-primary); text-transform: lowercase; }
-  .btn.day-pick.today .wd { color: var(--ef-primary); }
-  .btn.day-pick.own { border-style: dashed; opacity: 1; color: var(--ef-text2); background: transparent; }
-  .btn.day-pick.own .mark { color: var(--ef-text2); }
-  .move-picks .btn.day-pick { min-width: 0; }
-  .move-date { margin-top: 0; }
-  .move-date input[type="date"] { min-width: 0; }
-  .custom-tag { margin-top: 16px; }
-  .custom-tag .field { min-height: 44px; padding-left: 14px; }
-  .custom-tag .field input { height: 42px; }
-  .custom-tag .btn { min-height: 44px; }
-  .pick-list { margin: 12px 0 0; padding: 0; list-style: none; }
-  .pick { width: 100%; padding: 4px 8px; border: 0; border-radius: 10px; background: transparent; font: inherit; text-align: left; }
-  .pick:hover { background: var(--ef-hover); }
-  .pick svg.i { color: var(--ef-primary); }
-  .pick-list .empty-day { padding: 8px; }
-
-  /* Shopping list to Picnic */
-  .shop { max-width: 760px; margin: 0 auto; }
-  .shop-bar { gap: 4px; padding: 8px 8px 8px 16px; }
-  .shop-bar .btn.send { flex: 1; min-width: 0; }
-  .shop-bar .btn.send span { overflow: hidden; text-overflow: ellipsis; }
-  .count-badge {
+  .icon-btn {
+    width: 44px;
+    height: 44px;
     flex: none;
     display: inline-grid;
     place-items: center;
-    min-width: 26px;
-    height: 26px;
-    padding: 0 7px;
-    border-radius: 13px;
-    background: var(--ef-on-primary);
-    color: var(--ef-primary);
-    font-size: 0.86em;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .btn.send:disabled .count-badge { opacity: 0.8; }
-  .shop-status { margin: 4px 0 0; font-weight: 500; }
-  .shop-status:empty { display: none; }
-  .shop-status .sub { display: block; font-weight: 400; color: var(--ef-text2); font-size: 0.93em; }
-  .shop-list {
-    margin: 12px 0 0;
-    padding: 0;
-    list-style: none;
-    border-radius: var(--ef-radius);
-    background: var(--ef-card);
-    border: 1px solid var(--ef-divider);
-    overflow: hidden;
-  }
-  .shop-item {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 4px 6px;
-    padding: 6px 4px 10px;
-  }
-  .shop-item + .shop-item { border-top: 1px solid var(--ef-divider); }
-  .shop-item .check-btn { position: static; width: 44px; height: 44px; }
-  .shop-item .check {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    border: 2px solid var(--ef-text2);
-    background: transparent;
-    color: var(--ef-on-primary);
-  }
-  .shop-item.picked .check { background: var(--ef-primary); border-color: var(--ef-primary); }
-  .shop-body { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 10px; }
-  .shop-item > .skel, .shop-body .skel { width: 100%; }
-  .shop-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; overflow-wrap: anywhere; }
-  .shop-name .nm { font-weight: 500; }
-  .shop-name .desc { color: var(--ef-text2); font-size: 0.93em; }
-  .product {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-    min-height: 44px;
-    padding: 5px 12px;
-    border: 1px solid var(--ef-divider);
     border-radius: 10px;
-    background: transparent;
-    text-align: left;
-    line-height: 1.3;
+    transition: background-color 0.15s;
   }
-  .product:hover { background: var(--ef-hover); }
-  .prod-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; min-width: 0; }
-  .prod-row .product { flex: 1 1 240px; width: auto; min-width: 0; }
-  .prod-row .stepper { flex: none; }
-  .product.static { min-height: 0; padding: 0; border: 0; }
-  .pname { overflow-wrap: anywhere; }
-  .pmeta { color: var(--ef-text2); font-size: 0.88em; font-variant-numeric: tabular-nums; }
-  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--ef-divider); border-radius: 22px; }
-  .stepper output { min-width: 2.2em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .btn.pick-product { border-color: var(--ef-primary); color: var(--ef-primary); padding: 0 16px 0 12px; }
-  .item-menu { color: var(--ef-text2); }
-  .lead-ico { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ef-text2); }
-  .shop-item.sent .lead-ico { color: var(--ef-success); }
-  .shop-item .btn.small { align-self: center; padding: 0 12px; gap: 6px; }
-  .shop-item.failed { background: color-mix(in srgb, var(--ef-error) 8%, transparent); }
-  .item-error { margin: 0; font-size: 0.9em; }
-  .sent-line { color: var(--ef-text2); font-size: 0.88em; }
-  .shop-item.maybe { background: color-mix(in srgb, var(--ef-error) 6%, transparent); }
-  .shop-item.sent.maybe .lead-ico { color: var(--ef-error); }
-  .maybe-text { margin: 0; font-size: 0.9em; color: var(--ef-text); }
-  .maybe-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .shop-item .maybe-actions .btn.small { align-self: auto; }
-  .shop-sub { display: flex; align-items: center; gap: 8px; margin: 24px 0 0; font-size: 1em; font-weight: 500; color: var(--ef-text2); }
-  .shop-sub svg.i { width: 20px; height: 20px; }
-  .shop > .chips { margin-top: 16px; }
-  .shop .empty-day { margin: 6px 0 0; }
-  .explain {
-    margin: 24px auto;
-    max-width: 34em;
-    padding: 20px;
-    border-radius: var(--ef-radius);
+  .icon-btn[disabled] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  
+  @media (hover: hover) {
+    .btn.primary:hover:not([disabled]) {
+      background: var(--ef-primary-2);
+    }
+    .btn.secondary:hover:not([disabled]) {
+      background: color-mix(in srgb, var(--ef-ink) 9%, transparent);
+    }
+    .btn.quiet:hover:not([disabled]) {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+    .icon-btn:hover:not([disabled]) {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+  }
+
+  
+  .input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 2px solid var(--ef-ink);
     background: var(--ef-card);
-    border: 1px solid var(--ef-divider);
-    text-align: center;
+    color: var(--ef-ink-2);
+    cursor: text;
   }
-  .explain > svg.i { width: 40px; height: 40px; color: var(--ef-primary); }
-  .explain h2 { margin: 8px 0; font-size: 1.15em; font-weight: 500; }
-  .explain p { margin: 0 0 8px; color: var(--ef-text2); }
-  .banner > span { flex: 1; min-width: 0; }
-  .banner > .icon-btn { margin: -10px -8px -10px 0; }
-  .banner > .icon-btn svg.i { color: var(--ef-text2); }
-  .menu-list { display: flex; flex-direction: column; }
-  .menu-item {
+  .input:focus-within {
+    outline: 3px solid var(--ef-focus, var(--ef-ink));
+    outline-offset: 2px;
+  }
+  .input input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ef-ink);
+    font-size: 16px;
+  }
+  .input input::placeholder {
+    color: var(--ef-ink-2);
+    opacity: 1;
+  }
+  .input input:focus-visible {
+    outline: none;
+  }
+  .input input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .input.bad {
+    border-color: var(--ef-danger);
+  }
+  .input .icon-btn {
+    margin-right: -10px;
+    color: var(--ef-ink);
+  }
+  
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--ef-danger);
+  }
+  .error .ic {
+    margin-top: 1px;
+  }
+
+  
+  .box {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 6px;
+    border: 2px solid var(--ef-ink);
+    display: grid;
+    place-items: center;
+    color: var(--ef-card);
+    transition: background-color 0.12s;
+  }
+  .on > .box {
+    background: var(--ef-ink);
+  }
+`,Me=o`
+  .field {
+    background: var(--ef-linen);
+    color: var(--ef-on-linen);
+    --ef-focus: var(--ef-on-linen);
+  }
+  .field-in,
+  .body {
+    max-width: var(--ef-max);
+    margin: 0 auto;
+    padding-left: var(--ef-gl);
+    padding-right: var(--ef-gr);
+  }
+  .body {
+    padding-bottom: calc(var(--ef-nav-h, 0px) + var(--ef-bar-h, 0px) + 48px);
+  }
+  .word-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 16px;
+  }
+  .top .word-row {
+    padding-top: 8px;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    margin-bottom: -2px;
+    font-size: 13px;
+    line-height: 1.2;
+    font-weight: 700;
+    font-family: var(--ef-font-narrow);
+    font-stretch: 85%;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ef-on-linen-2);
+    white-space: nowrap;
+  }
+  .desk .status {
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  @media (hover: hover) {
+    a.status:hover {
+      color: var(--ef-on-linen);
+    }
+  }
+
+  
+  .tabs {
+    --tab-h: 44px;
+    --tab-on-h: 56px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 5px;
+    min-height: var(--tab-on-h);
+  }
+  .tablet .tabs {
+    --tab-h: 48px;
+    --tab-on-h: 60px;
+    gap: 6px;
+  }
+  .desk .tabs {
+    --tab-h: 50px;
+    --tab-on-h: 64px;
+    gap: 8px;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    height: var(--tab-h);
+    padding: 0 8px;
+    border-radius: 9px 9px 0 0;
+    background: var(--ef-tab);
+    color: var(--ef-on-tab);
+    font-family: var(--ef-font-narrow);
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 700;
+    font-stretch: 85%;
+    white-space: nowrap;
+    transition: height 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s, color 0.15s;
+  }
+  .desk .tab {
+    padding: 0 14px;
+    border-radius: 10px 10px 0 0;
+  }
+  .tab.open {
+    background: transparent;
+    color: var(--ef-on-linen);
+    border: 2px dashed color-mix(in srgb, var(--ef-on-linen) 60%, transparent);
+    border-bottom: 0;
+  }
+  .tab.note {
+    background: var(--ef-senf);
+    color: var(--ef-on-senf);
+  }
+  .tab.done {
+    background: var(--ef-tab-done);
+    color: var(--ef-on-tab-done);
+    text-decoration: line-through;
+  }
+  .tab.done.note {
+    background: color-mix(in srgb, var(--ef-senf) 62%, transparent);
+  }
+  .tab.done.open {
+    background: transparent;
+    color: var(--ef-on-linen-2);
+    border-color: color-mix(in srgb, var(--ef-on-linen) 36%, transparent);
+  }
+  .tab.on {
+    height: var(--tab-on-h);
+    background: var(--ef-red);
+    color: var(--ef-on-red);
+    font-size: 17px;
+  }
+  
+  .tab.wait {
+    background: color-mix(in srgb, var(--ef-on-linen) 22%, transparent);
+  }
+  @media (hover: hover) {
+    .tab:not(.on):not(.wait):hover {
+      height: calc(var(--tab-h) + 5px);
+    }
+  }
+
+  
+  .dtab {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 8px 8px 0 0;
+    background: var(--day, var(--ef-linen));
+    color: var(--on-day, var(--ef-on-linen));
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .dtab b {
+    font-family: var(--ef-font-narrow);
+    font-weight: 700;
+    font-stretch: 85%;
+  }
+
+  
+  .panel {
+    border-top: var(--ef-edge, 4px) solid var(--ef-red);
+  }
+
+  .card {
+    background: var(--ef-card);
+    border-top: var(--ef-edge, 4px) solid var(--ef-linen);
+  }
+  .card.red {
+    border-top-color: var(--ef-red);
+  }
+  .card.senf {
+    border-top-color: var(--ef-senf);
+  }
+  .card .skel {
+    background: var(--ef-card-2);
+  }
+  
+  .slot {
+    border: 2px dashed var(--ef-ink-2);
+    color: var(--ef-ink-2);
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  @media (hover: hover) {
+    button.slot:hover {
+      background: var(--ef-ground-2);
+      color: var(--ef-ink);
+      border-color: var(--ef-ink);
+    }
+  }
+
+  
+  .msg {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    padding: 24px 16px 26px;
+  }
+  .tablet .msg,
+  .desk .msg {
+    padding: 36px 28px 38px;
+  }
+  .msg .hint {
+    margin-top: -6px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    margin: 40px 0 12px;
+  }
+  .desk .sec-head {
+    margin: 56px 0 16px;
+  }
+  .sec-head .t2 {
+    flex: 1;
+  }
+
+  
+  .row {
+    display: grid;
+    gap: 12px;
+  }
+  .phone .row,
+  .tablet .row {
+    grid-auto-flow: column;
+    grid-auto-columns: 72%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--ef-gl);
+    margin: 0 calc(-1 * var(--ef-gr)) 0 calc(-1 * var(--ef-gl));
+    padding: 0 var(--ef-gr) 8px var(--ef-gl);
+    scrollbar-width: none;
+  }
+  .tablet .row {
+    grid-auto-columns: 34%;
+    gap: 16px;
+  }
+  .row::-webkit-scrollbar {
+    display: none;
+  }
+  .row > * {
+    scroll-snap-align: start;
+  }
+  .desk .row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  
+  .bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--ef-nav-h, 0px);
+    z-index: 15;
+    display: flex;
+    gap: 10px;
+    padding: 12px var(--ef-gr) 12px var(--ef-gl);
+    background: var(--ef-card);
+    border-top: 1px solid var(--ef-rule);
+  }
+  .bar.safe {
+    padding-bottom: calc(12px + var(--ef-safe-bottom));
+  }
+  .hint {
+    color: var(--ef-ink-2);
+    max-width: 46ch;
+  }
+`,De={de:{app_name:"EatFresh",nav_label:"Bereiche",nav_start:"Start",nav_week:"Woche",nav_recipes:"Rezepte",nav_shopping:"Einkauf",menu:"Menü",close:"Schließen",back:"Zurück",undo:"Rückgängig",retry:"Nochmal",update_note:"EatFresh wurde aktualisiert.",update_reload:"Neu laden",cancel:"Abbrechen",save:"Speichern",saving:"Speichert …",loading:"Lädt …",today:"Heute",today_lc:"heute",tomorrow_lc:"morgen",cookbook:"Kochbuch",minutes:"{n} Min.",hours:"{h} Std.",hours_minutes:"{h} Std. {m} Min.",servings_one:"{n} Portion",servings_other:"{n} Portionen",servings_label:"Portionen",servings_less:"Eine Portion weniger",servings_more:"Eine Portion mehr",servings_unit:"Port.",err_store:"Rezepte und Wochenplan sind gerade nicht erreichbar.",err_auth:"EatFresh ist abgemeldet. Melde es in den Einstellungen von Home Assistant neu an.",err_source:"Die Rezeptseite antwortet gerade nicht.",err_blocked:"Die Rezeptseite lässt gerade keine Abrufe zu. Versuch es später noch einmal.",err_not_found:"Das gibt es nicht mehr.",err_offline:"Home Assistant ist gerade nicht erreichbar.",err_old_core:"Dafür muss Home Assistant einmal neu starten.",err_not_loaded:"EatFresh ist in Home Assistant noch nicht bereit.",err_unknown:"Das hat gerade nicht geklappt.",err_already_planned:"Das Gericht steht an dem Tag schon im Plan.",err_unscheduled_entry:"Dieses Gericht steht auch ohne Tag im Plan. Gib ihm dort erst einen Tag.",err_plan_entry_lost:"Der Eintrag ging dabei verloren. Plane das Gericht bitte neu ein.",start_word:"Heute",start_week:"Diese Woche",start_planned:"{n} von 7 geplant",start_failed:"Der Wochenplan ließ sich nicht laden.",day_is:"{day}: {what}",day_free:"{day}: frei. Gericht wählen",open_lc:"offen",today_none:"Heute ist noch nichts geplant.",pick_dish:"Gericht wählen",today_note:"Notiz für heute",pick_anyway:"Doch ein Gericht wählen",note_change:"Notiz ändern",cook_now:"Jetzt kochen",recipe_view:"Rezept ansehen",today_more_one:"Heute steht noch {n} weiteres Gericht im Plan.",today_more_other:"Heute stehen noch {n} weitere Gerichte im Plan.",list_open_one:"{n} Ding auf der Einkaufsliste",list_open_other:"{n} Dinge auf der Einkaufsliste",list_empty:"Die Einkaufsliste ist leer",list_plain:"Zur Einkaufsliste",list_missing_one:"Zutaten für {n} Gericht fehlen noch",list_missing_other:"Zutaten für {n} Gerichte fehlen noch",list_put:"Auf die Liste setzen",ideas_title:"Ideen fürs Abendessen",ideas_more:"Andere Ideen zeigen",ideas_empty:"Gerade gibt es keine Ideen. Schau später noch einmal vorbei.",ideas_failed:"Die Ideen ließen sich gerade nicht laden.",ideas_sites_down:"Neue Rezepte sind gerade nicht erreichbar. Du siehst nur Ideen aus deinem Kochbuch.",week_word:"Woche",week_choose:"Woche wählen",week_last:"Letzte",week_this:"Diese Woche",week_next:"Nächste",week_from:"ab {date}",week_count:"{n} von 7",week_days_planned:"{n} von 7 Tagen geplant",week_missing_one:"Zutaten für {n} Gericht fehlen noch auf der Einkaufsliste",week_missing_other:"Zutaten für {n} Gerichte fehlen noch auf der Einkaufsliste",week_listed:"Die Zutaten stehen auf der Einkaufsliste",week_before:"Woche davor",week_after:"Woche danach",week_failed:"Diese Woche ließ sich nicht laden.",to_list:"Zutaten auf die Einkaufsliste",dish_for:"Gericht für {day} wählen",note_for:"Notiz für {day}",note_word:"Notiz",note_edit:"Notiz ändern: {note}",entry_more:"Mehr zu {title}",loose_title:"Ohne Tag",loose_day:"Tag wählen",loose_day_for:"Tag für {title} wählen",loose_remove:"{title} aus dem Plan nehmen",loose_removed:"Aus dem Plan genommen",moved:"Verschoben auf {day}",move_failed:"Das Verschieben hat nicht geklappt.",move_lost:"Achtung: Der Eintrag ging beim Verschieben verloren. Er steht an keinem Tag mehr im Plan.",move_gone:"Das Gericht steht an dem Tag nicht mehr im Plan.",plan_again:"Neu einplanen",listed_one:"Zutaten für {n} Gericht stehen auf der Einkaufsliste",listed_other:"Zutaten für {n} Gerichte stehen auf der Einkaufsliste",listed_part_named:"Zutaten für {done} von {total} Gerichten stehen auf der Einkaufsliste. „{name}“ fehlt noch.",listed_part_one:"Zutaten für {done} von {total} Gerichten stehen auf der Einkaufsliste. {n} Gericht fehlt noch.",listed_part_other:"Zutaten für {done} von {total} Gerichten stehen auf der Einkaufsliste. {n} Gerichte fehlen noch.",listed_failed:"Die Zutaten ließen sich nicht auf die Einkaufsliste setzen.",recipe_gone:"Dieses Rezept gibt es nicht mehr.",recipe_failed:"Das Rezept ließ sich nicht laden.",to_start:"Zum Start",heart_on:"Im Kochbuch merken",heart_off:"Aus dem Kochbuch nehmen",heart_on_named:"{title} im Kochbuch merken",heart_off_named:"{title} aus dem Kochbuch nehmen",saved:"Im Kochbuch gemerkt",unsaved:"Aus dem Kochbuch genommen",save_failed:"Das Merken hat nicht geklappt.",unsave_failed:"Das Herausnehmen hat nicht geklappt.",planned_for:"Geplant für {day}",count_ingredients_one:"{n} Zutat",count_ingredients_other:"{n} Zutaten",count_steps_one:"{n} Schritt",count_steps_other:"{n} Schritte",from_cookbook:"Aus deinem Kochbuch",from_site:"Von {site}",to_source:"Zur Quelle: {site}",ingredients:"Zutaten",method:"Zubereitung",for_servings_one:"für {n} Portion",for_servings_other:"für {n} Portionen",in_recipe_one:"Im Rezept: {n} Portion",in_recipe_other:"Im Rezept: {n} Portionen",calculated:"gerechnet {n}",plan:"Einplanen",plan_named:"{title} einplanen",cook:"Kochen",listing:"Wird übertragen …",items_listed_one:"{n} Zutat steht auf der Einkaufsliste",items_listed_other:"{n} Zutaten stehen auf der Einkaufsliste",items_listed_none:"Es gab nichts Neues für die Einkaufsliste",kept_too:"Das Rezept ist jetzt im Kochbuch.",on_list_for:"Für {day} stehen die Zutaten schon auf der Einkaufsliste.",missing_one:"{n} Zutat fehlt in diesem Rezept. EatFresh hat sie sich gemerkt.",missing_other:"{n} Zutaten fehlen in diesem Rezept. EatFresh hat sie sich gemerkt.",missing_mark:"fehlt",missing_restore:"Wiederherstellen",missing_forget:"Vergessen",missing_ask:"Die gemerkten Zutaten vergessen? Das lässt sich nicht zurücknehmen.",missing_yes:"Ja, vergessen",missing_restored:"Die Zutaten stehen wieder im Rezept",missing_restored_part:"Nicht alle Zutaten ließen sich wiederherstellen.",missing_forgotten:"Die Zutaten sind vergessen",missing_restore_failed:"Das Wiederherstellen hat nicht geklappt.",missing_forget_failed:"Das Vergessen hat nicht geklappt.",servings_failed:"Die Mengen ließen sich nicht umrechnen.",cook_end:"Kochen beenden",cook_progress:"Fortschritt",cook_step:"Schritt {n} von {total}",cook_of:"von {total}",cook_ready:"Alles da?",cook_for_one:"Zutaten für {n} Portion",cook_for_other:"Zutaten für {n} Portionen",cook_go:"Los geht’s",cook_next:"Weiter",cook_done:"Fertig",cook_enjoy:"Guten Appetit!",cook_no_steps:"Zu diesem Rezept gibt es keine Schritte.",pick_sub:"Was gibt es?",search:"Suchen",search_label:"Gericht suchen",search_clear:"Suche leeren",pick_ideas:"Ideen",pick_in_cookbook:"Im Kochbuch",pick_web:"Neu im Netz",pick_web_none:"Dazu gibt es im Netz gerade nichts. Versuch es mit einer Zutat, zum Beispiel „Linsen“.",pick_web_failed:"Die Suche im Netz hat gerade nicht geklappt.",pick_no_sites:"Für die Suche im Netz ist keine Rezeptseite eingeschaltet.",pick_cookbook_empty:"Dein Kochbuch ist noch leer. Suche oben nach einem Gericht.",pick_cookbook_failed:"Das Kochbuch ließ sich nicht laden.",pick_none:"Im Kochbuch passt nichts dazu.",pick_more:"Weitere zeigen",planned:"Für {day} eingeplant",planned_kept:"Für {day} eingeplant und gemerkt",plan_failed:"Das Einplanen hat nicht geklappt.",plan_title:"Einplanen",move_title:"Verschieben",next_week:"Nächste Woche",here_now:"steht hier",planned_lc:"schon geplant",free_lc:"frei",other_date:"Anderes Datum",date_label:"Datum",move_go:"Verschieben",date_invalid:"Bitte wähle ein gültiges Datum.",date_same:"An diesem Tag steht das Gericht schon. Wähle einen anderen Tag.",entry_move:"Auf anderen Tag verschieben",entry_note:"Notiz für diesen Tag",entry_more_dish:"Noch ein Gericht für diesen Tag",entry_remove:"Aus der Woche nehmen",removed:"Aus der Woche genommen",remove_failed:"Das Herausnehmen hat nicht geklappt.",entry_servings_failed:"Die Portionen ließen sich nicht ändern.",entry_servings_listed:"Die Einkaufsliste ändert sich dadurch nicht.",note_placeholder:"Zum Beispiel: Auswärts essen",note_count:"{n} von {max}",note_delete:"Notiz löschen",note_saved:"Notiz gespeichert",note_deleted:"Notiz gelöscht",note_failed:"Die Notiz wurde nicht gespeichert.",recipes_word:"Rezepte",recipes_view:"Ansicht",tab_search:"Suche",tab_discover:"Entdecken",recipe_add:"Rezept hinzufügen",recipe_add_short:"Rezept",recipes_search:"Suchen im Kochbuch und im Netz",recipes_search_label:"Rezepte suchen",searching:"Suche läuft",cravings:"Worauf hast du Lust?",cravings_empty:"Sobald Rezepte im Kochbuch Kategorien haben, stehen sie hier.",count_recipes_one:"{n} Rezept",count_recipes_other:"{n} Rezepte",cookbook_count_one:"Kochbuch, {n} Rezept",cookbook_count_other:"Kochbuch, {n} Rezepte",all_recipes:"Alle Rezepte",shelf_all:"Alle",shelf_hidden:"Ausgeblendet",shelves_label:"Kochbuch nach Kategorie",cookbook_empty:"Dein Kochbuch ist noch leer. Das Herz an einem Rezept merkt es hier.",hidden_hint:"Ausgeblendete Rezepte stehen nicht in Ideen, Suche und Kochbuch. Das Herz holt eines zurück.",category_empty:"In dieser Kategorie steht gerade kein Rezept.",web_short:"Ab drei Buchstaben sucht EatFresh auch im Netz.",site_down_one:"{sites} antwortet gerade nicht",site_down_other:"{sites} antworten gerade nicht",site_blocked_one:"{sites} lässt gerade keine Abrufe zu",site_blocked_other:"{sites} lassen gerade keine Abrufe zu",and_word:"und",saved_tags:"Im Kochbuch gemerkt. Kategorien: {tags}.",saved_no_tags:"Im Kochbuch gemerkt. Noch ohne Kategorie.",link_placeholder:"Link zum Rezept einfügen",link_go:"Rezept holen",link_busy:"Rezept wird gelesen …",link_hint:"Von einer beliebigen Rezeptseite. EatFresh liest das Rezept und merkt es im Kochbuch.",link_empty:"Hier fehlt noch der Link. Kopiere die Adresse der Rezeptseite und füge sie ein.",link_invalid:"Das ist kein Link. Die Adresse einer Rezeptseite beginnt mit https://.",link_no_recipe:"Auf dieser Seite hat EatFresh kein Rezept gefunden.",link_keep_failed:"Das Rezept ließ sich nicht im Kochbuch speichern.",link_saved:"Im Kochbuch gespeichert. Kategorien: {tags}.",link_saved_none:"Im Kochbuch gespeichert. Noch ohne Kategorie.",link_known:"Das Rezept stand schon im Kochbuch.",link_undone:"Rückgängig gemacht. Das Rezept ist ausgeblendet.",link_undo_failed:"Das Rückgängigmachen hat nicht geklappt.",tags_title:"Kategorien",tags_own:"Eigene Kategorie",tags_own_placeholder:"Zum Beispiel: Grillen",tags_add:"Kategorie hinzufügen",tags_none:"Noch gibt es keine Kategorie. Lege unten eine eigene an.",tags_saved:"Kategorien gespeichert",tags_failed:"Die Kategorien wurden nicht gespeichert.",tags_too_many:"Ein Rezept hat höchstens {max} Kategorien.",tags_too_long:"Eine Kategorie hat höchstens {max} Zeichen.",tags_load_failed:"Die Kategorien ließen sich nicht laden.",recipe_more:"Mehr zum Rezept",menu_tags:"Kategorien ändern",menu_hide:"Ausblenden",menu_unhide:"Wieder ins Kochbuch",hidden_done:"Ausgeblendet. Es steht jetzt im Kochbuch unter „Ausgeblendet“.",hide_failed:"Das Ausblenden hat nicht geklappt.",link_sec:"Link einfügen",write_own:"Selbst schreiben",write_own_hint:"Titel, Zutaten und Schritte eintippen",menu_edit:"Ändern",edit_title:"Rezept ändern",new_title:"Neues Rezept",form_label:"Rezept",f_title:"Titel",f_intro:"Kurztext",f_intro_hint:"Ein, zwei Sätze zum Gericht. Das Feld kann leer bleiben.",f_time:"Zeit in Minuten",f_servings:"Für wie viele Portionen ist das Rezept?",f_servings_hint:"Die Zahl rechnet nichts um. Die Mengen bleiben, wie sie hier stehen.",col_amount:"Menge",col_name:"Zutat",ing_amount:"Menge der Zutat {n}",ing_name:"Zutat {n}",ing_amount_example:"200 g",ing_name_example:"Mehl",ing_add:"Zutat hinzufügen",ing_remove:"Zutat {n} herausnehmen",ing_remove_named:"{name} herausnehmen",ing_removed:"Zutat herausgenommen",ing_gone_mark:"Fehlt im Rezept",ing_gone_one:"{n} Zutat fehlt im Rezept, EatFresh hat sie sich gemerkt. Bleibt sie hier stehen, kommt sie beim Speichern zurück.",ing_gone_other:"{n} Zutaten fehlen im Rezept, EatFresh hat sie sich gemerkt. Bleiben sie hier stehen, kommen sie beim Speichern zurück.",step_label:"Schritt {n}",step_up:"Schritt {n} nach oben",step_down:"Schritt {n} nach unten",step_remove:"Schritt {n} herausnehmen",step_add:"Schritt hinzufügen",step_removed:"Schritt herausgenommen",step_moved:"Der Schritt steht jetzt an Stelle {n}.",photo_label:"Foto",photo_add:"Foto hinzufügen",photo_add_hint:"Mit der Kamera oder aus deinen Fotos",photo_change:"Anderes Foto",photo_remove:"Foto entfernen",photo_busy:"Das Foto wird vorbereitet …",photo_shown:"Foto des Rezepts",photo_bad:"Dieses Foto geht nicht. Nimm ein anderes.",photo_big:"Das Foto ist zu groß. Nimm ein anderes.",photo_slow:"Das Foto kam nicht ganz an. Versuch es noch einmal.",photo_failed:"Das Foto ließ sich nicht hochladen. Versuch es noch einmal.",photo_expired:"Das Foto lag zu lange bereit. Wähle es noch einmal.",photo_auth:"Deine Anmeldung bei Home Assistant ist abgelaufen. Lade die Seite neu und melde dich wieder an.",e_title_empty:"Das Rezept braucht einen Titel.",e_title_long:"Der Titel hat höchstens {max} Zeichen.",e_intro_long:"Der Kurztext hat höchstens {max} Zeichen.",e_time:"Die Zeit ist eine ganze Zahl von 0 bis {max}. Das Feld kann auch leer bleiben.",e_servings:"Die Portionen sind eine ganze Zahl von 1 bis {max}. Das Feld kann auch leer bleiben.",e_ing_name:"Hier fehlt der Name der Zutat.",e_ing_name_long:"Der Name einer Zutat hat höchstens {max} Zeichen.",e_ing_amount_long:"Die Menge hat höchstens {max} Zeichen.",e_ing_dup:"Diese Zutat steht schon weiter oben. Jede Zutat steht nur einmal im Rezept.",e_ing_bad:"Diese Zutat passt so nicht. Sieh sie dir noch einmal an.",e_ing_many:"Ein Rezept hat höchstens {max} Zutaten.",e_step_long:"Ein Schritt hat höchstens {max} Zeichen. Teile ihn in zwei Schritte.",e_steps_many:"Ein Rezept hat höchstens {max} Schritte.",e_several:"{n} Stellen brauchen noch etwas. Die erste: {first}",edit_saved:"Gespeichert",edit_saved_no_photo:"Gespeichert. Nur das Foto ließ sich nicht speichern.",edit_failed:"Das Speichern hat nicht geklappt.",edit_undone:"Rückgängig gemacht",edit_undone_no_photo:"Rückgängig gemacht. Nur das alte Foto ließ sich nicht zurückholen.",undo_expired:"Rückgängig geht nicht mehr.",undo_changed:"Das Rezept wurde inzwischen woanders geändert. Rückgängig geht nicht mehr.",new_saved:"Im Kochbuch gespeichert",new_saved_no_photo:"Im Kochbuch gespeichert. Nur das Foto ließ sich nicht speichern.",changed_ask:"Das Rezept wurde inzwischen woanders geändert, deine Eingaben stehen noch hier.",changed_save:"Trotzdem speichern",changed_reload:"Neu laden",to_recipes:"Zu den Rezepten",leave_title:"Änderungen verwerfen?",leave_sub:"Was du eingetippt hast, geht dabei verloren.",leave_stay:"Weiter bearbeiten",leave_go:"Verwerfen",draft_ask:"Du hast hier zuletzt etwas eingetippt, das noch nicht gespeichert ist.",draft_photo:"Das Foto musst du danach neu wählen.",draft_photo_again:"Wähle das Foto neu, es war nicht mehr da.",draft_restore:"Wiederherstellen",draft_discard:"Verwerfen",draft_restored:"Deine Eingaben sind wieder da.",new_known_edit:"Das Rezept war schon angelegt. Deine letzten Änderungen sind noch nicht gespeichert.",shop_word:"Einkauf",shop_open_one:"{n} offen",shop_open_other:"{n} offen",shop_add_placeholder:"Etwas hinzufügen",shop_add_label:"Etwas zur Einkaufsliste hinzufügen",shop_adding:"Wird hinzugefügt …",shop_suggest_label:"Vorschläge",shop_suggest_add:"{name} hinzufügen",shop_tabs_label:"Liste ordnen",shop_by_aisle:"Im Laden",shop_by_recipe:"Nach Rezept",shop_without_recipe:"Ohne Rezept",shop_comes_picnic:"Kommt mit Picnic",shop_for_picnic_one:"{n} Ding für Picnic",shop_for_picnic_other:"{n} Dinge für Picnic",shop_for_picnic_long_one:"{n} Ding ist für Picnic vorgemerkt.",shop_for_picnic_long_other:"{n} Dinge sind für Picnic vorgemerkt.",shop_to_picnic:"An Picnic geben",shop_to_picnic_n_one:"{n} Ding an Picnic geben",shop_to_picnic_n_other:"{n} Dinge an Picnic geben",shop_picnic_none:"Für Picnic ist nichts vorgemerkt.",shop_picnic_open:"Zu Picnic",shop_buyer_label:"Wer kauft für {name} ein",shop_buyer_self:"Selbst",shop_buyer_picnic:"Picnic",shop_also_for:"auch für {names}",shop_things_one:"{n} Ding",shop_things_other:"{n} Dinge",shop_more_about:"Mehr zu {name}",shop_cart:"Im Picnic-Warenkorb",shop_cart_undo:"{name} wieder aus dem Picnic-Warenkorb nehmen",shop_cart_undone:"„{name}“ ist wieder aus dem Picnic-Warenkorb genommen.",shop_cart_undo_failed:"Das ließ sich nicht aus dem Picnic-Warenkorb nehmen.",shop_maybe_short:"Vielleicht im Picnic-Warenkorb",shop_maybe:"Vielleicht im Warenkorb: Picnic hat nicht eindeutig geantwortet. Sieh in der Picnic-App nach und nimm es bei Bedarf dort heraus.",shop_not_in_cart:"Ist nicht im Warenkorb",shop_not_in_cart_for:"{name} ist nicht im Warenkorb",shop_not_in_cart_done:"„{name}“ ist wieder auf der Liste und kann noch einmal in den Warenkorb.",shop_cart_hint:"Schon im Warenkorb: {qty}",shop_done_fold:"Erledigt ({n})",shop_done_hint_one:"Antippen setzt es zurück auf die Liste. Erledigtes steht {n} Tag hier.",shop_done_hint_other:"Antippen setzt es zurück auf die Liste. Erledigtes steht {n} Tage hier.",shop_back_on_list:"{name} zurück auf die Liste",shop_all_done:"Alles erledigt.",shop_empty_hint:"Was du hier eintippst oder aus der Woche überträgst, steht dann auf der Liste.",shop_to_week:"Zur Woche",shop_reload:"Neu laden",shop_pull:"Zum Neuladen loslassen",shop_reloading:"Lädt neu …",shop_failed:"Die Einkaufsliste ließ sich nicht laden.",shop_reload_failed:"Die Einkaufsliste ließ sich gerade nicht neu laden. Was hier steht, kann veraltet sein.",shop_checked:"„{name}“ abgehakt.",shop_check_failed:"„{name}“ ließ sich nicht abhaken.",shop_unchecked:"„{name}“ steht wieder auf der Liste.",shop_uncheck_failed:"„{name}“ ließ sich nicht zurück auf die Liste setzen.",shop_added:"Neu auf der Liste: {name}",shop_added_amount:"Neu auf der Liste: {name}, {amount}",shop_merged:"{name}: {amount} dazu, jetzt {total}",shop_set:"{name}: jetzt {total}",shop_set_none:"{name}: jetzt ohne Menge",shop_exists:"{name} steht schon auf der Liste",shop_add_failed:"Das ließ sich nicht hinzufügen.",shop_invalid_add:"Schreib einen Namen mit höchstens 120 Zeichen, zum Beispiel „Milch 2 l“.",shop_amount_label:"Menge",shop_amount_hint:"Zum Beispiel 2 l, 500 g oder 3. Leer heißt: ohne Menge.",shop_amount_save:"Menge speichern",shop_amount_same:"Die Menge war schon so.",shop_invalid_amount:"Die Menge hat höchstens 60 Zeichen.",shop_entry_changed:"Der Eintrag wurde inzwischen geändert. Jetzt steht dort: {current}.",shop_entry_changed_none:"Der Eintrag wurde inzwischen geändert. Jetzt steht dort keine Menge.",shop_update_failed:"Die Menge ließ sich nicht ändern.",shop_department:"Gang ändern",shop_department_title:"Gang",shop_department_now:"„{name}“ steht jetzt unter {dept}.",shop_department_failed:"Der Gang ließ sich nicht ändern.",shop_remove:"Von der Liste nehmen",shop_removed:"„{name}“ ist von der Liste.",shop_remove_failed:"„{name}“ ließ sich nicht von der Liste nehmen.",shop_undone:"Rückgängig gemacht.",shop_undo_failed:"Rückgängig hat nicht geklappt.",shop_buyer_failed:"Die Wahl ließ sich nicht speichern.",shop_no_amount:"ohne Menge",err_not_on_list:"Der Eintrag steht nicht mehr auf der Einkaufsliste.",err_item_gone:"Den Artikel gibt es nicht mehr. Füge ihn neu hinzu.",err_not_done:"Der Eintrag steht nicht mehr unter „Erledigt“.",err_unknown_department:"Diesen Gang gibt es nicht mehr.",err_undo_expired:"Rückgängig geht nicht mehr.",err_picnic_unavailable:"Picnic ist gerade nicht erreichbar. Bitte in Home Assistant die Picnic-Integration prüfen.",picnic_word:"Picnic",picnic_back:"Einkaufsliste",picnic_products_one:"{n} Produkt",picnic_products_other:"{n} Produkte",picnic_about:"etwa {sum}",picnic_unpriced_one:"{n} ohne Preis",picnic_unpriced_other:"{n} ohne Preis",picnic_none_chosen:"Nichts ausgewählt",picnic_none_hint:"Hake an, was in den Picnic-Warenkorb soll.",picnic_missing_one:"Noch {n} ohne Produkt",picnic_missing_other:"Noch {n} ohne Produkt",picnic_for:"Für Picnic",picnic_self_fold:"Kaufst du selbst ({n})",picnic_never_fold:"Nie bei Picnic ({n})",picnic_maybe_head:"Vielleicht im Warenkorb",picnic_empty_title:"Für Picnic ist nichts vorgemerkt",picnic_empty_hint:"In der Einkaufsliste wählst du unter „Nach Rezept“, was Picnic bringen soll.",picnic_to_list:"Zur Einkaufsliste",picnic_never_order:"EatFresh bestellt nie. Du prüfst den Warenkorb und bestellst selbst in der Picnic-App.",picnic_cart_label:"Was in den Warenkorb geht",picnic_send:"In den Picnic-Warenkorb",picnic_send_short:"In den Warenkorb",picnic_sending:"Legt in den Warenkorb …",picnic_sending_progress:"{done} von {total} Einträgen",picnic_take:"In den Warenkorb legen: {name}",picnic_choose:"Produkt wählen",picnic_choose_for:"Produkt für {name} wählen",picnic_change:"Ändern",picnic_change_for:"Produkt für {name} ändern",picnic_qty:"Stückzahl: {name}",picnic_less:"Ein Stück weniger",picnic_more:"Ein Stück mehr",picnic_small_less:"Eine kleine Packung weniger",picnic_small_more:"Eine kleine Packung mehr",picnic_each:"je {price}",picnic_no_price:"ohne Preis",picnic_small_tag:"Kleinere Packung",picnic_small_change_for:"Kleinere Packung für {name} ändern",picnic_rest:"Für den Rest (etwa {rest}) reicht eine kleinere Packung.",picnic_rest_choose:"Wählen",picnic_rest_choose_for:"Kleinere Packung für {name} wählen",picnic_row_failed:"Hat nicht geklappt: {message}",picnic_take_back:"Wieder aufnehmen",picnic_take_back_for:"{name} wieder aufnehmen",picnic_not_set_up_title:"Picnic ist nicht eingerichtet",picnic_not_set_up_hint:"Richte in Home Assistant die Picnic-Integration ein. Danach legst du hier Produkte in den Picnic-Warenkorb.",picnic_off_title:"Picnic läuft gerade nicht",picnic_off_hint:"Die Liste kannst du ansehen. In den Warenkorb legen geht erst wieder, wenn Picnic läuft.",picnic_no_search:"Die Produktsuche von Picnic ist gerade nicht verfügbar. Gemerkte Produkte kannst du trotzdem in den Warenkorb legen.",picnic_result_label:"Ergebnis",picnic_done_one:"{n} Produkt liegt im Picnic-Warenkorb",picnic_done_other:"{n} Produkte liegen im Picnic-Warenkorb",picnic_done_hint:"Bestellen kannst du nur in der Picnic-App.",picnic_undo_all:"Alles rückgängig",picnic_undoing:"Nimmt heraus …",picnic_undo_all_done:"Wieder aus dem Picnic-Warenkorb genommen.",picnic_undo_part_one:"{n} von {total} Einträgen ist wieder aus dem Warenkorb.",picnic_undo_part_other:"{n} von {total} Einträgen sind wieder aus dem Warenkorb.",picnic_undo_none:"Nichts ist aus dem Warenkorb genommen.",picnic_undo_untried_one:"{n} Eintrag wurde nicht versucht: EatFresh hat beim Fehler davor aufgehört.",picnic_undo_untried_other:"{n} Einträge wurden nicht versucht: EatFresh hat beim Fehler davor aufgehört.",picnic_send_failed:"Das hat nicht geklappt.",picnic_failed_title:"Nichts ist im Picnic-Warenkorb gelandet.",picnic_partial_lead:"Nicht alles kam in den Picnic-Warenkorb.",picnic_partial_lead_maybe:"Nicht bei allem ist sicher, ob es im Picnic-Warenkorb liegt.",picnic_partial_head_one:"{n} von {total} Einträgen liegt ganz im Picnic-Warenkorb.",picnic_partial_head_other:"{n} von {total} Einträgen liegen ganz im Picnic-Warenkorb.",picnic_partial_rest_one:"Bei {n} Eintrag hat es nicht geklappt. Er ist unten markiert und bleibt angehakt, du kannst es noch einmal versuchen.",picnic_partial_rest_other:"Bei {n} Einträgen hat es nicht geklappt. Sie sind unten markiert und bleiben angehakt, du kannst es noch einmal versuchen.",picnic_stopped:"EatFresh hat beim ersten Fehler aufgehört und die übrigen Produkte nicht versucht.",picnic_maybe_one:"Bei {n} Produkt ist unklar, ob es im Warenkorb liegt: Picnic hat nicht rechtzeitig oder nicht eindeutig geantwortet. Sieh in der Picnic-App nach. EatFresh legt es nicht von selbst noch einmal hinein und nimmt es nicht heraus.",picnic_maybe_other:"Bei {n} Produkten ist unklar, ob sie im Warenkorb liegen: Picnic hat nicht rechtzeitig oder nicht eindeutig geantwortet. Sieh in der Picnic-App nach. EatFresh legt sie nicht von selbst noch einmal hinein und nimmt sie nicht heraus.",picnic_small_missing_one:"Bei {n} Eintrag kam nur das Hauptprodukt hinein, die kleinere Packung fehlt.",picnic_small_missing_other:"Bei {n} Einträgen kam nur das Hauptprodukt hinein, die kleinere Packung fehlt.",picnic_product_title:"Produkt für {name}",picnic_product_sub:"für {amount}",picnic_small_title:"Kleinere Packung für {name}",picnic_small_sub:"für den Rest von etwa {rest}",picnic_small_rest:"für etwa {rest}",picnic_remembered:"Gemerkt",picnic_forget:"Vergessen",picnic_forget_for:"Produkt für {name} vergessen",picnic_search_label:"Bei Picnic suchen",picnic_search:"Suchen",picnic_searching:"Sucht …",picnic_search_hint:"Tippe auf „Suchen“. EatFresh merkt sich deine Wahl für das nächste Mal.",picnic_small_hint:"Gesucht wird eine Packung für den Rest von etwa {rest}. Tippe auf „Suchen“.",picnic_search_none:"Bei Picnic nichts gefunden. Versuch es mit einem anderen Wort.",picnic_search_failed:"Die Suche bei Picnic hat nicht geklappt.",picnic_hits_label:"Treffer",picnic_fits_rest:"reicht für den Rest",picnic_current:"gemerkt",picnic_small_search:"Kleinere Packung suchen",picnic_small_remove:"Entfernen",picnic_small_remove_for:"Kleinere Packung für {name} entfernen",picnic_never:"Nie bei Picnic kaufen",picnic_mapped:"Für „{name}“ gemerkt. Das gilt auch beim nächsten Mal.",picnic_map_failed:"Das Produkt ließ sich nicht merken.",picnic_forgot:"Produkt für „{name}“ vergessen.",picnic_forget_failed:"Vergessen hat nicht geklappt.",picnic_skipped:"„{name}“ kommt nie mehr in den Picnic-Warenkorb.",picnic_unskipped:"„{name}“ ist wieder dabei.",picnic_skip_failed:"Das hat nicht geklappt.",picnic_amount_failed:"Die Stückzahl ließ sich nicht merken.",picnic_small_mapped:"Für „{name}“ als kleinere Packung gemerkt.",picnic_small_removed:"Kleinere Packung für „{name}“ entfernt.",picnic_small_failed:"Die kleinere Packung ließ sich nicht merken.",picnic_small_remove_failed:"Die kleinere Packung ließ sich nicht entfernen.",picnic_confirm_title:"In den Picnic-Warenkorb legen?",picnic_confirm_products:"Produkte",picnic_confirm_unpriced:"davon ohne Preis",picnic_confirm_sum:"Summe",picnic_confirm_go:"In den Warenkorb legen",picnic_code_not_set_up:"Die Picnic-Integration ist in Home Assistant nicht eingerichtet.",picnic_code_not_loaded:"Die Picnic-Integration ist eingerichtet, läuft aber nicht. Prüfe sie in Home Assistant unter Einstellungen, Geräte & Dienste.",picnic_code_unknown_form:"Die Picnic-Integration hat sich geändert. Mit dieser Version kann EatFresh nichts in den Picnic-Warenkorb legen.",picnic_code_no_search:"Diese Version der Picnic-Integration bietet keine Produktsuche.",picnic_code_no_remove:"Herausnehmen geht hier nicht. Nimm es in der Picnic-App aus dem Warenkorb.",picnic_code_auth:"Picnic hat die Anmeldung abgelehnt. Melde dich in Home Assistant bei der Picnic-Integration neu an.",picnic_code_timeout:"Picnic hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.",picnic_code_error:"Picnic hat einen Fehler gemeldet.",picnic_code_nothing_to_undo:"Für diesen Eintrag gibt es nichts rückgängig zu machen.",picnic_code_busy:"Gerade werden schon Produkte in den Picnic-Warenkorb gelegt. Warte einen Moment.",picnic_code_twice:"Der Eintrag war doppelt dabei.",picnic_code_not_on_list:"Der Eintrag steht nicht mehr auf der Einkaufsliste.",picnic_code_already_sent:"Der Eintrag liegt schon im Picnic-Warenkorb.",picnic_code_maybe_sent:"Picnic hat nicht eindeutig geantwortet. Vielleicht liegt es trotzdem im Warenkorb. Sieh in der Picnic-App nach.",picnic_code_not_added:"Picnic hat das Produkt nicht in den Warenkorb gelegt, zum Beispiel weil es gerade nicht lieferbar ist. EatFresh hat aufgehört.",picnic_code_not_tried:"Nicht versucht: EatFresh hat beim Fehler davor aufgehört.",picnic_code_search_running:"Es läuft schon eine Suche bei Picnic. Warte, bis sie fertig ist.",picnic_code_call_running:"Picnic ist noch mit dem Aufruf davor beschäftigt. Versuch es später noch einmal. Hilft das nicht, Home Assistant neu starten.",picnic_code_cart_unreadable:"EatFresh konnte den Picnic-Warenkorb nicht lesen und hat nichts geändert. Versuch es später noch einmal.",picnic_code_cart_changed:"Im Picnic-Warenkorb liegen weniger Stücke davon, als EatFresh hineingelegt hat. EatFresh hat nichts herausgenommen. Sieh in der Picnic-App nach.",picnic_code_maybe_no_undo:"Bei „Vielleicht im Warenkorb“ nimmt EatFresh nichts heraus. Sieh in der Picnic-App nach und nimm es dort heraus."},en:{app_name:"EatFresh",nav_label:"Sections",nav_start:"Home",nav_week:"Week",nav_recipes:"Recipes",nav_shopping:"Shopping",menu:"Menu",close:"Close",back:"Back",undo:"Undo",retry:"Try again",update_note:"EatFresh was updated.",update_reload:"Reload",cancel:"Cancel",save:"Save",saving:"Saving …",loading:"Loading …",today:"Today",today_lc:"today",tomorrow_lc:"tomorrow",cookbook:"Cookbook",minutes:"{n} min",hours:"{h} h",hours_minutes:"{h} h {m} min",servings_one:"{n} serving",servings_other:"{n} servings",servings_label:"Servings",servings_less:"One serving less",servings_more:"One serving more",servings_unit:"serv.",err_store:"Recipes and week plan cannot be reached right now.",err_auth:"EatFresh is signed out. Sign it in again in the settings of Home Assistant.",err_source:"The recipe site does not answer right now.",err_blocked:"The recipe site allows no requests right now. Try again later.",err_not_found:"This no longer exists.",err_offline:"Home Assistant cannot be reached right now.",err_old_core:"Home Assistant has to restart once for this.",err_not_loaded:"EatFresh is not ready in Home Assistant yet.",err_unknown:"That did not work just now.",err_already_planned:"The dish is already planned for that day.",err_unscheduled_entry:"This dish is also in the plan without a day. Give it a day there first.",err_plan_entry_lost:"The entry got lost on the way. Please plan the dish again.",start_word:"Today",start_week:"This week",start_planned:"{n} of 7 planned",start_failed:"The week plan could not be loaded.",day_is:"{day}: {what}",day_free:"{day}: free. Choose a dish",open_lc:"open",today_none:"Nothing is planned for today yet.",pick_dish:"Choose a dish",today_note:"Note for today",pick_anyway:"Choose a dish after all",note_change:"Change note",cook_now:"Cook now",recipe_view:"View recipe",today_more_one:"{n} more dish is planned for today.",today_more_other:"{n} more dishes are planned for today.",list_open_one:"{n} thing on the shopping list",list_open_other:"{n} things on the shopping list",list_empty:"The shopping list is empty",list_plain:"To the shopping list",list_missing_one:"Ingredients for {n} dish are still missing",list_missing_other:"Ingredients for {n} dishes are still missing",list_put:"Put on the list",ideas_title:"Dinner ideas",ideas_more:"Show other ideas",ideas_empty:"There are no ideas right now. Look in again later.",ideas_failed:"The ideas could not be loaded just now.",ideas_sites_down:"New recipes cannot be reached right now. You only see ideas from your cookbook.",week_word:"Week",week_choose:"Choose a week",week_last:"Last",week_this:"This week",week_next:"Next",week_from:"from {date}",week_count:"{n} of 7",week_days_planned:"{n} of 7 days planned",week_missing_one:"Ingredients for {n} dish are still missing on the shopping list",week_missing_other:"Ingredients for {n} dishes are still missing on the shopping list",week_listed:"The ingredients are on the shopping list",week_before:"Week before",week_after:"Week after",week_failed:"This week could not be loaded.",to_list:"Ingredients to the shopping list",dish_for:"Choose a dish for {day}",note_for:"Note for {day}",note_word:"Note",note_edit:"Change note: {note}",entry_more:"More about {title}",loose_title:"No day",loose_day:"Choose a day",loose_day_for:"Choose a day for {title}",loose_remove:"Take {title} out of the plan",loose_removed:"Taken out of the plan",moved:"Moved to {day}",move_failed:"Moving did not work.",move_lost:"Careful: the entry got lost while moving. It is on no day of the plan any more.",move_gone:"The dish is no longer planned for that day.",plan_again:"Plan again",listed_one:"Ingredients for {n} dish are on the shopping list",listed_other:"Ingredients for {n} dishes are on the shopping list",listed_part_named:"Ingredients for {done} of {total} dishes are on the shopping list. “{name}” is still missing.",listed_part_one:"Ingredients for {done} of {total} dishes are on the shopping list. {n} dish is still missing.",listed_part_other:"Ingredients for {done} of {total} dishes are on the shopping list. {n} dishes are still missing.",listed_failed:"The ingredients could not be put on the shopping list.",recipe_gone:"This recipe no longer exists.",recipe_failed:"The recipe could not be loaded.",to_start:"To the start",heart_on:"Keep in the cookbook",heart_off:"Take out of the cookbook",heart_on_named:"Keep {title} in the cookbook",heart_off_named:"Take {title} out of the cookbook",saved:"Kept in the cookbook",unsaved:"Taken out of the cookbook",save_failed:"Keeping did not work.",unsave_failed:"Taking out did not work.",planned_for:"Planned for {day}",count_ingredients_one:"{n} ingredient",count_ingredients_other:"{n} ingredients",count_steps_one:"{n} step",count_steps_other:"{n} steps",from_cookbook:"From your cookbook",from_site:"From {site}",to_source:"To the source: {site}",ingredients:"Ingredients",method:"Method",for_servings_one:"for {n} serving",for_servings_other:"for {n} servings",in_recipe_one:"In the recipe: {n} serving",in_recipe_other:"In the recipe: {n} servings",calculated:"calculated {n}",plan:"Plan",plan_named:"Plan {title}",cook:"Cook",listing:"Sending …",items_listed_one:"{n} ingredient is on the shopping list",items_listed_other:"{n} ingredients are on the shopping list",items_listed_none:"There was nothing new for the shopping list",kept_too:"The recipe is in the cookbook now.",on_list_for:"For {day} the ingredients are on the shopping list already.",missing_one:"{n} ingredient is missing in this recipe. EatFresh remembered it.",missing_other:"{n} ingredients are missing in this recipe. EatFresh remembered them.",missing_mark:"missing",missing_restore:"Restore",missing_forget:"Forget",missing_ask:"Forget the remembered ingredients? This cannot be taken back.",missing_yes:"Yes, forget",missing_restored:"The ingredients are back in the recipe",missing_restored_part:"Not all ingredients could be restored.",missing_forgotten:"The ingredients are forgotten",missing_restore_failed:"Restoring did not work.",missing_forget_failed:"Forgetting did not work.",servings_failed:"The amounts could not be calculated.",cook_end:"Stop cooking",cook_progress:"Progress",cook_step:"Step {n} of {total}",cook_of:"of {total}",cook_ready:"Everything there?",cook_for_one:"Ingredients for {n} serving",cook_for_other:"Ingredients for {n} servings",cook_go:"Let’s go",cook_next:"Next",cook_done:"Done",cook_enjoy:"Enjoy your meal!",cook_no_steps:"This recipe has no steps.",pick_sub:"What is for dinner?",search:"Search",search_label:"Search for a dish",search_clear:"Clear search",pick_ideas:"Ideas",pick_in_cookbook:"In the cookbook",pick_web:"New on the web",pick_web_none:"The web has nothing for this right now. Try an ingredient, for example “lentils”.",pick_web_failed:"The search on the web did not work just now.",pick_no_sites:"No recipe site is switched on for the search on the web.",pick_cookbook_empty:"Your cookbook is still empty. Search for a dish above.",pick_cookbook_failed:"The cookbook could not be loaded.",pick_none:"Nothing in the cookbook fits.",pick_more:"Show more",planned:"Planned for {day}",planned_kept:"Planned for {day} and kept",plan_failed:"Planning did not work.",plan_title:"Plan",move_title:"Move",next_week:"Next week",here_now:"is here",planned_lc:"already planned",free_lc:"free",other_date:"Another date",date_label:"Date",move_go:"Move",date_invalid:"Please choose a valid date.",date_same:"The dish is on that day already. Choose another day.",entry_move:"Move to another day",entry_note:"Note for this day",entry_more_dish:"One more dish for this day",entry_remove:"Take out of the week",removed:"Taken out of the week",remove_failed:"Taking out did not work.",entry_servings_failed:"The servings could not be changed.",entry_servings_listed:"This does not change the shopping list.",note_placeholder:"For example: eating out",note_count:"{n} of {max}",note_delete:"Delete note",note_saved:"Note saved",note_deleted:"Note deleted",note_failed:"The note was not saved.",recipes_word:"Recipes",recipes_view:"View",tab_search:"Search",tab_discover:"Discover",recipe_add:"Add a recipe",recipe_add_short:"Recipe",recipes_search:"Search the cookbook and the web",recipes_search_label:"Search recipes",searching:"Searching",cravings:"What do you feel like?",cravings_empty:"Once recipes in the cookbook have categories, they stand here.",count_recipes_one:"{n} recipe",count_recipes_other:"{n} recipes",cookbook_count_one:"Cookbook, {n} recipe",cookbook_count_other:"Cookbook, {n} recipes",all_recipes:"All recipes",shelf_all:"All",shelf_hidden:"Hidden",shelves_label:"Cookbook by category",cookbook_empty:"Your cookbook is still empty. The heart on a recipe keeps it here.",hidden_hint:"Hidden recipes are not in ideas, search and cookbook. The heart brings one back.",category_empty:"There is no recipe in this category right now.",web_short:"From three letters on, EatFresh searches the web too.",site_down_one:"{sites} does not answer right now",site_down_other:"{sites} do not answer right now",site_blocked_one:"{sites} allows no requests right now",site_blocked_other:"{sites} allow no requests right now",and_word:"and",saved_tags:"Kept in the cookbook. Categories: {tags}.",saved_no_tags:"Kept in the cookbook. No category yet.",link_placeholder:"Paste the link to the recipe",link_go:"Get the recipe",link_busy:"Reading the recipe …",link_hint:"From any recipe site. EatFresh reads the recipe and keeps it in the cookbook.",link_empty:"The link is still missing. Copy the address of the recipe page and paste it here.",link_invalid:"That is not a link. The address of a recipe page starts with https://.",link_no_recipe:"EatFresh found no recipe on this page.",link_keep_failed:"The recipe could not be saved in the cookbook.",link_saved:"Saved in the cookbook. Categories: {tags}.",link_saved_none:"Saved in the cookbook. No category yet.",link_known:"The recipe was in the cookbook already.",link_undone:"Undone. The recipe is hidden.",link_undo_failed:"Undoing did not work.",tags_title:"Categories",tags_own:"Own category",tags_own_placeholder:"For example: barbecue",tags_add:"Add category",tags_none:"There is no category yet. Add one of your own below.",tags_saved:"Categories saved",tags_failed:"The categories were not saved.",tags_too_many:"A recipe has at most {max} categories.",tags_too_long:"A category has at most {max} characters.",tags_load_failed:"The categories could not be loaded.",recipe_more:"More about the recipe",menu_tags:"Change categories",menu_hide:"Hide",menu_unhide:"Back into the cookbook",hidden_done:"Hidden. It is now in the cookbook under “Hidden”.",hide_failed:"Hiding did not work.",link_sec:"Paste a link",write_own:"Write it yourself",write_own_hint:"Type the title, ingredients and steps",menu_edit:"Change",edit_title:"Change recipe",new_title:"New recipe",form_label:"Recipe",f_title:"Title",f_intro:"Short text",f_intro_hint:"A sentence or two about the dish. The field can stay empty.",f_time:"Time in minutes",f_servings:"How many servings is the recipe for?",f_servings_hint:"The number calculates nothing. The amounts stay as they are written here.",col_amount:"Amount",col_name:"Ingredient",ing_amount:"Amount of ingredient {n}",ing_name:"Ingredient {n}",ing_amount_example:"200 g",ing_name_example:"Flour",ing_add:"Add ingredient",ing_remove:"Take out ingredient {n}",ing_remove_named:"Take out {name}",ing_removed:"Ingredient taken out",ing_gone_mark:"Missing in the recipe",ing_gone_one:"{n} ingredient is missing in the recipe, EatFresh remembered it. If it stays here, saving puts it back.",ing_gone_other:"{n} ingredients are missing in the recipe, EatFresh remembered them. If they stay here, saving puts them back.",step_label:"Step {n}",step_up:"Move step {n} up",step_down:"Move step {n} down",step_remove:"Take out step {n}",step_add:"Add step",step_removed:"Step taken out",step_moved:"The step is now number {n}.",photo_label:"Photo",photo_add:"Add a photo",photo_add_hint:"With the camera or from your photos",photo_change:"Another photo",photo_remove:"Remove photo",photo_busy:"Preparing the photo …",photo_shown:"Photo of the recipe",photo_bad:"This photo does not work. Take another one.",photo_big:"The photo is too large. Take another one.",photo_slow:"The photo did not arrive completely. Try again.",photo_failed:"The photo could not be uploaded. Try again.",photo_expired:"The photo waited too long. Choose it again.",photo_auth:"Your sign-in to Home Assistant has expired. Reload the page and sign in again.",e_title_empty:"The recipe needs a title.",e_title_long:"The title has at most {max} characters.",e_intro_long:"The short text has at most {max} characters.",e_time:"The time is a whole number from 0 to {max}. The field can also stay empty.",e_servings:"The servings are a whole number from 1 to {max}. The field can also stay empty.",e_ing_name:"The name of the ingredient is missing here.",e_ing_name_long:"The name of an ingredient has at most {max} characters.",e_ing_amount_long:"The amount has at most {max} characters.",e_ing_dup:"This ingredient is already further up. Each ingredient is in the recipe only once.",e_ing_bad:"This ingredient does not fit like this. Have another look at it.",e_ing_many:"A recipe has at most {max} ingredients.",e_step_long:"A step has at most {max} characters. Split it into two steps.",e_steps_many:"A recipe has at most {max} steps.",e_several:"{n} places still need something. The first: {first}",edit_saved:"Saved",edit_saved_no_photo:"Saved. Only the photo could not be saved.",edit_failed:"Saving did not work.",edit_undone:"Undone",edit_undone_no_photo:"Undone. Only the old photo could not be brought back.",undo_expired:"Undo is no longer possible.",undo_changed:"The recipe was changed elsewhere in the meantime. Undo is no longer possible.",new_saved:"Saved in the cookbook",new_saved_no_photo:"Saved in the cookbook. Only the photo could not be saved.",changed_ask:"The recipe was changed elsewhere in the meantime, your input is still here.",changed_save:"Save anyway",changed_reload:"Reload",to_recipes:"To the recipes",leave_title:"Discard the changes?",leave_sub:"What you typed will be lost.",leave_stay:"Keep editing",leave_go:"Discard",draft_ask:"You typed something here last time that is not saved yet.",draft_photo:"You will have to choose the photo again.",draft_photo_again:"Choose the photo again, it was not kept.",draft_restore:"Restore",draft_discard:"Discard",draft_restored:"Your input is back.",new_known_edit:"The recipe had been created already. Your last changes are not saved yet.",shop_word:"Shopping",shop_open_one:"{n} open",shop_open_other:"{n} open",shop_add_placeholder:"Add something",shop_add_label:"Add something to the shopping list",shop_adding:"Adding …",shop_suggest_label:"Suggestions",shop_suggest_add:"Add {name}",shop_tabs_label:"Sort the list",shop_by_aisle:"In the shop",shop_by_recipe:"By recipe",shop_without_recipe:"Without a recipe",shop_comes_picnic:"Comes with Picnic",shop_for_picnic_one:"{n} thing for Picnic",shop_for_picnic_other:"{n} things for Picnic",shop_for_picnic_long_one:"{n} thing is set aside for Picnic.",shop_for_picnic_long_other:"{n} things are set aside for Picnic.",shop_to_picnic:"Hand to Picnic",shop_to_picnic_n_one:"Hand {n} thing to Picnic",shop_to_picnic_n_other:"Hand {n} things to Picnic",shop_picnic_none:"Nothing is set aside for Picnic.",shop_picnic_open:"To Picnic",shop_buyer_label:"Who shops for {name}",shop_buyer_self:"Myself",shop_buyer_picnic:"Picnic",shop_also_for:"also for {names}",shop_things_one:"{n} thing",shop_things_other:"{n} things",shop_more_about:"More about {name}",shop_cart:"In the Picnic cart",shop_cart_undo:"Take {name} out of the Picnic cart again",shop_cart_undone:"“{name}” is out of the Picnic cart again.",shop_cart_undo_failed:"That could not be taken out of the Picnic cart.",shop_maybe_short:"Maybe in the Picnic cart",shop_maybe:"Maybe in the cart: Picnic's answer was not clear. Check the Picnic app and take it out there if needed.",shop_not_in_cart:"Not in the cart",shop_not_in_cart_for:"{name} is not in the cart",shop_not_in_cart_done:"“{name}” is back on the list and can go into the cart again.",shop_cart_hint:"Already in the cart: {qty}",shop_done_fold:"Done ({n})",shop_done_hint_one:"Tap a thing to put it back on the list. Done things stay here for {n} day.",shop_done_hint_other:"Tap a thing to put it back on the list. Done things stay here for {n} days.",shop_back_on_list:"{name} back on the list",shop_all_done:"All done.",shop_empty_hint:"What you type in here or send over from the week stands on the list then.",shop_to_week:"To the week",shop_reload:"Reload",shop_pull:"Release to reload",shop_reloading:"Reloading …",shop_failed:"The shopping list could not be loaded.",shop_reload_failed:"The shopping list could not be reloaded just now. What stands here may be out of date.",shop_checked:"“{name}” ticked off.",shop_check_failed:"“{name}” could not be ticked off.",shop_unchecked:"“{name}” is back on the list.",shop_uncheck_failed:"“{name}” could not be put back on the list.",shop_added:"New on the list: {name}",shop_added_amount:"New on the list: {name}, {amount}",shop_merged:"{name}: {amount} added, now {total}",shop_set:"{name}: now {total}",shop_set_none:"{name}: now without an amount",shop_exists:"{name} is on the list already",shop_add_failed:"That could not be added.",shop_invalid_add:"Write a name of at most 120 characters, for example “Milk 2 l”.",shop_amount_label:"Amount",shop_amount_hint:"For example 2 l, 500 g or 3. Empty means: without an amount.",shop_amount_save:"Save amount",shop_amount_same:"The amount was like that already.",shop_invalid_amount:"The amount has at most 60 characters.",shop_entry_changed:"The entry was changed meanwhile. It now reads: {current}.",shop_entry_changed_none:"The entry was changed meanwhile. It now has no amount.",shop_update_failed:"The amount could not be changed.",shop_department:"Change aisle",shop_department_title:"Aisle",shop_department_now:"“{name}” is now under {dept}.",shop_department_failed:"The aisle could not be changed.",shop_remove:"Take off the list",shop_removed:"“{name}” is off the list.",shop_remove_failed:"“{name}” could not be taken off the list.",shop_undone:"Undone.",shop_undo_failed:"Undo did not work.",shop_buyer_failed:"The choice could not be saved.",shop_no_amount:"no amount",err_not_on_list:"The entry is no longer on the shopping list.",err_item_gone:"This item no longer exists. Add it anew.",err_not_done:"The entry is no longer under “Done”.",err_unknown_department:"This aisle no longer exists.",err_undo_expired:"Undo is no longer possible.",err_picnic_unavailable:"Picnic cannot be reached right now. Please check the Picnic integration in Home Assistant.",picnic_word:"Picnic",picnic_back:"Shopping list",picnic_products_one:"{n} product",picnic_products_other:"{n} products",picnic_about:"about {sum}",picnic_unpriced_one:"{n} without a price",picnic_unpriced_other:"{n} without a price",picnic_none_chosen:"Nothing chosen",picnic_none_hint:"Tick what should go into the Picnic cart.",picnic_missing_one:"{n} still without a product",picnic_missing_other:"{n} still without a product",picnic_for:"For Picnic",picnic_self_fold:"You buy yourself ({n})",picnic_never_fold:"Never at Picnic ({n})",picnic_maybe_head:"Maybe in the cart",picnic_empty_title:"Nothing is set aside for Picnic",picnic_empty_hint:"On the shopping list, under “By recipe”, you choose what Picnic should bring.",picnic_to_list:"To the shopping list",picnic_never_order:"EatFresh never orders. You check the cart and order yourself in the Picnic app.",picnic_cart_label:"What goes into the cart",picnic_send:"Into the Picnic cart",picnic_send_short:"Into the cart",picnic_sending:"Adding to the cart …",picnic_sending_progress:"{done} of {total} entries",picnic_take:"Put into the cart: {name}",picnic_choose:"Choose product",picnic_choose_for:"Choose a product for {name}",picnic_change:"Change",picnic_change_for:"Change the product for {name}",picnic_qty:"Pieces: {name}",picnic_less:"One piece less",picnic_more:"One piece more",picnic_small_less:"One small pack less",picnic_small_more:"One small pack more",picnic_each:"{price} each",picnic_no_price:"no price",picnic_small_tag:"Smaller pack",picnic_small_change_for:"Change the smaller pack for {name}",picnic_rest:"A smaller pack is enough for the rest (about {rest}).",picnic_rest_choose:"Choose",picnic_rest_choose_for:"Choose a smaller pack for {name}",picnic_row_failed:"Did not work: {message}",picnic_take_back:"Include again",picnic_take_back_for:"Include {name} again",picnic_not_set_up_title:"Picnic is not set up",picnic_not_set_up_hint:"Set up the Picnic integration in Home Assistant. After that you put products into the Picnic cart here.",picnic_off_title:"Picnic is not running right now",picnic_off_hint:"You can look at the list. Adding to the cart works again once Picnic is running.",picnic_no_search:"Picnic's product search is not available right now. You can still add products you chose before to the cart.",picnic_result_label:"Result",picnic_done_one:"{n} product is in the Picnic cart",picnic_done_other:"{n} products are in the Picnic cart",picnic_done_hint:"You can only order in the Picnic app.",picnic_undo_all:"Undo all",picnic_undoing:"Taking out …",picnic_undo_all_done:"Taken out of the Picnic cart again.",picnic_undo_part_one:"{n} of {total} entries is out of the cart again.",picnic_undo_part_other:"{n} of {total} entries are out of the cart again.",picnic_undo_none:"Nothing was taken out of the cart.",picnic_undo_untried_one:"{n} entry was not tried: EatFresh stopped at the error before.",picnic_undo_untried_other:"{n} entries were not tried: EatFresh stopped at the error before.",picnic_send_failed:"That did not work.",picnic_failed_title:"Nothing went into the Picnic cart.",picnic_partial_lead:"Not everything got into your Picnic cart.",picnic_partial_lead_maybe:"It is not certain that everything is in your Picnic cart.",picnic_partial_head_one:"{n} of {total} entries is fully in your Picnic cart.",picnic_partial_head_other:"{n} of {total} entries are fully in your Picnic cart.",picnic_partial_rest_one:"{n} entry did not work. It is marked below and stays ticked, so you can try again.",picnic_partial_rest_other:"{n} entries did not work. They are marked below and stay ticked, so you can try again.",picnic_stopped:"EatFresh stopped at the first error and did not try the other products.",picnic_maybe_one:"For {n} product it is not clear whether it is in the cart: Picnic did not answer in time or not clearly. Check the Picnic app. EatFresh does not add it again by itself and does not take it out.",picnic_maybe_other:"For {n} products it is not clear whether they are in the cart: Picnic did not answer in time or not clearly. Check the Picnic app. EatFresh does not add them again by itself and does not take them out.",picnic_small_missing_one:"For {n} entry only the main product got in, the smaller pack is missing.",picnic_small_missing_other:"For {n} entries only the main product got in, the smaller pack is missing.",picnic_product_title:"Product for {name}",picnic_product_sub:"for {amount}",picnic_small_title:"Smaller pack for {name}",picnic_small_sub:"for the rest of about {rest}",picnic_small_rest:"for about {rest}",picnic_remembered:"Remembered",picnic_forget:"Forget",picnic_forget_for:"Forget the product for {name}",picnic_search_label:"Search Picnic",picnic_search:"Search",picnic_searching:"Searching …",picnic_search_hint:"Tap “Search”. EatFresh remembers your choice for next time.",picnic_small_hint:"Looking for a pack for the rest of about {rest}. Tap “Search”.",picnic_search_none:"Nothing found at Picnic. Try another word.",picnic_search_failed:"The Picnic search did not work.",picnic_hits_label:"Hits",picnic_fits_rest:"enough for the rest",picnic_current:"remembered",picnic_small_search:"Search a smaller pack",picnic_small_remove:"Remove",picnic_small_remove_for:"Remove the smaller pack for {name}",picnic_never:"Never buy at Picnic",picnic_mapped:"Remembered for “{name}”. It also holds next time.",picnic_map_failed:"The product could not be remembered.",picnic_forgot:"Forgot the product for “{name}”.",picnic_forget_failed:"Forgetting did not work.",picnic_skipped:"“{name}” never goes into the Picnic cart now.",picnic_unskipped:"“{name}” is back in.",picnic_skip_failed:"That did not work.",picnic_amount_failed:"The pieces could not be remembered.",picnic_small_mapped:"Remembered as the smaller pack for “{name}”.",picnic_small_removed:"Smaller pack for “{name}” removed.",picnic_small_failed:"The smaller pack could not be remembered.",picnic_small_remove_failed:"The smaller pack could not be removed.",picnic_confirm_title:"Put into the Picnic cart?",picnic_confirm_products:"Products",picnic_confirm_unpriced:"of these without a price",picnic_confirm_sum:"Sum",picnic_confirm_go:"Put into the cart",picnic_code_not_set_up:"The Picnic integration is not set up in Home Assistant.",picnic_code_not_loaded:"The Picnic integration is set up but not running. Check it in Home Assistant under Settings, Devices & services.",picnic_code_unknown_form:"The Picnic integration has changed. With this version EatFresh cannot put anything into the Picnic cart.",picnic_code_no_search:"This version of the Picnic integration offers no product search.",picnic_code_no_remove:"Taking it out does not work here. Remove it from the cart in the Picnic app.",picnic_code_auth:"Picnic rejected the login. Sign in again in the Picnic integration of Home Assistant.",picnic_code_timeout:"Picnic did not answer in time. Try again in a moment.",picnic_code_error:"Picnic reported an error.",picnic_code_nothing_to_undo:"There is nothing to undo for this entry.",picnic_code_busy:"Products are being added to the Picnic cart already. Wait a moment.",picnic_code_twice:"The entry was in the request twice.",picnic_code_not_on_list:"The entry is no longer on the shopping list.",picnic_code_already_sent:"The entry is in the Picnic cart already.",picnic_code_maybe_sent:"Picnic's answer was not clear. It may be in the cart anyway. Check the Picnic app.",picnic_code_not_added:"Picnic did not put the product into the cart, for example because it is not available right now. EatFresh stopped.",picnic_code_not_tried:"Not tried: EatFresh stopped at the error before.",picnic_code_search_running:"A search at Picnic is running already. Wait until it is done.",picnic_code_call_running:"Picnic is still busy with the call before. Try again later. If that does not help, restart Home Assistant.",picnic_code_cart_unreadable:"EatFresh could not read the Picnic cart and changed nothing. Try again later.",picnic_code_cart_changed:"The Picnic cart has fewer pieces of it than EatFresh put in. EatFresh took nothing out. Check the Picnic app.",picnic_code_maybe_no_undo:"For “maybe in the cart” EatFresh takes nothing out. Check the Picnic app and take it out there."}};let Fe="de",qe="de",Ne=new Intl.PluralRules("de");const Le=()=>Fe,Ue=()=>qe;function Oe(e){const t=(e??"").trim()||"en",i=/^de(-|_|$)/i.test(t)?"de":"en";let n=/^(de|en)(-|$)/i.test(t)?t:i;try{new Intl.DateTimeFormat(n)}catch{n=i}return(i!==Fe||n!==qe)&&(Fe=i,qe=n,Ne=new Intl.PluralRules(i),!0)}const Ie=(e,t)=>t?e.replace(/\{(\w+)\}/g,(e,i)=>i in t?String(t[i]):e):e;function Be(e,t){return Ie(De[Fe][e],t)}function We(e,t,i){const n="one"===Ne.select(t)?"one":"other";return Ie(De[Fe][`${e}_${n}`],{n:t,...i})}function je(e,t){return De[Fe][e].split(/(\{\w+\})/).map(e=>{const i=/^\{(\w+)\}$/.exec(e);return i&&i[1]in t?t[i[1]]:e})}const He=["eatfresh-panel","efa-frame"].some(e=>void 0!==customElements.get(e)),Ke=Symbol.for("eatfresh.update-noted");function Ze(e,t){He?function(){const e=window;if(e[Ke])return;e[Ke]=!0;const t=document.querySelector("home-assistant");Oe(t?.hass?.locale?.language??t?.hass?.language??document.documentElement.lang);const i={message:Be("update_note"),action:{text:Be("update_reload"),action:()=>location.reload()},duration:-1,dismissable:!0};(t??window).dispatchEvent(new CustomEvent("hass-notification",{detail:i,bubbles:!0,composed:!0}))}():customElements.get(e)||customElements.define(e,t)}const Ve=e=>t=>Ze(e,t);let Ge=class extends ce{constructor(){super(...arguments),this.heading="",this.sub="",this.wide=!1,this.edge="",this.onKey=e=>{"Escape"===e.key&&this.dlg.open&&(e.preventDefault(),this.dlg.close())}}static{this.styles=[Re,Ce,o`
+      dialog {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 50;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 90%;
+        padding: 0;
+        border: 0;
+        border-top: 5px solid var(--ef-linen);
+        background: var(--ef-card);
+        color: var(--ef-ink);
+        box-shadow: var(--ef-shadow-sheet);
+        overflow: hidden;
+      }
+      :host([edge="senf"]) dialog {
+        border-top-color: var(--ef-senf);
+      }
+      dialog[open] {
+        display: flex;
+        flex-direction: column;
+        animation: up 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 49;
+        background: var(--ef-scrim);
+        animation: fade 0.24s;
+      }
+      dialog:focus {
+        outline: none;
+      }
+      :host([wide]) dialog {
+        inset: 0;
+        margin: auto;
+        width: min(560px, calc(100% - 48px));
+        max-height: min(760px, 86%);
+        box-shadow: var(--ef-shadow-pop);
+      }
+      header {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        flex: none;
+        padding: 12px 10px 8px 20px;
+      }
+      .titles {
+        flex: 1;
+        min-width: 0;
+        padding-top: 8px;
+      }
+      h2 {
+        font-family: var(--ef-font-narrow);
+        font-size: 25px;
+        line-height: 1.1;
+        font-weight: 750;
+        font-stretch: 88%;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+        overflow-wrap: break-word;
+      }
+      .sub {
+        margin-top: 4px;
+        color: var(--ef-ink-2);
+        font-size: 15px;
+        line-height: 1.35;
+      }
+      .body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 8px 20px calc(22px + var(--ef-safe-bottom));
+        scrollbar-color: var(--ef-ink-2) transparent;
+      }
+      @keyframes up {
+        from {
+          transform: translateY(40px);
+          opacity: 0;
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+    `]}firstUpdated(){this.dlg.show(),this.dlg.focus(),this.addEventListener("keydown",this.onKey),Pe.lockScroll(!0)}disconnectedCallback(){super.disconnectedCallback(),this.removeEventListener("keydown",this.onKey),Pe.lockScroll(!1)}closed(){Pe.lockScroll(!1),this.dispatchEvent(new CustomEvent("closed"))}render(){return j`<div class="scrim" @click=${()=>this.dlg.close()}></div>
+      <dialog aria-label=${this.heading} aria-modal="true" tabindex="-1" @close=${this.closed}>
+        <header>
+          <div class="titles">
+            <h2>${this.heading}</h2>
+            ${this.sub?j`<p class="sub">${this.sub}</p>`:Z}
+          </div>
+          <button class="icon-btn" aria-label=${Be("close")} @click=${()=>this.dlg.close()}>${Ee("x")}</button>
+        </header>
+        <div class="body"><slot></slot></div>
+      </dialog>`}};e([Se()],Ge.prototype,"heading",void 0),e([Se()],Ge.prototype,"sub",void 0),e([Se({type:Boolean,reflect:!0})],Ge.prototype,"wide",void 0),e([Se({reflect:!0})],Ge.prototype,"edge",void 0),e([Ae("dialog")],Ge.prototype,"dlg",void 0),Ge=e([Ve("efa-sheet")],Ge);const Ye=["not_set_up","not_loaded","unknown_form","no_search","no_remove","auth","timeout","error","nothing_to_undo","busy","twice","not_on_list","already_sent","maybe_sent","not_added","not_tried","search_running","call_running","cart_unreadable","cart_changed","maybe_no_undo"],Je=e=>Ye.includes(e);function Qe(e){const t=(e??"").replace(/^picnic_/,"");return Be(`picnic_code_${Je(t)?t:"error"}`)}const Xe={kitchenowl_error:"err_store",kitchenowl_auth:"err_auth",source_error:"err_source",source_blocked:"err_blocked",not_found:"err_not_found",already_planned:"err_already_planned",unscheduled_entry:"err_unscheduled_entry",plan_entry_lost:"err_plan_entry_lost",not_loaded:"err_not_loaded",unknown_command:"err_old_core",offline:"err_offline",not_on_list:"err_not_on_list",item_gone:"err_item_gone",not_done:"err_not_done",unknown_department:"err_unknown_department",undo_expired:"err_undo_expired",picnic_unavailable:"err_picnic_unavailable",picnic_error:"picnic_code_error"},et=new Set(["already_planned","unscheduled_entry","plan_entry_lost"]);function tt(e){const t=e??{},i=t.error&&"object"==typeof t.error?t.error:t;return i.translation_key&&et.has(i.translation_key)||"string"==typeof i.translation_key&&i.translation_key.startsWith("picnic_")&&Je(i.translation_key.slice(7))?{code:i.translation_key}:"number"==typeof i.code?{code:"offline"}:"string"==typeof i.code&&i.code?i.translation_placeholders?{code:i.code,where:i.translation_placeholders}:{code:i.code}:(e instanceof Error&&console.error(e),{code:"unknown"})}function it(e,t="err_unknown"){return e&&e.code.startsWith("picnic_")&&Je(e.code.slice(7))?Qe(e.code):Be(e&&Xe[e.code]||t)}const nt=e=>String(e).padStart(2,"0"),st=e=>`${e.getFullYear()}-${nt(e.getMonth()+1)}-${nt(e.getDate())}`,at=e=>{const[t,i,n]=e.split("-").map(Number);return new Date(t,(i??1)-1,n??1)},ot=(e,t)=>{const i=at(e);return i.setDate(i.getDate()+t),st(i)},rt=e=>ot(e,-(at(e).getDay()+6)%7),lt=e=>Array.from({length:7},(t,i)=>ot(e,i)),ct=new Map,dt=e=>{const t=`${Ue()}|${JSON.stringify(e)}`;let i=ct.get(t);return i||ct.set(t,i=new Intl.DateTimeFormat(Ue(),e)),i},ht=e=>dt({weekday:"long"}).format(at(e)),pt=e=>dt({weekday:"short"}).format(at(e)).replace(/\.$/,"").slice(0,2),ut=e=>dt({day:"numeric",month:"numeric"}).format(at(e)),ft=e=>`${ht(e)}, ${ut(e)}`,gt=(e,t)=>e===t?Be("today_lc"):e===ot(t,1)?Be("tomorrow_lc"):ht(e),mt=e=>`${ut(e)}–${ut(ot(e,6))}`,_t=e=>{if(null==e||!Number.isFinite(e)||e<=0)return"";const t=Math.round(e),i=Math.floor(t/60),n=t%60;return i?n?Be("hours_minutes",{h:i,m:n}):Be("hours",{h:i}):Be("minutes",{n})},bt=e=>We("servings",e),vt=(e,t)=>null==e||!Number.isInteger(e)||e<1||e>99?null:e>=2&&e<=8?t:e,kt=e=>e.toLocaleString(Ue(),{maximumFractionDigits:3,useGrouping:!1}),yt={.25:"¼",.5:"½",.75:"¾"},wt=e=>{const t=Math.floor(e),i=yt[String(Math.round(1e3*(e-t))/1e3)];return i?`${t>0?t:""}${i}`:kt(e)},xt={Zehe:"Zehen",Dose:"Dosen",Prise:"Prisen",Packung:"Packungen",Scheibe:"Scheiben",Stange:"Stangen",Flasche:"Flaschen",Glas:"Gläser"},$t=(e,t)=>"de"===Le()&&t>1?xt[e]??e:e,St=e=>{const t=Number(e.trim());return Number.isFinite(t)?kt(t):e},zt=e=>{const t=(e=>{const t=[];let i=0,n="";for(let s=0;s<e.length;s++){const a=e[s];"("===a?i+=1:")"===a&&i>0&&(i-=1);const o=/\d/.test(e[s-1]??"")&&/\d/.test(e[s+1]??"");","!==a||0!==i||o?n+=a:(t.push(n.trim()),n="")}return t.push(n.trim()),t.filter(Boolean)})(e.trim());if(!t.length)return{qty:"",note:""};const i=(e=>{const t=/^(\d+(?:[.,]\d+)?)[ \t]*(\p{L}[\p{L}.]*)?(.*)$/u.exec(e);if(!t||/^\d{1,3}\.\d{2}0$/.test(t[1]))return e;const i=Number(t[1].replace(",","."));return Number.isFinite(i)?`${wt(i)}${t[2]?` ${$t(t[2],i)}`:""}${t[3]}`:e})(t[0]);return(/^[\d¼½¾]/.test(i)?i.length<=16:i.length<=8&&!i.startsWith("("))?{qty:i,note:t.slice(1).join(", ")}:{qty:"",note:t.join(", ")}},At=e=>{const t=(t,i=0)=>({title:e.slice(0,t+i).trim().replace(/[,–-]$/,"").trim(),sub:e.slice(t+i).replace(/^[,\s]+/,"").trim()});let i=e.indexOf("! ");if(i>0)return t(i,1);if(i=e.search(/,? dazu /),i>0)return t(i);if(e.length>44)for(const n of[" mit "," with "," in "])if(i=e.indexOf(n),i>8)return t(i);return{title:e,sub:""}},Pt=e=>{const t=At(e).title,i=t.search(/,| (mit|in|auf|an|aus|vom|von|nach|à la|alla|with) /);return i>2?t.slice(0,i).trim():t},Tt=e=>{if(!e)return!1;try{const t=new URL(e.trim());return"https:"===t.protocol||"http:"===t.protocol}catch{return!1}},Et=e=>Tt(e)?new URL(e.trim()).hostname.replace(/^www\./,""):"",Rt=e=>({kind:"own",id:e}),Ct=e=>({kind:"hit",key:e}),Mt=e=>"own"===e.kind?`o${e.id}`:`h${e.key}`,Dt=(e,t)=>Mt(e)===Mt(t),Ft=e=>"own"===e.kind?String(e.id):`treffer/${(e=>{let t="";for(const i of(new TextEncoder).encode(e))t+=String.fromCharCode(i);return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")})(e.key)}`,qt=e=>"aendern"===e.name?`rezept/${e.id}/aendern`:"neu"===e.name?"rezept/neu":"rezept"===e.name?"own"===e.ref.kind?`rezept/${e.ref.id}`:Ft(e.ref):"kochen"===e.name?`kochen/${Ft(e.ref)}`:e.name,Nt=e=>e&&/^[1-9]\d{0,14}$/.test(e)?Rt(Number(e)):null,Lt=e=>{const t=e?(e=>{try{const t=atob(e.replace(/-/g,"+").replace(/_/g,"/")),i=new TextDecoder("utf-8",{fatal:!0}).decode(Uint8Array.from(t,e=>e.charCodeAt(0)));return i||null}catch{return null}})(e):null;return t?Ct(t):null},Ut=e=>{const t=e.replace(/^\/+/,"").split("/"),i=t.slice(1).join("/");switch(t[0]){case"search":case"link":return{route:{name:"rezepte"},tab:"entdecken"};case"collection":{const e=Number(t[1]);return t[1]&&Number.isInteger(e)&&e>0&&Number.isSafeInteger(e)?{route:{name:"rezept",ref:Rt(e)},tab:null}:{route:{name:"rezepte"},tab:"kochbuch"}}case"planner":return{route:{name:"woche"},tab:null};case"shopping":return{route:{name:"einkauf"},tab:null};case"recipe":{const e=(e=>{try{return decodeURIComponent(e)}catch{return""}})(i);return e?{route:{name:"rezept",ref:Ct(e)},tab:null}:{route:{name:"rezepte"},tab:"entdecken"}}default:return null}},Ot=e=>{const t=(e=>{const t=e.replace(/^\/+|\/+$/g,"").split("/");let i=null;switch(t[0]){case"":case"start":return 1===t.length?{name:"start"}:null;case"woche":return 1===t.length?{name:"woche"}:null;case"rezepte":return 1===t.length?{name:"rezepte"}:null;case"einkauf":return 1===t.length?{name:"einkauf"}:null;case"picnic":return 1===t.length?{name:"picnic"}:null;case"rezept":return 2===t.length&&"neu"===t[1]?{name:"neu"}:(i=2===t.length||3===t.length&&"aendern"===t[2]?Nt(t[1]):null,"own"===i?.kind&&3===t.length?{name:"aendern",id:i.id}:i?{name:"rezept",ref:i}:null);case"treffer":return i=2===t.length?Lt(t[1]):null,i?{name:"rezept",ref:i}:null;case"kochen":return i=2===t.length?Nt(t[1]):3===t.length&&"treffer"===t[1]?Lt(t[2]):null,i?{name:"kochen",ref:i}:null;default:return null}})(e);if(t)return{route:t,tab:null,anew:""===e.replace(/\/+$/,"")};const i=Ut(e);return i?{...i,anew:!0}:{route:{name:"start"},tab:null,anew:!0}},It=e=>{window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:e}}))};const Bt=new class{constructor(){this.route={name:"start"},this.epoch=0,this.restore=null,this.stack=["start"],this.scroll=new Map,this.listeners=new Set,this.listening=!1,this.guard=null,this.wanted=null}hold(e){this.guard=e}ask(e){return!this.guard||this.guard(e)}enter(){if(!this.listening){this.listening=!0;const e=()=>this.sync();window.addEventListener("location-changed",e),window.addEventListener("popstate",e)}const e=this.read(),t=null===e?null:Ot(e);this.route=t?.route??{name:"start"},this.wanted=t?.tab??null,this.stack=[qt(this.route)],this.scroll.clear(),this.restore=null,this.epoch+=1,setTimeout(()=>{const e=this.read();if(null===e)return;const t=Ot(e);t.anew&&this.rename(t.route)},0);for(const e of this.listeners)e()}rename(e){history.replaceState(history.state,"",this.link(e)),It(!0)}take(){const e=this.wanted;return this.wanted=null,e}subscribe(e){return this.listeners.add(e),()=>this.listeners.delete(e)}read(){const e=location.pathname,t=Pe.prefix;return e===t||e===`${t}/`?"":e.startsWith(`${t}/`)?e.slice(t.length+1):null}link(e){return`${Pe.prefix}/${qt(e)}`}sync(){const e=this.read();if(null===e)return;const t=Ot(e);if(t.anew)return t.tab&&(this.wanted=t.tab),void this.rename(t.route);const i=t.route,n=qt(this.route),s=qt(i);if(s!==n){if(this.guard){const e=this.stack[this.stack.length-2]===s,t=this.link(i);if(!this.guard(()=>e?history.back():this.goPath(t)))return history.pushState(null,"",this.link(this.route)),void It(!0)}this.scroll.set(n,Pe.scrollY()),this.stack[this.stack.length-2]===s?(this.stack.pop(),this.restore=this.scroll.get(s)??0):(this.stack.push(s),this.restore=null),this.route=i,this.epoch+=1;for(const e of this.listeners)e()}else if(this.wanted)for(const e of this.listeners)e()}go(e){qt(e)!==qt(this.route)&&this.ask(()=>this.go(e))&&(history.pushState(null,"",this.link(e)),It(!1))}goPath(e){e!==location.pathname&&this.ask(()=>this.goPath(e))&&(history.pushState(null,"",e),It(!1))}replace(e,t=!1){const i=qt(e);if(i!==qt(this.route)){this.route=e,this.stack[this.stack.length-1]=i,t&&(this.restore=null,this.epoch+=1),history.replaceState(history.state,"",this.link(e)),It(!0);for(const e of this.listeners)e()}}get previous(){return this.stack[this.stack.length-2]??null}back(e){this.ask(()=>this.back(e))&&(this.stack.length>1?history.back():this.go(e))}close(e){this.ask(()=>this.close(e))&&(this.stack.length>1?history.back():this.replace(e,!0))}},Wt=e=>Bt.link(e);function jt(e,t={}){const i=Pe.hass;return i?i.callWS({type:e,...t}):Promise.reject({code:"offline"})}const Ht={401:"photo_auth",408:"photo_timeout",413:"photo_too_large",415:"invalid_format",422:"photo_unreadable",503:"not_loaded"};const Kt=e=>({id:e.id,name:e.name,unit_quantity:e.unit_quantity??null,price:e.price??null}),Zt=e=>null!==e.sent_at&&!e.sent_uncertain,Vt=e=>e.replace(/^[^\p{L}\p{N}]+/u,"").trim()||e,Gt=3e4,Yt=e=>({data:e,state:"idle",failure:null,at:0,seq:0}),Jt=e=>({ok:!0,value:e}),Qt=e=>({ok:!1,failure:tt(e)}),Xt=e=>e.trim().toLocaleLowerCase(),ei=e=>`${e.id}@${e.date}`,ti=e=>e.image?{small:e.image_small||e.image,large:e.image_large||e.image,color:e.color||null}:null,ii=e=>({id:e.kitchenowl_id,name:e.name??"",photo:ti(e),servings:e.servings??null,base:e.base??null,onList:!!e.on_list}),ni=(e,t,i)=>Xt([e,...t,...i].join(" ")),si=e=>({id:e.kitchenowl_id,name:e.name??"",photo:ti(e),source:e.source??null,minutes:e.time??null,yields:e.yields??null,tags:e.tags??[],hidden:!!e.hidden,items:e.items??[],hay:ni(e.name??"",e.tags??[],e.items??[])});function ai(e){const t=e.trim();if(!t)return"";try{const e=new URL(t.includes("//")?t:`https://${t}`),i=e.hostname.toLowerCase().replace(/\.$/,"").replace(/^www\./,""),n=e.pathname.replace(/\/+$/,""),s=[...e.searchParams.entries()].filter(([e])=>!/^(utm_.*|fbclid|gclid|ref|share)$/i.test(e)).map(([e,t])=>`${e}=${t}`).sort().join("&");let a=n;try{a=decodeURIComponent(n)}catch{}return`${i}${e.port?`:${e.port}`:""}${a}${s?`?${s}`:""}`}catch{return""}}const oi=e=>({ref:Ct(e.key),title:e.title??"",photo:ti(e),minutes:e.total_time??null,sourceId:e.source??"",url:e.url??"",servings:null}),ri=(e,t)=>{const i=(e.name??"").trim(),n=(e.raw??"").trim(),s=!(null!=e.amount||!!e.unit)&&i&&n.length>i.length&&Xt(n).endsWith(Xt(i))?n.slice(0,n.length-i.length).trim():"";return{name:i||n,desc:s,amount:e.amount??null,unit:e.unit??null,note:e.note??null,roundedFrom:e.portion?.rounded_from??null,missing:t.has(Xt(i||n))}},li=(e,t)=>{const i=t.recipe;return{ref:e,id:t.kitchenowl_id??null,title:i.title??"",photo:ti(i),url:i.url??"",sourceId:i.source??"",minutes:i.total_time??null,ingredients:(i.ingredients??[]).map(e=>ri(e,new Set)),steps:i.steps??[],tags:i.tags??[],saved:!!t.favorite,missing:[],servings:i.servings??null,base:i.servings??null,start:i.servings??null,scalable:!1}},ci=e=>"collection"===e.kind?{ref:Rt(e.recipe_id),title:e.title??"",photo:ti(e),minutes:e.total_time??null,sourceId:"",url:"",servings:e.servings??null}:{ref:Ct(e.key),title:e.title??"",photo:ti(e),minutes:e.total_time??null,sourceId:e.source??"",url:e.url??"",servings:null};class di{constructor(e){this.api=e,this.listeners=new Set,this.queue=Promise.resolve(),this.base={days:new Map,notes:new Map,unscheduled:[]},this.shown=null,this.weeks=new Map,this.ops=[],this.reads=0,this.looseApplied=0,this.marks=0,this.coreToday="",this.standard=3,this.nextTemp=-1,this.planServings=new Map,this.cookbook=Yt([]),this.cookIndex={of:[],byId:new Map},this.slots=new Map,this.ideasStock=Yt({list:[],fromSites:!0}),this.openStock=Yt(null),this.sourcesStock=Yt([]),this.tagsStock=Yt({categories:[],tags:[]}),this.hitSaved=new Map,this.hitUrls=new Map,this.hearts=new Map,this.taps=0,this.kept=new Map,this.ideasBusy=!1,this.shopBase=null,this.shopShown=null,this.shopOps=[],this.shopLoad="idle",this.shopFail=null,this.shopReads=0,this.shopReading=0,this.shopMarks=0,this.shopAt=0,this.shopTidyAsked=!0,this.shopWatchers=0,this.shopTick=0,this.shopQuiet=0,this.shopQueue=Promise.resolve(),this.shopBusy=new Set,this.shopSeen=new Map,this.readCookbook=async()=>(await this.api.cookbook()).map(si),this.readIdeas=async()=>{const e=await this.api.suggestions(6),t=(e.suggestions??[]).filter(e=>e&&("collection"===e.kind||"new"===e.kind)).map(ci);return{list:t,fromSites:!1!==e.sources_ok}}}subscribe(e){return this.listeners.add(e),()=>this.listeners.delete(e)}emit(){for(const e of this.listeners)e()}enqueue(e){const t=this.queue.then(e);return this.queue=t.catch(()=>{}),t}async fill(e,t){const i=++e.seq;"ready"!==e.state&&(e.state="loading",this.emit());try{const n=await t();if(i!==e.seq)return;e.data=n,e.state="ready",e.failure=null,e.at=Date.now()}catch(t){if(i!==e.seq)return;e.failure=tt(t),"ready"!==e.state&&(e.state="error")}this.emit()}need(e,t){"loading"!==e.state&&("ready"===e.state&&Date.now()-e.at<Gt||this.fill(e,t))}visit(e,t=!1){if(Pe.hass){if(this.needPlan(),"start"!==e.name&&"woche"!==e.name&&"rezepte"!==e.name||this.needCookbook(),"start"===e.name&&(this.need(this.openStock,()=>this.api.listOpen()),this.needIdeas(t),this.needSources()),"rezepte"===e.name&&(this.needIdeas(t),this.needSources(),this.needTags()),"aendern"!==e.name&&"neu"!==e.name||(this.needCookbook(),this.needTags()),"einkauf"===e.name||"picnic"===e.name){if(this.needCookbook(),this.shopReading)return;t&&"idle"!==this.shopLoad?this.loadShop(!1):this.loadShop(!0)}if("rezept"===e.name||"kochen"===e.name){const t=this.slots.get(Mt(this.resolve(e.ref)));t?.recipe&&"ready"===t.state&&Date.now()-t.at>=Gt&&this.loadRecipe(t,t.want??(t.recipe.scalable?t.recipe.servings:null))}}}retry(){"error"===this.planState&&this.loadMain(),"error"===this.cookbook.state&&this.needCookbook(),"error"===this.openStock.state&&this.fill(this.openStock,()=>this.api.listOpen()),"error"===this.tagsStock.state&&this.fill(this.tagsStock,()=>this.api.tags()),"error"===this.shopLoad&&this.retryShop()}get today(){return this.coreToday||((e,t)=>{if(t)try{return new Intl.DateTimeFormat("en-CA",{timeZone:t,year:"numeric",month:"2-digit",day:"2-digit"}).format(e)}catch{}return st(e)})(new Date,Pe.zone)}get thisMonday(){return rt(this.today)}get defaultServings(){return this.standard}meta(e){let t=this.weeks.get(e);return t||this.weeks.set(e,t={has:!1,at:0,applied:0,pending:0,failure:null}),t}weekState(e){const t=this.weeks.get(e);return t?t.has?"ready":t.pending>0?"loading":t.failure?"error":"idle":"idle"}weekFailure(e){return this.weeks.get(e)?.failure??null}get planState(){return this.weekState(this.thisMonday)}boardState(e=this.thisMonday){const t=this.weekState(e);return"ready"!==t?t:"idle"===this.cookbook.state||"loading"===this.cookbook.state?"loading":"ready"}get planFailure(){return this.weekFailure(this.thisMonday)}get plan(){if(!this.shown){const e={days:new Map([...this.base.days].map(([e,t])=>[e,t.map(e=>({...e}))])),notes:new Map(this.base.notes),unscheduled:this.base.unscheduled.map(e=>({...e}))};for(const t of this.ops)t.apply(e);this.shown=e}return this.shown}planChanged(){this.shown=null,this.emit()}day(e){return{date:e,entries:this.plan.days.get(e)??[],note:this.plan.notes.get(e)??""}}week(e){return lt(e).map(e=>this.day(e))}entry(e){return this.plan.days.get(e.date)?.find(t=>t.id===e.id)}get unscheduled(){return this.plan.unscheduled}plannedDays(e){return this.week(e).filter(e=>e.entries.length||e.note).length}pending(e){const t=this.today;return this.week(e).filter(e=>e.date>=t).flatMap(e=>e.entries.filter(e=>!e.onList&&e.id>0).map(t=>({id:t.id,date:e.date})))}plannedOn(e){const t=this.today;return[...this.plan.days].filter(([i,n])=>i>=t&&n.some(t=>t.id===e)).map(([e])=>e).sort()}plannedServings(e){const t=this.resolve(e);if("own"!==t.kind)return null;const i=this.plannedOn(t.id)[0];return i?this.entry({id:t.id,date:i})?.servings??null:null}upcoming(e){const t=this.today;return[...this.plan.days].filter(([e])=>e>t).sort(([e],[t])=>e.localeCompare(t)).flatMap(([e,t])=>t.map(t=>({...t,date:e}))).slice(0,e)}needPlan(){const e=this.weeks.get(this.thisMonday);e?.pending||e?.has&&Date.now()-e.at<Gt||this.loadMain()}needWeek(e){const t=this.meta(e);t.pending||t.has&&Date.now()-t.at<Gt||this.loadWeeks(e,1)}retryWeek(e){this.loadWeeks(e,1)}async loadMain(){const e=ot(this.thisMonday,-7);await this.loadWeeks(e,4);const t=ot(this.thisMonday,-7);t!==e&&await this.loadWeeks(t,4)}async loadWeeks(e,t){const i=++this.reads,n=this.marks,s=Array.from({length:t},(t,i)=>ot(e,7*i));for(const e of s)this.meta(e).pending+=1;this.emit();try{const a=await this.api.planRange(e,t);for(const e of s)this.meta(e).pending-=1;this.applyRange(a,i,n)}catch(e){const t=tt(e);for(const e of s){const n=this.meta(e);n.pending-=1,i>n.applied&&(n.failure=t)}this.emit()}}applyRange(e,t,i){const n=new Set;for(const i of e.weeks??[]){const s=this.meta(i.week_start);if(!(t<s.applied)){for(const t of i.days??[]){this.base.days.set(t.date,(t.entries??[]).map(ii));const i=e.notes?.[t.date];i?this.base.notes.set(t.date,i):this.base.notes.delete(t.date)}s.has=!0,s.at=Date.now(),s.applied=t,s.failure=null,n.add(i.week_start)}}const s=t>=this.looseApplied;s&&(this.looseApplied=t,e.today&&(this.coreToday=e.today),e.default_servings&&(this.standard=e.default_servings),this.base.unscheduled=(e.unscheduled??[]).map(ii)),this.ops=this.ops.filter(e=>{if(null===e.doneAt||e.doneAt>i)return!0;for(const t of n)e.wait.delete(t);return s&&(e.loose=!1),e.wait.size>0||e.loose}),this.planChanged()}addOp(e,t,i=!1){const n=[...new Set(t.filter(e=>!!e).map(rt))],s={apply:e,mondays:n,wait:new Set(n),loose:i||t.includes(null),doneAt:null};return this.ops.push(s),this.planChanged(),s}settle(e){e.doneAt=++this.marks;for(const t of e.mondays.length?e.mondays:[this.thisMonday])this.loadWeeks(t,1)}undoOp(e){this.ops=this.ops.filter(t=>t!==e),this.planChanged();for(const t of e.mondays.length?e.mondays:[this.thisMonday])this.loadWeeks(t,1)}planAdd(e,t,i){const n=this.resolve(e.ref),s="own"===n.kind?this.cooks.get(n.id):void 0,a={id:"own"===n.kind?n.id:this.nextTemp--,name:e.title,photo:e.photo??s?.photo??null,servings:i??vt(s?.yields,this.standard),base:s?.yields??null,onList:!1},o=this.addOp(e=>{const i=e.days.get(t);i&&!i.some(e=>e.id===a.id)&&i.push({...a}),e.unscheduled=e.unscheduled.filter(e=>e.id!==a.id)},[t],!0);return this.enqueue(async()=>{try{let e=!1;if("hit"===n.kind){const t=await this.keep(n);a.id=t.id,e=t.created,this.planChanged()}return await this.api.planAdd(a.id,t,i),this.settle(o),Jt({id:a.id,created:e})}catch(e){return this.undoOp(o),Qt(e)}})}planRemove(e){const t=this.addOp(t=>{const i=t.days.get(e.date);i&&t.days.set(e.date,i.filter(t=>t.id!==e.id))},[e.date]);return this.enqueue(async()=>{try{return await this.api.planRemove(e.id,e.date),this.settle(t),Jt(void 0)}catch(e){return this.undoOp(t),Qt(e)}})}holdRemove(e,t){const i=this.addOp(i=>{if(null===t)i.unscheduled=i.unscheduled.filter(t=>t.id!==e);else{const n=i.days.get(t);n&&i.days.set(t,n.filter(t=>t.id!==e))}},[t]);let n=!1;const s=()=>{n||(n=!0,this.ops=this.ops.filter(e=>e!==i),this.planChanged())};return{cancel:s,commit:()=>n?Promise.resolve(Jt(void 0)):null!==t&&this.entry({id:e,date:t})?(s(),Promise.resolve(Jt(void 0))):(n=!0,this.enqueue(async()=>{try{return await this.api.planRemove(e,t),this.settle(i),Jt(void 0)}catch(e){return this.undoOp(i),Qt(e)}}))}}planMove(e,t,i){const n=this.entry({id:e,date:t}),s=this.addOp(s=>{const a=s.days.get(t),o=a?.find(t=>t.id===e)??n;a&&s.days.set(t,a.filter(t=>t.id!==e));const r=s.days.get(i);r&&o&&!r.some(t=>t.id===e)&&r.push({...o})},[t,i]);return this.enqueue(async()=>{try{return await this.api.planMove(e,t,i),this.settle(s),Jt(void 0)}catch(e){return this.undoOp(s),Qt(e)}})}setPlanServings(e,t,i){const n=ei(e);let s=this.planServings.get(n);if(s)s.box.n=t,s.done=i,this.planChanged();else{const a={n:t},o=this.addOp(t=>{const i=t.days.get(e.date)?.find(t=>t.id===e.id);i&&(i.servings=a.n)},[e.date]);s={key:e,box:a,op:o,timer:0,done:i},this.planServings.set(n,s)}window.clearTimeout(s.timer),s.timer=window.setTimeout(()=>this.sendPlanServings(n),400)}sendPlanServings(e){const t=this.planServings.get(e);if(!t)return;window.clearTimeout(t.timer),this.planServings.delete(e);const{key:i,box:n,op:s,done:a}=t,o=n.n;this.enqueue(async()=>{try{await this.api.planServings(i.id,i.date,o),this.settle(s),a(null)}catch(e){this.undoOp(s),a(tt(e))}})}flushPlanServings(){for(const e of[...this.planServings.keys()])this.sendPlanServings(e)}planNote(e,t){return this.enqueue(async()=>{try{await this.api.planNote(e,t);const i=this.addOp(i=>{t?i.notes.set(e,t):i.notes.delete(e)},[e]);return this.settle(i),Jt(void 0)}catch(e){return Qt(e)}})}planToList(e){const t=new Set(e.map(ei)),i=this.addOp(e=>{for(const[i,n]of e.days)for(const e of n)t.has(ei({id:e.id,date:i}))&&(e.onList=!0)},e.map(e=>e.date));return this.enqueue(async()=>{const n=[];for(let t=0;t<e.length;t+=42){const s=e.slice(t,t+42);try{const e=await this.api.planToList(s.map(e=>({kitchenowl_id:e.id,date:e.date})));for(const t of e.results??[])"failed"===t.status&&n.push({id:t.kitchenowl_id,date:t.date,failure:{code:t.error??"unknown"}})}catch(s){if(0===t)return this.undoOp(i),Qt(s);const a=tt(s);for(const i of e.slice(t))n.push({...i,failure:a});break}}for(const e of n)t.delete(ei(e));return this.settle(i),this.planChanged(),this.fill(this.openStock,()=>this.api.listOpen()),Jt({done:e.filter(e=>t.has(ei(e))),failed:n})})}get cooks(){return this.cookIndex.of!==this.cookbook.data&&(this.cookIndex={of:this.cookbook.data,byId:new Map(this.cookbook.data.map(e=>[e.id,e]))}),this.cookIndex.byId}needCookbook(){this.need(this.cookbook,this.readCookbook)}wantCookbook(){"error"===this.cookbook.state?this.reloadCookbook():this.needCookbook()}reloadCookbook(){return this.fill(this.cookbook,this.readCookbook)}get cookbookState(){return this.cookbook.state}get cookbookFailure(){return this.cookbook.failure}get saved(){return this.cookbook.data.filter(e=>!e.hidden)}cook(e){return this.cooks.get(e)}get hiddenRecipes(){return this.cookbook.data.filter(e=>e.hidden)}find(e){const t=Xt(e).split(/\s+/).filter(Boolean);return this.saved.filter(e=>t.every(t=>e.hay.includes(t)))}needTags(){this.need(this.tagsStock,()=>this.api.tags())}get tagsSettled(){return"ready"===this.tagsStock.state||"error"===this.tagsStock.state}get allTags(){const{categories:e,tags:t}=this.tagsStock.data,i=this.cookbook.data.flatMap(e=>e.tags);return this.order([...new Set([...e,...t,...i])])}order(e){const{categories:t,tags:i}=this.tagsStock.data,n=e=>{const n=t.indexOf(e);if(n>=0)return n;const s=i.indexOf(e);return s>=0?t.length+s:Number.MAX_SAFE_INTEGER};return[...e].sort((e,t)=>n(e)-n(t)||e.localeCompare(t))}shelves(e=this.saved){const t=new Map;for(const i of e)for(const e of new Set(i.tags))t.set(e,(t.get(e)??0)+1);return this.order([...t.keys()]).map(e=>({tag:e,count:t.get(e)??0}))}showTags(e,t){this.cookbook.data=this.cookbook.data.map(i=>i.id===e?{...i,tags:t,hay:ni(i.name,t,i.items)}:i);const i=this.slots.get(Mt(Rt(e)));i?.recipe&&(i.recipe={...i.recipe,tags:t}),this.emit()}setTags(e,t){const i=this.cook(e)?.tags??this.slots.get(Mt(Rt(e)))?.recipe?.tags??[];return this.showTags(e,t),this.enqueue(async()=>{try{const i=await this.api.setTags(e,t);return this.showTags(e,i),this.reloadCookbook(),this.fill(this.tagsStock,()=>this.api.tags()),Jt({tags:i})}catch(t){return this.showTags(e,i),Qt(t)}})}resolve(e){if("own"===e.kind)return e;const t=this.kept.get(e.key);return void 0===t?e:Rt(t)}isSaved(e){const t=this.hearts.get(Mt(e));if(void 0!==t)return t.saved;const i=this.resolve(e),n=this.hearts.get(Mt(i));if(void 0!==n)return n.saved;if("own"===i.kind){let e;for(const[t,n]of this.kept){const s=n===i.id?this.hearts.get(Mt(Ct(t))):void 0;s&&(!e||s.tap>e.tap)&&(e=s)}if(e)return e.saved}if("hit"===i.kind)return this.slots.get(Mt(i))?.recipe?.saved??this.hitSaved.get(i.key)??!1;const s=this.cooks.get(i.id);return s?!s.hidden:this.slots.get(Mt(i))?.recipe?.saved??!0}async keep(e){const t=await this.api.favorite(e.key);this.adopt(e,t.kitchenowl_id);const i=this.cooks.get(t.kitchenowl_id);i&&(i.hidden=!1);const n=this.slots.get(Mt(Rt(t.kitchenowl_id)));return n?.recipe&&!n.recipe.saved&&(n.recipe={...n.recipe,saved:!0}),this.hitSaved.delete(e.key),{id:t.kitchenowl_id,created:!!t.created,tags:Array.isArray(t.tags)?t.tags:[]}}keptIdOf(e){const t=this.slots.get(Mt(Ct(e)))?.recipe;if(null!=t?.id)return t.id;const i=t?.url||this.hitUrls.get(e)||this.ideasStock.data.list.find(t=>"hit"===t.ref.kind&&t.ref.key===e)?.url||"",n=ai(i);if(!n)return null;const s=this.cookbook.data.find(e=>ai(e.source??"")===n);return s?s.id:null}noteHits(e){for(const t of e)this.kept.has(t.key)||this.hitSaved.set(t.key,!!t.favorite),t.url&&this.hitUrls.set(t.key,t.url)}adopt(e,t){this.kept.set(e.key,t);const i=Rt(t),n=this.slots.get(Mt(e));n?.recipe&&!this.slots.has(Mt(i))&&this.slots.set(Mt(i),{...n,ref:i,at:0,seq:0,want:null,asked:null,timer:0,recipe:{...n.recipe,ref:i,id:t,saved:!0}});const s=this.ideasStock.data;this.ideasStock.data={...s,list:s.list.map(t=>Dt(t.ref,e)?{...t,ref:i}:t)},this.reloadCookbook(),this.emit()}setSaved(e,t){const i=Mt(this.resolve(e)),n=++this.taps;this.hearts.set(i,{saved:t,tap:n}),this.emit();const s=()=>{this.hearts.get(i)?.tap===n&&this.hearts.delete(i)};return this.enqueue(async()=>{try{const i=this.resolve(e);let n,a=i;if("hit"===i.kind&&t){const e=await this.keep(i);a=Rt(e.id),n=e.tags}else if("hit"===i.kind){const e=this.keptIdOf(i.key);if(null===e){await this.api.unfavorite(i.key),this.hitSaved.set(i.key,!1);const e=this.slots.get(Mt(i));e?.recipe?.saved&&(e.recipe={...e.recipe,saved:!1})}else await this.api.hide(e),this.adopt(i,e),this.hitSaved.delete(i.key),a=Rt(e)}else t?await this.api.unhide(i.id):await this.api.hide(i.id);if(s(),"own"===a.kind){const e=this.cooks.get(a.id);e&&(e.hidden=!t);const i=this.slots.get(Mt(a));i?.recipe&&(i.recipe={...i.recipe,saved:t}),this.reloadCookbook()}return this.emit(),Jt({ref:a,tags:n})}catch(e){return s(),this.emit(),Qt(e)}})}async keepLink(e){let t;try{t=await this.api.recipeByUrl(e)}catch(e){return Qt(e)}const i=Ct(t.recipe.key),n=this.slot(i);return n.seq+=1,n.recipe=li(i,t),n.state="ready",n.failure=null,n.at=Date.now(),this.enqueue(async()=>{try{const e=await this.keep(i),t=this.slots.get(Mt(Rt(e.id)));return!e.created&&t?.recipe?.sourceId&&this.slots.delete(Mt(Rt(e.id))),this.emit(),Jt({id:e.id,key:i.key,created:e.created,tags:e.tags})}catch(e){return Qt(e)}})}undoLink(e,t){const i=Mt(Rt(t)),n=++this.taps;this.hearts.set(i,{saved:!1,tap:n}),this.emit();const s=()=>{this.hearts.get(i)?.tap===n&&this.hearts.delete(i)};return this.enqueue(async()=>{try{await this.api.unfavorite(e),await this.api.hide(t),s();const n=this.cooks.get(t);n&&(n.hidden=!0);const a=this.slots.get(i);return a?.recipe&&(a.recipe={...a.recipe,saved:!1}),this.reloadCookbook(),this.emit(),Jt(void 0)}catch(e){return s(),this.reloadCookbook(),this.emit(),Qt(e)}})}slot(e){const t=Mt(e);let i=this.slots.get(t);if(i)this.slots.delete(t);else{i={ref:e,state:"idle",failure:null,at:0,seq:0,recipe:null,want:null,asked:null,timer:0};for(const e of[...this.slots.keys()].slice(0,Math.max(0,this.slots.size-12+1)))this.slots.delete(e)}return this.slots.set(t,i),i}recipe(e){const t=this.slots.get(Mt(this.resolve(e)));if(!t)return{state:"idle",failure:null,recipe:null,servings:null,busy:!1};const i=t.want??t.recipe?.servings??null;return{state:t.recipe?"ready":t.state,failure:t.failure,recipe:t.recipe,servings:i,busy:null!==t.want}}wantRecipe(e,t=null,i=!1){const n=this.resolve(e),s=this.slot(n);if("loading"===s.state)return void(i||null===t||t===s.asked||this.loadRecipe(s,t));const a=s.recipe;if(a&&"error"!==s.state){const e=i||!a.scalable?null:t??a.start,n=null===e||null!==s.want||a.servings===e;if(n&&Date.now()-s.at<Gt)return;return void this.loadRecipe(s,n?s.want??(a.scalable?a.servings:null):e)}this.loadRecipe(s,t)}async loadRecipe(e,t){const i=++e.seq,n=e.ref;e.recipe||(e.state="loading",e.failure=null,e.asked=t,this.emit());try{const s="own"===n.kind?(e=>{const t=e.recipe,i=e.portions,n=Array.isArray(e.missing)?e.missing:[],s=new Set(n.map(Xt)),a=!!i?.scalable;return{ref:Rt(e.kitchenowl_id),id:e.kitchenowl_id,title:t.title??"",photo:ti(t),url:t.url??"",sourceId:"",minutes:t.total_time??null,ingredients:(t.ingredients??[]).map(e=>ri(e,s)),steps:t.steps??[],tags:e.tags??t.tags??[],saved:!e.hidden,missing:n,servings:a?i?.servings??i?.start??null:t.servings??i?.base??null,base:i?.base??t.servings??null,start:i?.start??null,scalable:a}})(await this.api.ownRecipe(n.id,t??void 0)):li(n,await this.api.hitRecipe(n.key));return i!==e.seq||(e.recipe=s,e.state="ready",e.failure=null,e.at=Date.now(),e.want=null,"hit"===n.kind&&s.saved&&null!==s.id&&this.adopt(n,s.id),this.emit()),Jt(void 0)}catch(t){return i!==e.seq?Jt(void 0):(e.failure=tt(t),e.recipe||(e.state="error"),e.want=null,this.emit(),{ok:!1,failure:e.failure})}}setRecipeServings(e,t,i){const n=this.slots.get(Mt(this.resolve(e)));n?.recipe?.scalable&&(n.want=t,n.seq+=1,window.clearTimeout(n.timer),n.timer=window.setTimeout(()=>{this.loadRecipe(n,t).then(e=>{e.ok||i(e.failure)})},250),this.emit())}recipeToList(e,t){const i=this.resolve(e);return this.enqueue(async()=>{try{const e="hit"===i.kind,n="hit"===i.kind?(await this.keep(i)).id:i.id,s=await this.api.recipeToList(n,t);return this.fill(this.openStock,()=>this.api.listOpen()),Jt({added:s,kept:e})}catch(e){return Qt(e)}})}restoreMissing(e){return this.missing(e,()=>this.api.restore(e))}forgetMissing(e){return this.missing(e,()=>this.api.forget(e))}missing(e,t){return this.enqueue(async()=>{try{const i=await t(),n=this.slots.get(Mt(Rt(e)));return n&&await this.loadRecipe(n,n.want??(n.recipe?.scalable?n.recipe.servings:null)),Jt({left:Array.isArray(i?.missing)?i.missing.length:0})}catch(e){return Qt(e)}})}async recipeForm(e){try{return Jt(await this.api.recipeForm(e))}catch(e){return Qt(e)}}async uploadPhoto(e){try{return Jt(await this.api.uploadPhoto(e))}catch(e){return Qt(e)}}showEdit(e,t,i){const n=t.photo?ti(i):void 0,s=Array.isArray(i.tags)?i.tags:t.tags;this.cookbook.data=this.cookbook.data.map(i=>{if(i.id!==e)return i;const a={...i};return void 0!==t.title&&(a.name=t.title),void 0!==t.time&&(a.minutes=t.time),void 0!==t.servings&&(a.yields=t.servings),t.ingredients&&(a.items=t.ingredients.map(e=>e.name)),s&&(a.tags=s),void 0!==n&&(a.photo=n),a.hay=ni(a.name,a.tags,a.items),a});const a=this.slots.get(Mt(Rt(e)));if(a?.recipe){const e={...a.recipe};void 0!==t.title&&(e.title=t.title),void 0!==t.time&&(e.minutes=t.time),t.steps&&(e.steps=t.steps),s&&(e.tags=s),void 0!==n&&(e.photo=n),a.recipe=e}this.emit()}rereadRecipe(e){this.reloadCookbook(),this.fill(this.tagsStock,()=>this.api.tags());const t=this.slots.get(Mt(Rt(e)));t&&(window.clearTimeout(t.timer),this.loadRecipe(t,t.want??(t.recipe?.scalable?t.recipe.servings:null))),this.loadMain()}updateRecipe(e,t,i){return this.enqueue(async()=>{try{const n=await this.api.updateRecipe(e,t,i);return this.showEdit(e,i,n),this.rereadRecipe(e),Jt(n)}catch(e){return Qt(e)}})}createRecipe(e,t){return this.enqueue(async()=>{try{const i=await this.api.createRecipe(e,t);return this.rereadRecipe(i.kitchenowl_id),Jt(i)}catch(e){return Qt(e)}})}undoUpdate(e,t){return this.enqueue(async()=>{try{const i=await this.api.undoUpdate(t);return this.rereadRecipe(e),Jt(i)}catch(t){return this.rereadRecipe(e),Qt(t)}})}get shopState(){return this.shopLoad}get shopFailure(){return this.shopFail}get shopBusyReading(){return this.shopReading>0}get shop(){if(!this.shopBase)return null;if(!this.shopShown){const e=this.shopBase,t={...e,items:e.items.map(e=>({...e,from:[...e.from]})),done:e.done.map(e=>({...e})),groups:e.groups.map(e=>({...e,dates:[...e.dates]})),departments:[...e.departments]};for(const e of this.shopOps)e.apply(t);this.shopShown=t}return this.shopShown}get picnicSetUp(){const e=this.shop?.picnic;return!!e&&"not_set_up"!==e.reason_code}shopPending(e){return this.shopBusy.has(e)}shopChanged(){this.shopShown=null,this.emit()}async loadShop(e){const t=++this.shopReads,i=this.shopMarks;this.shopReading+=1,this.shopAt=Date.now(),this.shopBase||(this.shopLoad="loading"),this.emit();try{const n=await this.api.shopping(e);if(t!==this.shopReads)return Jt(void 0);this.shopBase={picnic:n.picnic??{available:!1,search:!1,reason:null,reason_code:"not_set_up"},items:n.items??[],departments:n.departments??[],done:n.done??[],done_days:n.done_days??3,groups:n.groups??[]};for(const e of this.shopBase.items)this.shopSeen.set(e.item_id,e);return this.shopLoad="ready",this.shopFail=null,this.shopAt=Date.now(),this.shopOps=this.shopOps.filter(e=>null===e.doneAt||e.doneAt>i),this.shopChanged(),Jt(void 0)}catch(i){const n=tt(i);return t!==this.shopReads||(this.shopFail=n,this.shopTidyAsked=e,this.shopBase||(this.shopLoad="error"),this.emit()),{ok:!1,failure:n}}finally{this.shopReading-=1,this.emit()}}retryShop(){this.loadShop(this.shopTidyAsked)}watchShop(){this.shopWatchers+=1,1===this.shopWatchers&&(this.shopTick=window.setInterval(()=>{"visible"!==document.visibilityState||this.shopReading||this.shopOps.some(e=>null===e.doneAt)||"ready"===this.shopLoad&&Date.now()-this.shopAt>=2e4&&this.loadShop(!1)},1e3));let e=!0;return()=>{e&&(e=!1,this.shopWatchers-=1,0===this.shopWatchers&&window.clearInterval(this.shopTick))}}shopAfterChange(){this.openStock.at=0,window.clearTimeout(this.shopQuiet),this.shopQuiet=window.setTimeout(()=>{this.shopOps.some(e=>null===e.doneAt)?this.shopAfterChange():this.loadShop(!1)},700)}shopRun(e,t,i){const n=e?{apply:e,doneAt:null}:null;n&&(this.shopOps.push(n),this.shopChanged());const s=this.shopQueue.then(async()=>{try{const e=await t(),s=i?.(e)??null;n&&(this.shopOps=this.shopOps.filter(e=>e!==n));const a={apply:s??n?.apply??(()=>{}),doneAt:++this.shopMarks};return this.shopOps.push(a),this.shopChanged(),this.shopAfterChange(),Jt(e)}catch(e){return n&&(this.shopOps=this.shopOps.filter(e=>e!==n),this.shopChanged()),this.shopAfterChange(),Qt(e)}});return this.shopQueue=s.catch(()=>{}),s}shopOnce(e,t){return this.shopBusy.has(e)?null:(this.shopBusy.add(e),this.emit(),t().finally(()=>{this.shopBusy.delete(e),this.emit()}))}static upsert(e,t){const i=e.items.findIndex(e=>e.item_id===t.item_id);i>=0?e.items[i]={...t,from:[...t.from]}:e.items.push({...t,from:[...t.from]}),e.done=e.done.filter(e=>e.item_id!==t.item_id)}shopCheck(e){const t=e.item_id;this.shopSeen.set(t,e);const i={item_id:t,name:e.name,description:e.description,department:e.department,at:(new Date).toISOString()};return this.shopOnce(t,()=>this.shopRun(e=>{e.items=e.items.filter(e=>e.item_id!==t),e.done.some(e=>e.item_id===t)||e.done.unshift({...i})},()=>this.api.shopCheck(t)))}shopUncheck(e){const t=e.item_id,i=this.shopSeen.get(t),n=i?{...i,description:e.description,sent_at:null,sent_uncertain:!1}:{item_id:t,name:e.name,description:e.description,product:null,amount:1,skip:!1,sent_at:null,sent_uncertain:!1,cart_hint:null,rest:null,exact:null,small:null,small_amount:0,department:e.department,from:[],free:!0,group:"free",buyer:"self"};return this.shopOnce(t,()=>this.shopRun(e=>{e.done=e.done.filter(e=>e.item_id!==t),e.items.some(e=>e.item_id===t)||e.items.push({...n,from:[...n.from]})},()=>this.api.shopUncheck(t)))}shopAdd(e,t){return this.shopRun(null,()=>this.api.shopAdd(e,t),e=>t=>di.upsert(t,e.item))}shopUpdate(e,t){const i=e.item_id,n=e.description;return this.shopOnce(i,async()=>{const e=await this.shopRun(e=>{const n=e.items.find(e=>e.item_id===i);n&&(n.description=t)},()=>this.api.shopUpdate(i,t,n),e=>t=>di.upsert(t,e.item));return e.ok||"entry_changed"!==e.failure.code||this.loadShop(!1),e})}shopRemove(e){const t=e.item_id;return this.shopSeen.set(t,e),this.shopOnce(t,async()=>{const i=await this.shopRun(e=>{e.items=e.items.filter(e=>e.item_id!==t)},()=>this.api.shopRemove(t,e.description));return i.ok||"entry_changed"!==i.failure.code||this.loadShop(!1),i.ok?Jt({token:i.value.undo_token}):i})}shopUndo(e,t){return this.shopRun(null,async()=>{try{return await this.api.shopUndo(e)}catch(e){throw"entry_changed"===tt(e).code&&this.loadShop(!1),e}},e=>i=>{e.item?di.upsert(i,e.item):i.items=i.items.filter(e=>e.item_id!==t)})}setBuyer(e,t){return this.shopRun(i=>{for(const n of i.groups)n.key===e&&(n.buyer=t);if("not_set_up"!==i.picnic.reason_code)for(const n of i.items)n.group===e&&(n.buyer=n.skip?"self":t)},()=>this.api.setBuyer(e,t))}setDepartment(e,t){const i=Xt(e.name);return this.shopRun(e=>{for(const n of e.items)Xt(n.name)===i&&(n.department=t)},()=>this.api.setDepartment(e.item_id,e.name,t))}picnicUndo(e,t=!0){const i=e.item_id;return this.shopOnce(i,async()=>{const e=await this.shopRun(e=>{const t=e.items.find(e=>e.item_id===i);t&&(t.sent_at=null,t.sent_uncertain=!1)},()=>this.api.picnicUndo(i,t));return e.ok||this.loadShop(!1),e})}needIdeas(e=!1){const t=this.ideasStock;"loading"!==t.state&&("ready"!==t.state||e&&Date.now()-t.at>=Gt)&&this.fill(t,this.readIdeas)}async otherIdeas(){this.ideasBusy||(this.ideasBusy=!0,this.emit(),await this.fill(this.ideasStock,this.readIdeas),this.ideasBusy=!1,this.emit())}get ideas(){return this.ideasStock.data.list}get ideasFromSites(){return this.ideasStock.data.fromSites}get ideasState(){return this.ideasStock.state}get listOpen(){return this.openStock.data}needSources(){this.need(this.sourcesStock,()=>this.api.sources())}sourceName(e){return this.sourcesStock.data.find(t=>t.id===e)?.name??""}get canSearch(){return"ready"!==this.sourcesStock.state||this.sourcesStock.data.some(e=>e.enabled&&e.searchable)}}const hi=new di(new class{planRange(e,t){return jt("eatfresh/planner/range",{...e?{start:e}:{},weeks:t})}async planAdd(e,t,i){await jt("eatfresh/planner/add",{kitchenowl_id:e,date:t,...null!=i?{servings:i}:{}})}async planRemove(e,t){await jt("eatfresh/planner/remove",{kitchenowl_id:e,...t?{date:t}:{}})}async planMove(e,t,i){await jt("eatfresh/planner/move",{kitchenowl_id:e,from_date:t,to_date:i})}async planServings(e,t,i){await jt("eatfresh/planner/set_servings",{kitchenowl_id:e,date:t,servings:i})}async planNote(e,t){await jt("eatfresh/planner/note",{date:e,text:t})}planToList(e){return jt("eatfresh/planner/shopping_list",{entries:e})}async cookbook(){return(await jt("eatfresh/collection",{include_hidden:!0})).recipes??[]}ownRecipe(e,t){return jt("eatfresh/collection/recipe",{kitchenowl_id:e,...null!=t?{servings:t}:{}})}hitRecipe(e){return jt("eatfresh/recipe",{key:e})}recipeByUrl(e){return jt("eatfresh/recipe",{url:e})}favorite(e){return jt("eatfresh/favorite",{key:e})}async unfavorite(e){await jt("eatfresh/unfavorite",{key:e})}async hide(e){await jt("eatfresh/collection/hide",{kitchenowl_id:e})}async unhide(e){await jt("eatfresh/collection/unhide",{kitchenowl_id:e})}restore(e){return jt("eatfresh/collection/restore",{kitchenowl_id:e})}forget(e){return jt("eatfresh/collection/forget",{kitchenowl_id:e})}async tags(){const e=await jt("eatfresh/tags");return{categories:e.categories??[],tags:e.tags??[]}}async setTags(e,t){return(await jt("eatfresh/collection/set_tags",{kitchenowl_id:e,tags:t})).tags??t}recipeForm(e){return jt("eatfresh/collection/recipe_form",{kitchenowl_id:e})}updateRecipe(e,t,i){return jt("eatfresh/collection/update",{kitchenowl_id:e,revision:t,...i})}createRecipe(e,t){return jt("eatfresh/collection/create",{request_id:e,...t})}undoUpdate(e){return jt("eatfresh/collection/undo_update",{undo_token:e})}async uploadPhoto(e){const t=Pe.hass;if(!t?.fetchWithAuth)throw{code:"offline"};let i;try{i=await t.fetchWithAuth("/api/eatfresh/photo",{method:"POST",body:e,headers:{"Content-Type":e.type||"image/jpeg"}})}catch{throw{code:"offline"}}if(i.ok)return await i.json();if(408===i.status)throw{code:"photo_timeout"};let n="";try{n=String((await i.json()).code??"")}catch{}throw{code:n||Ht[i.status]||"photo_failed"}}async recipeToList(e,t){return(await jt("eatfresh/shopping_list/add",{kitchenowl_ids:[e],...null!=t?{servings:t}:{}})).added??0}search(e){return jt("eatfresh/search",{query:e})}suggestions(e){return jt("eatfresh/suggestions",{count:e})}async sources(){return(await jt("eatfresh/sources")).sources??[]}async listOpen(){return(await jt("eatfresh/shopping/summary")).open??0}shopping(e){return jt("eatfresh/shopping",{tidy:e})}shopAdd(e,t){return jt("eatfresh/shopping/add",{text:e,request_id:t})}shopUpdate(e,t,i){return jt("eatfresh/shopping/update",{item_id:e,description:t,expect:i})}shopRemove(e,t){return jt("eatfresh/shopping/remove",{item_id:e,expect:t})}shopUndo(e){return jt("eatfresh/shopping/undo",{undo_token:e})}async setBuyer(e,t){await jt("eatfresh/shopping/set_buyer",{group:e,buyer:t})}async shopCheck(e){await jt("eatfresh/shopping/check",{item_id:e})}async shopUncheck(e){await jt("eatfresh/shopping/uncheck",{item_id:e})}async setDepartment(e,t,i){await jt("eatfresh/shopping/set_department",{item_id:e,name:t,department:i})}async picnicSearch(e,t,i){return(await jt("eatfresh/picnic/search",{query:e,...t?{rest:t}:{},...i?{main_unit_quantity:i}:{}})).products??[]}async picnicMap(e,t,i){await jt("eatfresh/picnic/map",{name:e,product:Kt(t),...null!=i?{amount:i}:{}})}async picnicMapSmall(e,t){await jt("eatfresh/picnic/map_small",{name:e,product:t?Kt(t):null})}async picnicUnmap(e){await jt("eatfresh/picnic/unmap",{name:e})}async picnicSkip(e,t){await jt("eatfresh/picnic/skip",{name:e,skip:t})}picnicSend(e){return jt("eatfresh/picnic/send",{items:e})}async picnicUndo(e,t=!0){await jt("eatfresh/picnic/undo",t?{item_id:e}:{item_id:e,remove:!1})}});class pi{constructor(e,...t){this.host=e,this.off=[],this.sources=t,e.addController(this)}hostConnected(){this.off=this.sources.map(e=>e.subscribe(()=>this.host.requestUpdate()))}hostDisconnected(){for(const e of this.off)e();this.off=[]}}const ui=new class{constructor(){this.layout="phone",this.navTop=!1,this.menu=!1,this.sheet=null,this.toast=null,this.checked=new Map,this.listeners=new Set,this.timer=0,this.seq=0}followWidth(e){const t=e=>{if(e<=0)return;const t=e>=1100?"desk":e>=700?"tablet":"phone",i=e>=900;t===this.layout&&i===this.navTop||(this.layout=t,this.navTop=i,this.emit())};t(e.getBoundingClientRect().width),this.observer?.disconnect(),this.observer=new ResizeObserver(e=>t(e[e.length-1].contentRect.width)),this.observer.observe(e)}setMenu(e){e!==this.menu&&(this.menu=e,this.emit())}subscribe(e){return this.listeners.add(e),()=>this.listeners.delete(e)}emit(){for(const e of this.listeners)e()}openSheet(e){this.sheet=e,this.emit()}closeSheet(){this.sheet&&(this.sheet=null,this.emit())}show(e,t){const i=this.toast;return window.clearTimeout(this.timer),this.toast={id:++this.seq,...e},this.timer=window.setTimeout(()=>this.hush(),t),this.emit(),i?.gone?.(),this.toast.id}say(e,t,i,n){return this.show({text:e,alert:!1,action:t,gone:i,more:n},n?9e3:t?6e3:3200)}amend(e,t,i){const n=this.toast;n&&n.id===e&&(this.toast={...n,text:t,more:i},i&&(window.clearTimeout(this.timer),this.timer=window.setTimeout(()=>this.hush(),9e3)),this.emit())}fail(e,t){return this.show({text:e,alert:!0,action:t},6e3)}hush(){window.clearTimeout(this.timer);const e=this.toast;e&&(this.toast=null,this.emit(),e.gone?.())}async act(e="action"){const t=this.toast,i=t?.[e];t&&i&&(window.clearTimeout(this.timer),this.toast=null,this.emit(),await i.run())}isChecked(e,t){return this.checked.get(e)?.has(t)??!1}toggleChecked(e,t){let i=this.checked.get(e);i||this.checked.set(e,i=new Set),i.has(t)?i.delete(t):i.add(t),this.emit()}moveChecked(e,t){const i=this.checked.get(e);i&&(this.checked.delete(e),this.checked.set(t,i))}},fi=e=>({label:Be("undo"),run:e}),gi=e=>({label:Be("retry"),run:e}),mi=(e,t)=>({label:Be("tags_title"),run:()=>ui.openSheet({kind:"tags",id:e,title:t})}),_i=(e,t)=>it(t,e),bi=e=>{const t=hi.today;return e===t||e===ot(t,1)?gt(e,t):e>t&&e<=ot(t,6)?ht(e):ft(e)};function vi(e,t,i=null){const n=!(e.saved??hi.isSaved(e.ref)),s=hi.planAdd(e,t,i);ui.say(Be(n?"planned_kept":"planned",{day:bi(t)}),fi(async()=>{const e=await s;if(!e.ok)return;const i=await hi.planRemove({id:e.value.id,date:t});if(!i.ok)return void ui.fail(_i("remove_failed",i.failure));if(!n||!e.value.created)return;const a=await hi.setSaved(Rt(e.value.id),!1);a.ok||ui.fail(_i("unsave_failed",a.failure))})),s.then(n=>{n.ok||ui.fail(_i("plan_failed",n.failure),gi(()=>vi(e,t,i)))})}function ki(e,t,i,n=!1){if(t===i)return;if(hi.entry({id:e.id,date:i}))return void ui.fail(Be("err_already_planned"));const s=hi.planMove(e.id,t,i);ui.say(Be("moved",{day:ft(i)}),n?void 0:fi(()=>ki(e,i,t,!0))),s.then(t=>{if(!t.ok)if("plan_entry_lost"===t.failure.code){const t={ref:Rt(e.id),title:e.name,photo:e.photo,servings:e.servings};ui.fail(Be("move_lost"),{label:Be("plan_again"),run:()=>ui.openSheet({kind:"plan",dish:t})})}else ui.fail("not_found"===t.failure.code?Be("move_gone"):_i("move_failed",t.failure))})}function yi(e){return e.length?hi.planToList(e).then(t=>{if(!t.ok)return void ui.fail(_i("listed_failed",t.failure),gi(()=>yi(e)));const{done:i,failed:n}=t.value;if(!n.length)return void ui.say(We("listed",i.length));const s=gi(()=>yi(n.map(({id:e,date:t})=>({id:e,date:t}))));if(!i.length)return void ui.fail(_i("listed_failed",n[0].failure),s);const a=1===n.length?hi.entry(n[0])?.name:void 0,o={done:i.length,total:e.length};ui.fail(a?Be("listed_part_named",{...o,name:Pt(a)}):We("listed_part",n.length,o),s)}):Promise.resolve()}function wi(e,t=""){const i=hi.isSaved(e),n=hi.setSaved(e,!i),s=fi(async()=>{const e=await n;if(!e.ok)return;const t=await hi.setSaved(e.value.ref,i);t.ok||ui.fail(_i(i?"save_failed":"unsave_failed",t.failure))}),a=ui.say(Be(i?"unsaved":"saved"),s);n.then(e=>{if(!e.ok)return void ui.fail(_i(i?"unsave_failed":"save_failed",e.failure));const{ref:n,tags:s}=e.value;!i&&s&&"own"===n.kind&&ui.amend(a,s.length?Be("saved_tags",{tags:s.join(", ")}):Be("saved_no_tags"),mi(n.id,t))})}function xi(e,t,i){const n=hi.setTags(e,t);ui.say(Be("tags_saved"),fi(async()=>{if(!(await n).ok)return;const t=await hi.setTags(e,i);t.ok||ui.fail(_i("tags_failed",t.failure))})),n.then(n=>{n.ok||ui.fail(_i("tags_failed",n.failure),gi(()=>xi(e,t,i)))})}const $i=e=>e.length<2?e[0]??"":`${e.slice(0,-1).join(", ")} ${Be("and_word")} ${e[e.length-1]}`;function Si(e,t){const i=[...new Set(e.filter(e=>"source_blocked"===e.code).map(e=>t(e.source)||e.source))],n=[...new Set(e.filter(e=>"source_blocked"!==e.code).map(e=>t(e.source)||e.source))],s=[n.length?We("site_down",n.length,{sites:$i(n)}):"",i.length?We("site_blocked",i.length,{sites:$i(i)}):""].filter(Boolean);return s.length?`${s.join(", ")}.`:""}async function zi(e,t){const i=await hi.recipeToList(e,t);if(!i.ok)return void ui.fail(_i("listed_failed",i.failure),gi(()=>zi(e,t)));const{added:n,kept:s}=i.value,a=n>0?We("items_listed",n):Be("items_listed_none");ui.say(s?`${a}. ${Be("kept_too")}`:a)}let Ai=class extends ce{constructor(){super(...arguments),this.value=3,this.min=1,this.max=99,this.label="",this.unit="",this.less="",this.more="",this.disabled=!1}static{this.styles=[Re,o`
+      :host {
+        display: inline-block;
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 2px solid var(--ef-ink);
+        border-radius: 10px;
+      }
+      button {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        transition: background-color 0.15s;
+      }
+      @media (hover: hover) {
+        button:hover:not([disabled]) {
+          background: color-mix(in srgb, var(--ef-ink) 9%, transparent);
+        }
+      }
+      button[disabled] {
+        opacity: 0.3;
+        cursor: default;
+      }
+      output {
+        min-width: 34px;
+        padding: 0 4px;
+        text-align: center;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+    `]}set(e){const t=Math.min(this.max,Math.max(this.min,e));t!==this.value&&(this.value=t,this.dispatchEvent(new CustomEvent("change",{detail:t})))}render(){return j`<div class="stepper" role="group" aria-label=${this.label||Be("servings_label")}>
+      <button aria-label=${this.less||Be("servings_less")} ?disabled=${this.disabled||this.value<=this.min} @click=${()=>this.set(this.value-1)}>${Ee("minus")}</button>
+      <output aria-live="polite">${this.value}${this.unit?j` ${this.unit}`:Z}</output>
+      <button aria-label=${this.more||Be("servings_more")} ?disabled=${this.disabled||this.value>=this.max} @click=${()=>this.set(this.value+1)}>${Ee("plus")}</button>
+    </div>`}};e([Se({type:Number})],Ai.prototype,"value",void 0),e([Se({type:Number})],Ai.prototype,"min",void 0),e([Se({type:Number})],Ai.prototype,"max",void 0),e([Se()],Ai.prototype,"label",void 0),e([Se()],Ai.prototype,"unit",void 0),e([Se()],Ai.prototype,"less",void 0),e([Se()],Ai.prototype,"more",void 0),e([Se({type:Boolean})],Ai.prototype,"disabled",void 0),Ai=e([Ve("efa-stepper")],Ai);let Pi=class extends ce{constructor(){super(...arguments),this.options=[],this.value="",this.label="",this.disabled=!1}static{this.styles=[Re,o`
+      .seg {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        border: 2px solid var(--ef-ink);
+        border-radius: 10px;
+      }
+      button {
+        min-height: 44px;
+        min-width: 0;
+        padding: 4px 10px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 650;
+        line-height: 1.2;
+        transition: background-color 0.15s, color 0.15s;
+      }
+      button + button {
+        border-left: 2px solid var(--ef-ink);
+      }
+      button:first-child {
+        border-radius: 7px 0 0 7px;
+      }
+      button:last-child {
+        border-radius: 0 7px 7px 0;
+      }
+      @media (hover: hover) {
+        button:hover:not([aria-pressed="true"]):not([disabled]) {
+          background: color-mix(in srgb, var(--ef-ink) 9%, transparent);
+        }
+      }
+      button[aria-pressed="true"] {
+        background: var(--ef-ink);
+        color: var(--ef-card);
+      }
+      button[disabled] {
+        cursor: default;
+      }
+    `]}pick(e){e===this.value||this.disabled||(this.value=e,this.dispatchEvent(new CustomEvent("change",{detail:e})))}render(){return j`<div class="seg" role="group" aria-label=${this.label}>
+      ${this.options.map(e=>j`<button aria-pressed=${e.value===this.value?"true":"false"} ?disabled=${this.disabled} @click=${()=>this.pick(e.value)}>${e.label}</button>`)}
+    </div>`}};e([Se({attribute:!1})],Pi.prototype,"options",void 0),e([Se()],Pi.prototype,"value",void 0),e([Se()],Pi.prototype,"label",void 0),e([Se({type:Boolean})],Pi.prototype,"disabled",void 0),Pi=e([Ve("efa-segmented")],Pi);let Ti=class extends ce{constructor(){super(),this.options=[],this.value="",this.label="",this.fit=!1,this.scrolling=!1,this.ground=!1,this.panel=null,new pi(this,ui)}updated(){this.scrolling&&this.reveal();for(const e of this.renderRoot.querySelectorAll("[role=tab]")){if(!("ariaControlsElements"in e))return;e.ariaControlsElements="true"===e.getAttribute("aria-selected")&&this.panel?[this.panel]:null}}static{this.styles=[Re,Me,o`
+      [role="tablist"] {
+        display: contents;
+      }
+      .tab {
+        cursor: pointer;
+      }
+      .sub {
+        font-size: 13px;
+        font-weight: 550;
+        font-stretch: 100%;
+      }
+      .tab.on .sub {
+        font-size: 14px;
+      }
+      
+      .phone .two {
+        --tab-h: 52px;
+        --tab-on-h: 62px;
+      }
+      .phone .two .tab {
+        flex-direction: column;
+        gap: 1px;
+      }
+      .phone.fit .tabs {
+        display: flex;
+        align-items: flex-end;
+      }
+      .phone.fit .tab {
+        flex: 1 1 auto;
+      }
+      
+      .tablet .tabs,
+      .desk .tabs {
+        display: flex;
+        align-items: flex-end;
+      }
+      .tablet .tab,
+      .desk .tab {
+        flex: none;
+        min-width: 156px;
+        padding: 0 18px;
+        gap: 10px;
+      }
+      .tablet ::slotted(*),
+      .desk ::slotted(*) {
+        margin-left: auto;
+      }
+      
+      .scroll .tabs {
+        display: flex;
+        align-items: flex-end;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        margin: 0 calc(-1 * var(--ef-gr)) 0 calc(-1 * var(--ef-gl));
+        padding: 6px var(--ef-gr) 0 var(--ef-gl);
+        min-height: calc(var(--tab-on-h) + 6px);
+      }
+      .scroll .tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .scroll .tab,
+      .tablet .scroll .tab,
+      .desk .scroll .tab {
+        flex: none;
+        min-width: 0;
+        padding: 0 14px;
+        gap: 8px;
+      }
+      .ground .tab {
+        background: var(--ef-linen);
+        color: var(--ef-on-linen);
+      }
+      .ground .tab.on {
+        background: var(--ef-red);
+        color: var(--ef-on-red);
+      }
+      .ground .tab:focus-visible {
+        outline-color: var(--ef-ink);
+      }
+    `]}reveal(){const e=this.renderRoot.querySelector(".tabs"),t=e?.querySelector(".tab.on");if(!e||!t)return;const i=e.getBoundingClientRect(),n=t.getBoundingClientRect();n.left<i.left+16?e.scrollLeft-=i.left+16-n.left:n.right>i.right-16&&(e.scrollLeft+=n.right-(i.right-16))}pick(e){e!==this.value&&(this.value=e,this.dispatchEvent(new CustomEvent("change",{detail:e})))}onKey(e){const t=this.options.length,i=this.options.findIndex(e=>e.value===this.value);let n=i;if("ArrowRight"===e.key)n=(i+1)%t;else if("ArrowLeft"===e.key)n=(i-1+t)%t;else if("Home"===e.key)n=0;else{if("End"!==e.key)return;n=t-1}e.preventDefault(),this.pick(this.options[n].value),this.updateComplete.then(()=>this.renderRoot.querySelector('[aria-selected="true"]')?.focus())}render(){const e=!this.scrolling&&this.options.some(e=>e.sub);return j`<div class="${ui.layout} ${this.fit?"fit":""} ${this.scrolling?"scroll":""} ${this.ground?"ground":""}">
+      <div class="tabs ${e?"two":""}">
+        <div role="tablist" aria-label=${this.label} @keydown=${this.onKey}>
+          ${this.options.map(e=>{const t=e.value===this.value;return j`<button role="tab" class="tab ${t?"on":""}" aria-selected=${t?"true":"false"} tabindex=${t?"0":"-1"} @click=${()=>this.pick(e.value)}>
+              <span>${e.label}</span> ${e.sub?j`<span class="sub">${e.sub}</span>`:Z}
+            </button>`})}
+        </div>
+        <slot></slot>
+      </div>
+    </div>`}};e([Se({attribute:!1})],Ti.prototype,"options",void 0),e([Se()],Ti.prototype,"value",void 0),e([Se()],Ti.prototype,"label",void 0),e([Se({type:Boolean})],Ti.prototype,"fit",void 0),e([Se({type:Boolean})],Ti.prototype,"scrolling",void 0),e([Se({type:Boolean})],Ti.prototype,"ground",void 0),e([Se({attribute:!1})],Ti.prototype,"panel",void 0),Ti=e([Ve("efa-tabs")],Ti);const Ei=o`
+  .sec {
+    margin: 26px 0 10px;
+    font-family: var(--ef-font-narrow);
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 700;
+    font-stretch: 88%;
+  }
+  .sec:first-child {
+    margin-top: 6px;
+  }
+  .rows li {
+    border-top: 1px solid var(--ef-rule);
+  }
+  .row {
+    width: 100%;
+    min-height: 78px;
+    padding: 9px 0;
     display: flex;
     align-items: center;
     gap: 14px;
-    min-height: 52px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    text-align: left;
   }
-  .menu-item:hover { background: var(--ef-hover); }
-  .menu-item svg.i { color: var(--ef-text2); }
-  .product-form { margin-bottom: 4px; }
-  .dlg-body > .banner { margin: 0 0 12px; }
-  .pick.product-hit { justify-content: space-between; min-height: 56px; }
-  .hit-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
-  .chosen { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--ef-primary); font-size: 0.88em; font-weight: 500; }
-  .pick.product-hit[aria-pressed="true"] { background: var(--ef-tint); }
-  .send-count { margin: 0 0 12px; font-size: 1.05em; font-weight: 500; }
-  .send-safe { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--ef-tint); }
-  .send-safe svg.i { color: var(--ef-primary); width: 20px; height: 20px; margin-top: 1px; }
-  /* Servings (0.5.0) */
-  .stepper .icon-btn[aria-disabled="true"] { opacity: 0.4; cursor: default; }
-  .stepper .icon-btn[aria-disabled="true"]:hover { background: transparent; }
-  .portions { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 12px; }
-  .stepper.counter { background: var(--ef-card); }
-  .stepper.counter output { min-width: 7em; padding: 0 2px; }
-  .stepper.compact output { min-width: 1.8em; padding: 0; }
-  .stepper.compact .icon-btn { width: 40px; height: 40px; }
-  .portions-base { color: var(--ef-text2); font-size: 0.85em; }
-  .ingredients.pending { opacity: 0.55; transition: opacity 0.15s; }
-  .ingredients .calc { display: block; font-size: 0.8em; line-height: 1.3; }
-  .shop-name .calc { color: var(--ef-text2); font-size: 0.85em; }
-  .entry.has-servings { flex-wrap: wrap; }
-  .entry-servings { flex: 1 0 100%; display: flex; align-items: center; gap: 8px; margin-top: -6px; padding: 0 0 6px 58px; }
-  .entry-servings-label { color: var(--ef-text2); font-size: 0.88em; }
-  .plan-for { margin-top: 0; }
-  .small-tag { color: var(--ef-text2); font-size: 0.88em; }
-  .rest-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; color: var(--ef-text2); font-size: 0.9em; }
-  .shop-item .rest-line .btn.small { align-self: auto; color: var(--ef-primary); border-color: var(--ef-primary); }
-  .fits-mark { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; color: var(--ef-success); font-size: 0.85em; font-weight: 500; }
-  @media (prefers-reduced-motion: reduce) { .ingredients.pending { transition: none; } }
-  /* Shopping list in groups, ticking off (0.5.0) */
-  .shop.v5 .shop-status { font-weight: 400; color: var(--ef-text2); font-size: 0.93em; }
-  .shop-bar.plain { padding-left: 16px; }
-  .plain-hint { flex: 1; min-width: 0; margin: 0; color: var(--ef-text2); font-size: 0.93em; }
-  .dept { margin-top: 20px; }
-  .dept-head {
+  .thumb {
+    width: 60px;
+    flex: none;
+  }
+  .txt {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .t {
+    font-family: var(--ef-font-narrow);
+    font-size: 17px;
+    line-height: 1.25;
+    font-weight: 700;
+    font-stretch: 88%;
+  }
+  .meta {
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--ef-ink-2);
+  }
+  .row .ic {
+    color: var(--ef-ink-2);
+  }
+  .act {
+    width: 100%;
+    min-height: 58px;
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    gap: 14px;
+    font-size: 17px;
+    font-weight: 600;
+    border-top: 1px solid var(--ef-rule);
+    transition: background-color 0.15s;
+  }
+  @media (hover: hover) {
+    .row:hover .ic {
+      color: var(--ef-ink);
+    }
+    .act:hover {
+      background: var(--ef-card-2);
+    }
+  }
+  .act.danger {
+    color: var(--ef-danger);
+  }
+  .line {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 0 6px 8px 8px;
-    font-size: 0.95em;
-    font-weight: 500;
-    color: var(--ef-text2);
+    min-height: 62px;
+    font-size: 17px;
+    font-weight: 600;
   }
-  .dept-name { min-width: 0; overflow-wrap: anywhere; }
-  .dept-count { flex: none; min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; }
-  .dept .shop-list { margin-top: 0; }
-  .shop-item.v5 { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 6px; padding: 4px 4px 4px 2px; }
-  .shop-item.v5 .row-end { display: flex; align-items: center; }
-  .shop-item.v5 .menu-gap { width: 44px; }
-  .shop-item.v5 .shop-body { align-items: stretch; gap: 8px; padding: 11px 0 9px; }
-  /* Name first: it breaks only between words; a long quantity wraps or moves below the name (0.5.0). */
-  .shop-name.v5 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; overflow-wrap: normal; }
-  .shop-name.v5 .nm { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
-  .shop-name.v5 .qty {
-    flex: 0 1 auto;
-    min-width: 0;
-    margin-left: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    max-width: 12em;
-    text-align: right;
-    color: var(--ef-text2);
-    font-size: 0.93em;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+  .hint {
+    color: var(--ef-ink-2);
+    font-size: 16px;
+    line-height: 1.45;
+    max-width: 52ch;
   }
-  .shop-name.v5 .desc { font-size: 1em; }
-  .shop-name.v5 .calc { font-size: 0.88em; }
-  .shop-item.v5 .product { min-height: 40px; padding: 4px 12px; }
-  .shop-item.v5 .prod-row .product { flex: 1 1 220px; }
-  .take-row { display: flex; align-items: center; gap: 8px; flex: none; }
-  .take-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 40px;
-    padding: 0 14px 0 10px;
-    border: 1px solid var(--ef-divider);
-    border-radius: 20px;
-    background: transparent;
-    color: var(--ef-text);
-    font: inherit;
-    font-size: 0.9em;
-    cursor: pointer;
-  }
-  .take-btn:hover { background: var(--ef-hover); }
-  .take-btn .box {
-    width: 20px;
-    height: 20px;
+  .stack {
     display: grid;
-    place-items: center;
-    border: 2px solid var(--ef-text2);
-    border-radius: 5px;
-    color: var(--ef-on-primary);
+    gap: 10px;
+    margin-top: 18px;
   }
-  .take-btn .box svg.i { width: 14px; height: 14px; }
-  .take-btn[aria-checked="true"] { border-color: var(--ef-primary); background: var(--ef-tint); }
-  .take-btn[aria-checked="true"] .box { background: var(--ef-primary); border-color: var(--ef-primary); }
-  .shop-item.v5 .pick-product { color: var(--ef-primary); font: inherit; font-size: 0.9em; cursor: pointer; }
-  .shop-item.v5 .pick-product svg.i { width: 22px; height: 22px; }
-  .shop-item.v5 .pick-product:hover { background: var(--ef-tint); }
-  .shop-item.v5 .pick-text { display: none; }
-  @media (min-width: 700px) {
-    .shop-item.v5 .pick-product { width: auto; height: 40px; display: inline-flex; gap: 6px; padding: 0 12px 0 10px; border-radius: 20px; }
-    .shop-item.v5 .pick-text { display: inline; }
-  }
-  .cart-hint { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ef-text2); font-size: 0.88em; }
-  .cart-hint svg.i { color: var(--ef-text2); }
-  .done-btn {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--ef-text2);
-    cursor: pointer;
-  }
-  .done-btn .ring {
-    width: 24px;
-    height: 24px;
-    display: grid;
-    place-items: center;
-    border: 2px solid currentColor;
-    border-radius: 50%;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .done-btn .ring svg.i { width: 16px; height: 16px; opacity: 0; color: var(--ef-success); transition: opacity 0.15s; }
-  .done-btn:hover:not(:disabled) .ring, .done-btn:focus-visible .ring { border-color: var(--ef-success); }
-  .done-btn:hover:not(:disabled) .ring svg.i, .done-btn:focus-visible .ring svg.i { opacity: 0.8; }
-  .done-btn:disabled { opacity: 0.4; cursor: default; }
-  .shop-item.pending { opacity: 0.6; }
-  .shop-item.skipped .done-btn { align-self: start; }
-  .maybe-list { margin-top: 20px; }
-  .done-sec { margin-top: 24px; }
-  .done-toggle {
+`;let Ri=class extends ce{constructor(){super(),this.recipe=0,this.date="",new pi(this,hi)}static{this.styles=[Re,Ce,Ei]}disconnectedCallback(){super.disconnectedCallback(),hi.flushPlanServings()}updated(){hi.entry({id:this.recipe,date:this.date})||ui.closeSheet()}render(){const e={id:this.recipe,date:this.date},t=hi.entry(e);if(!t)return j``;const i=hi.day(this.date).note,n=this.date;return j`
+      ${null===t.servings?Z:j`<div class="line">
+            <span>${Be("servings_label")}</span>
+            <efa-stepper
+              .value=${t.servings}
+              .min=${1}
+              .max=${99}
+              @change=${i=>{const n=t.onList;hi.setPlanServings(e,i.detail,e=>{e?ui.fail(_i("entry_servings_failed",e)):n&&ui.say(Be("entry_servings_listed"))})}}
+            ></efa-stepper>
+          </div>`}
+      <button class="act" @click=${()=>ui.openSheet({kind:"plan",dish:{ref:Rt(t.id),title:t.name,photo:t.photo,servings:t.servings},move:e})}>${Ee("move")} ${Be("entry_move")}</button>
+      <button class="act" @click=${()=>ui.openSheet({kind:"note",date:n})}>${Ee("note")} ${Be(i?"note_change":"entry_note")}</button>
+      <button class="act" @click=${()=>ui.openSheet({kind:"pick",date:n})}>${Ee("plus")} ${Be("entry_more_dish")}</button>
+      <button
+        class="act danger"
+        @click=${()=>{hi.flushPlanServings(),ui.closeSheet(),function(e,t){const i=hi.holdRemove(e.id,t);ui.say(Be("removed"),fi(i.cancel),()=>{i.commit().then(e=>{e.ok||ui.fail(_i("remove_failed",e.failure))})})}(t,n)}}
+      >
+        ${Ee("trash")} ${Be("entry_remove")}
+      </button>
+    `}};e([Se({type:Number})],Ri.prototype,"recipe",void 0),e([Se()],Ri.prototype,"date",void 0),Ri=e([Ve("efa-sheet-entry")],Ri);const Ci=e=>{const t=e.note?`(${e.note})`:"";if(null!==e.amount||e.unit){const s=(i=e.amount,n=e.unit,[null===i?"":wt(i),n?$t(n,i??1):""].filter(Boolean).join(" "));return null===e.amount&&s.length>8?{qty:"",note:[s,t].filter(Boolean).join(" ")}:{qty:s,note:t}}var i,n;const s=zt(e.desc);return{qty:s.qty,note:[s.note,t].filter(Boolean).join(" ")}};let Mi=class extends ce{constructor(){super(),this.lines=[],this.of="",this.large=!1,this.busy=!1,new pi(this,ui)}static{this.styles=[Re,Ce,o`
+      ul {
+        display: grid;
+        grid-template-columns: 28px max-content minmax(0, 1fr);
+        column-gap: 14px;
+        border-bottom: 1px solid var(--ef-rule);
+      }
+      li,
+      button {
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
+      }
+      li {
+        border-top: 1px solid var(--ef-rule);
+      }
+      button {
+        min-height: 52px;
+        padding: 10px 0;
+        align-items: center;
+        font-size: 17px;
+        line-height: 1.3;
+      }
+      :host([large]) button {
+        min-height: 60px;
+        font-size: 20px;
+      }
+      .q {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        transition: opacity 0.15s;
+      }
+      :host([busy]) .q {
+        opacity: 0.4;
+      }
+      .n {
+        overflow-wrap: anywhere;
+      }
+      .note {
+        color: var(--ef-ink-2);
+      }
+      
+      .note.calc {
+        white-space: nowrap;
+      }
+      .gone {
+        margin-left: 6px;
+        font-family: var(--ef-font-narrow);
+        font-size: 12px;
+        font-weight: 700;
+        font-stretch: 80%;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--ef-danger);
+        white-space: nowrap;
+      }
+      .on .q,
+      .on .n,
+      .on .note {
+        color: var(--ef-ink-2);
+        text-decoration: line-through;
+      }
+    `]}render(){return j`<ul aria-busy=${this.busy?"true":"false"}>
+      ${this.lines.map((e,t)=>{const i=`${t}:${e.name}`,n=ui.isChecked(this.of,i),{qty:s,note:a}=Ci(e);return j`<li>
+          <button role="checkbox" aria-checked=${n?"true":"false"} class=${n?"on":""} @click=${()=>ui.toggleChecked(this.of,i)}>
+            <span class="box">${n?Ee("check","s"):Z}</span>
+            <span class="q">${s}</span>
+            <span class="n"
+              >${e.name}${a?j` <span class="note">${a}</span>`:Z}${e.roundedFrom?j` <span class="note calc">(${Be("calculated",{n:St(e.roundedFrom)})})</span>`:Z}${e.missing?j`<span class="gone">${Be("missing_mark")}</span>`:Z}</span
+            >
+          </button>
+        </li>`})}
+    </ul>`}};e([Se({attribute:!1})],Mi.prototype,"lines",void 0),e([Se()],Mi.prototype,"of",void 0),e([Se({type:Boolean,reflect:!0})],Mi.prototype,"large",void 0),e([Se({type:Boolean,reflect:!0})],Mi.prototype,"busy",void 0),Mi=e([Ve("efa-ingredients")],Mi);let Di=class extends ce{constructor(){super(),new pi(this,hi)}static{this.styles=[Re]}render(){const e=hi.recipe(this.ref);return e.recipe?j`<efa-ingredients large .lines=${e.recipe.ingredients} of=${Mt(hi.resolve(this.ref))} ?busy=${e.busy}></efa-ingredients>`:j``}};e([Se({attribute:!1})],Di.prototype,"ref",void 0),Di=e([Ve("efa-sheet-ingredients")],Di);let Fi=class extends ce{constructor(){super(...arguments),this.leave=()=>{}}static{this.styles=[Re,Ce,Ei]}render(){return j`<div class="stack">
+      <button class="btn primary block" @click=${()=>ui.closeSheet()}>${Be("leave_stay")}</button>
+      <button class="btn quiet danger block" @click=${()=>this.leave()}>${Be("leave_go")}</button>
+    </div>`}};e([Se({attribute:!1})],Fi.prototype,"leave",void 0),Fi=e([Ve("efa-sheet-leave")],Fi);const qi={source_error:"err_source",source_blocked:"err_blocked",not_found:"link_no_recipe",invalid_format:"link_invalid"},Ni=e=>qi[e.code]?Be(qi[e.code]):it(e,"link_keep_failed");let Li=class extends ce{constructor(){super(...arguments),this.busy=!1,this.error=""}static{this.styles=[Re,Ce,Ei,o`
+      .sec {
+        display: block;
+      }
+      .own {
+        margin-top: 22px;
+        border-bottom: 1px solid var(--ef-rule);
+      }
+      .own .txt {
+        text-align: left;
+      }
+      .own .t {
+        font-family: var(--ef-font);
+        font-stretch: 100%;
+        font-weight: 600;
+      }
+      
+      .own .meta {
+        font-weight: 400;
+      }
+      .own > .ic:last-child {
+        color: var(--ef-ink-2);
+      }
+    `]}firstUpdated(){setTimeout(()=>this.input?.focus(),0)}async fetch(e){if(e.preventDefault(),this.busy)return;const t=this.input.value.trim(),i=/^[a-z][a-z0-9+.-]*:/i.test(n=t)||!/^[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/.test(n)?n:`https://${n}`;var n;if(this.error=t?Tt(i)?"":Be("link_invalid"):Be("link_empty"),this.error)return void this.input.focus();this.busy=!0;const s=await hi.keepLink(i);this.busy=!1;const a=this.isConnected&&"link"===ui.sheet?.kind;if(!s.ok)return void(a?(this.error=Ni(s.failure),this.updateComplete.then(()=>this.input?.focus())):ui.fail(Ni(s.failure)));const o=hi.recipe(Rt(s.value.id)).recipe?.title??hi.cook(s.value.id)?.name??"";a&&(ui.closeSheet(),Bt.go({name:"rezept",ref:Rt(s.value.id)})),function(e,t){const i=e.created?e.tags.length?Be("link_saved",{tags:e.tags.join(", ")}):Be("link_saved_none"):Be("link_known"),n=e.created?fi(async()=>{const t=await hi.undoLink(e.key,e.id);t.ok?ui.say(Be("link_undone")):ui.fail(_i("link_undo_failed",t.failure))}):void 0;ui.say(i,n,void 0,mi(e.id,t))}(s.value,o)}render(){return j`<form novalidate @submit=${this.fetch}>
+      <label class="sec" for="link-url">${Be("link_sec")}</label>
+      <label class="input ${this.error?"bad":""}" for="link-url">
+        ${Ee("link")}
+        <input
+          id="link-url"
+          type="url"
+          inputmode="url"
+          placeholder=${Be("link_placeholder")}
+          aria-invalid=${this.error?"true":"false"}
+          aria-describedby=${this.error?"link-error":Z}
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          ?disabled=${this.busy}
+          @input=${()=>this.error=""}
+        />
+      </label>
+      ${this.error?j`<p class="error" id="link-error" role="alert">${Ee("x","s")}<span>${this.error}</span></p>`:Z}
+      <div class="stack">
+        <button class="btn primary block" type="submit" ?disabled=${this.busy}>${this.busy?Be("link_busy"):Be("link_go")}</button>
+        <p class="hint">${Be("link_hint")}</p>
+      </div>
+      <button
+        type="button"
+        class="act own"
+        ?disabled=${this.busy}
+        @click=${()=>{ui.closeSheet(),Bt.go({name:"neu"})}}
+      >
+        ${Ee("note")}
+        <span class="txt"><span class="t">${Be("write_own")}</span><span class="meta">${Be("write_own_hint")}</span></span>
+        ${Ee("right")}
+      </button>
+    </form>`}};var Ui;e([ze()],Li.prototype,"busy",void 0),e([ze()],Li.prototype,"error",void 0),e([Ae("input")],Li.prototype,"input",void 0),Li=e([Ve("efa-sheet-link")],Li);const Oi=120,Ii=e=>[...e].length;let Bi=class extends ce{static{Ui=this}constructor(){super(),this.date="",this.text=null,this.busy=!1,this.error="",new pi(this,hi)}static{this.styles=[Re,Ce,Ei,o`
+      .count {
+        text-align: right;
+        font-size: 14px;
+        color: var(--ef-ink-2);
+        margin-top: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+    `]}firstUpdated(){queueMicrotask(()=>this.input?.focus())}get had(){return hi.day(this.date).note}get open(){const e=ui.sheet;return this.isConnected&&"note"===e?.kind&&e.date===this.date}async write(e,t){if(this.busy)return;this.busy=!0,this.error="";const i=this.date,n=await hi.planNote(i,e);this.busy=!1,n.ok?(this.open&&ui.closeSheet(),Ui.told(i,e,t)):this.open?this.error=_i("note_failed",n.failure):ui.fail(_i("note_failed",n.failure),{label:Be("retry"),run:()=>Ui.send(i,e,t)})}static async send(e,t,i){const n=await hi.planNote(e,t);n.ok?Ui.told(e,t,i):ui.fail(_i("note_failed",n.failure),{label:Be("retry"),run:()=>Ui.send(e,t,i)})}static told(e,t,i){t?ui.say(Be("note_saved")):ui.say(Be("note_deleted"),{label:Be("undo"),run:async()=>{const t=await hi.planNote(e,i);t.ok?ui.say(Be("note_saved")):ui.fail(_i("note_failed",t.failure))}})}save(e){e.preventDefault();const t=this.had,i=(e=>e.replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]/g," ").replace(/\s+/g," ").trim())(this.text??t);i===t?ui.closeSheet():Ii(i)<=Oi&&this.write(i,t)}render(){const e=this.had,t=this.text??e;return j`<form @submit=${this.save}>
+      <label class="input ${this.error?"bad":""}">
+        <input
+          id="note-text"
+          type="text"
+          placeholder=${Be("note_placeholder")}
+          aria-label=${Be("note_word")}
+          aria-describedby=${this.error?"note-error":Z}
+          autocomplete="off"
+          enterkeyhint="done"
+          ?disabled=${this.busy}
+          .value=${t}
+          @input=${e=>{const t=e.target,i=[...t.value];i.length>Oi&&(t.value=i.slice(0,Oi).join("")),this.text=t.value,this.error=""}}
+        />
+      </label>
+      ${this.error?j`<p class="error" id="note-error" role="alert">${Ee("x","s")}<span>${this.error}</span></p>`:Z}
+      <p class="count">${Be("note_count",{n:Ii(t),max:Oi})}</p>
+      <div class="stack">
+        <button class="btn primary block" type="submit" ?disabled=${this.busy}>${this.busy?Be("saving"):Be("save")}</button>
+        ${e?j`<button class="btn quiet danger block" type="button" ?disabled=${this.busy} @click=${()=>this.write("",e)}>${Be("note_delete")}</button>`:Z}
+      </div>
+    </form>`}};e([Se()],Bi.prototype,"date",void 0),e([ze()],Bi.prototype,"text",void 0),e([ze()],Bi.prototype,"busy",void 0),e([ze()],Bi.prototype,"error",void 0),e([Ae("input")],Bi.prototype,"input",void 0),Bi=Ui=e([Ve("efa-sheet-note")],Bi);const Wi=(e,t,i)=>j`<div class="card msg" role="alert">
+    <h2 class="t2">${it(e,t)}</h2>
+    <button class="btn secondary" @click=${i}>${Be("retry")}</button>
+  </div>`,ji=()=>j`<span class="sr" role="status">${Be("loading")}</span>`,Hi=new Set;let Ki=!1;const Zi=new Set([..."und oder mit ohne in im auf an am aus von vom zu zum zur für dazu nach bei".split(" "),..."and or with without on of the to for from".split(" "),..."à la al alla e con &".split(" ")]);let Vi=class extends ce{constructor(){super(...arguments),this.text="",this.lines=2,this.reserve=!1,this.drop=!1,this.fitted="",this.units=[]}static{this.styles=o`
+    :host {
+      display: block;
+      position: relative;
+      overflow: hidden;
+      overflow-wrap: break-word;
+      max-height: calc(var(--n, 2) * 1lh);
+    }
+    :host([reserve]) {
+      min-height: calc(var(--n, 2) * 1lh);
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .last::after {
+      content: " …";
+      white-space: nowrap;
+    }
+    .last .p {
+      display: none;
+    }
+    [hidden] {
+      display: none;
+    }
+  `}connectedCallback(){super.connectedCallback(),(()=>{if(Ki||!document.fonts)return;Ki=!0;const e=()=>{for(const e of Hi)e.refit(!0)};document.fonts.addEventListener("loadingdone",e),document.fonts.ready.then(e)})(),Hi.add(this),this.observer=new ResizeObserver(()=>this.refit()),this.observer.observe(this)}disconnectedCallback(){super.disconnectedCallback(),Hi.delete(this),this.observer?.disconnect()}updated(){this.style.setProperty("--n",String(this.lines)),this.refit(!0)}refit(e=!1){const t=this.renderRoot.querySelector(".box"),i=this.clientWidth;if(!t||i<=0)return;const n=`${i}|${this.lines}|${this.text}`;if(!e&&n===this.fitted)return;this.fitted=n;const s=[...t.querySelectorAll(".w")],a=e=>(s.forEach((t,i)=>{t.hidden=i>=e,t.classList.toggle("last",e<s.length&&i===e-1)}),this.scrollHeight<=this.clientHeight+1);if(a(s.length))return;let o=1,r=s.length-1;for(;o<r;){const e=Math.ceil((o+r)/2);a(e)?o=e:r=e-1}for(;o>1&&Zi.has(this.units[o-1]?.core.toLowerCase()??"");)o-=1;o=Math.min(o,s.length),a(o)||(this.drop?a(0):s[o-1]?.classList.remove("last"))}render(){return this.units=(e=>{const t=[];return e.split(/\s+/).filter(Boolean).forEach((e,i)=>{(e.match(/[^-]+-*|-+/g)??[e]).forEach((e,n)=>{const s=/^(.+?)([-,;:]+)$/.exec(e);t.push({core:s?s[1]:e,tail:s?s[2]:"",space:i>0&&0===n})})}),t})(this.text),j`<span class="sr">${this.text}</span><span class="box" aria-hidden="true">${this.units.map(e=>j`${e.space?" ":""}<span class="w">${e.core}${e.tail?j`<span class="p">${e.tail}</span>`:""}</span>`)}</span>`}};e([Se()],Vi.prototype,"text",void 0),e([Se({type:Number})],Vi.prototype,"lines",void 0),e([Se({type:Boolean,reflect:!0})],Vi.prototype,"reserve",void 0),e([Se({type:Boolean})],Vi.prototype,"drop",void 0),Vi=e([Ve("efa-clamp")],Vi);let Gi=class extends ce{constructor(){super(...arguments),this.photo=null,this.ratio="4 / 3",this.label="",this.sizes="100vw",this.eager=!1,this.broken=!1}static{this.styles=[Re,o`
+      :host {
+        overflow: hidden;
+        background: var(--ef-ground-2);
+      }
+      .box {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        container-type: size;
+      }
+      .box.fill {
+        height: 100%;
+      }
+      img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .none {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: var(--ef-ground-2);
+        color: color-mix(in srgb, var(--ef-ink-2) 78%, var(--ef-ground-2));
+        font-family: var(--ef-font-narrow);
+        font-size: min(44cqw, 72cqh);
+        line-height: 1;
+        font-weight: 800;
+        font-stretch: 78%;
+      }
+    `]}willUpdate(e){e.has("photo")&&e.get("photo")?.small!==this.photo?.small&&(this.broken=!1)}render(){const e=this.broken?null:this.photo,t="fill"===this.ratio;return j`<div class="box ${t?"fill":""}" style="${t?"":`aspect-ratio:${this.ratio};`}${e?.color?`background:${e.color}`:""}">
+      ${e?j`<img
+            src=${e.small}
+            srcset=${e.large===e.small?Z:`${e.small} 480w, ${e.large} 1200w`}
+            sizes=${this.sizes}
+            alt=""
+            draggable="false"
+            loading=${this.eager?"eager":"lazy"}
+            decoding="async"
+            @error=${()=>this.broken=!0}
+          />`:j`<div class="none" aria-hidden="true"><span>${this.label.trim().charAt(0).toUpperCase()}</span></div>`}
+    </div>`}};e([Se({attribute:!1})],Gi.prototype,"photo",void 0),e([Se()],Gi.prototype,"ratio",void 0),e([Se()],Gi.prototype,"label",void 0),e([Se()],Gi.prototype,"sizes",void 0),e([Se({type:Boolean})],Gi.prototype,"eager",void 0),e([ze()],Gi.prototype,"broken",void 0),Gi=e([Ve("efa-photo")],Gi);let Yi=class extends ce{constructor(){super(),this.date="",this.q="",this.web=null,this.webFailure=null,this.limit=40,this.seq=0,this.timer=0,new pi(this,hi)}static{this.styles=[Re,Ce,Ei,o`
+      .ideas {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 148px;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scroll-padding-left: 20px;
+        margin: 0 -20px;
+        padding: 4px 20px 8px;
+        scrollbar-width: none;
+      }
+      .ideas::-webkit-scrollbar {
+        display: none;
+      }
+      .idea {
+        scroll-snap-align: start;
+        display: grid;
+        gap: 2px;
+        align-content: start;
+        min-width: 0;
+      }
+      .idea efa-photo {
+        margin-bottom: 8px;
+      }
+      .idea .t {
+        font-size: 16px;
+        hyphens: auto;
+        hyphenate-limit-chars: 16 5 5;
+        -webkit-hyphenate-limit-before: 5;
+        -webkit-hyphenate-limit-after: 5;
+      }
+      .ideas .skel {
+        aspect-ratio: 4 / 3.9;
+      }
+      .rows + .skel,
+      .skel.rowlike {
+        height: 60px;
+        margin: 9px 0;
+      }
+      .site {
+        margin-top: 10px;
+      }
+      .said {
+        display: grid;
+        gap: 10px;
+        justify-items: start;
+      }
+      .more {
+        margin-top: 8px;
+      }
+      .none {
+        margin-top: 20px;
+      }
+    `]}connectedCallback(){super.connectedCallback(),hi.wantCookbook(),hi.needIdeas(),hi.needSources()}disconnectedCallback(){super.disconnectedCallback(),window.clearTimeout(this.timer),this.seq+=1}onInput(e){this.q=e.target.value,this.limit=40,this.search(700)}search(e){this.web=null,this.webFailure=null,window.clearTimeout(this.timer);const t=++this.seq,i=this.q.trim();i.length<3||!hi.canSearch||(this.timer=window.setTimeout(async()=>{try{const e=await hi.api.search(i);if(t!==this.seq)return;hi.noteHits(e.hits??[]),this.web=e}catch(e){t===this.seq&&(this.webFailure=tt(e))}},e))}pick(e){ui.closeSheet(),vi(e,this.date)}row(e,t,i){const{title:n}=At(e.title),s=[_t(t),i].filter(Boolean).join(" · ");return j`<li>
+      <button class="row" @click=${()=>this.pick(e)}>
+        <efa-photo class="thumb" .photo=${e.photo} ratio="1 / 1" sizes="60px" label=${e.title}></efa-photo>
+        <span class="txt"><span class="t"><efa-clamp .lines=${2} .text=${n}></efa-clamp></span>${s?j`<span class="meta">${s}</span>`:Z}</span>
+        ${Ee("plus")}
+      </button>
+    </li>`}ownRow(e){return this.row({ref:Rt(e.id),title:e.name,photo:e.photo,servings:null},e.minutes,e.tags[0]??Be("cookbook"))}hitRow(e){const t=e.favorite?Be("cookbook"):hi.sourceName(e.source)||Et(e.url);return this.row({ref:Ct(e.key),title:e.title,photo:ti(e),servings:null,saved:e.favorite||void 0},e.total_time,t)}idea(e){const{title:t}=At(e.title);return j`<button class="idea" @click=${()=>this.pick({ref:e.ref,title:e.title,photo:e.photo,servings:e.servings})}>
+      <efa-photo .photo=${e.photo} ratio="4 / 3" sizes="148px" label=${e.title}></efa-photo>
+      <span class="t"><efa-clamp reserve .lines=${2} .text=${t}></efa-clamp></span>
+      <span class="meta">${_t(e.minutes)}</span>
+    </button>`}waitingRows(){return j`${ji()}
+      <div class="skel rowlike" aria-hidden="true"></div>
+      <div class="skel rowlike" aria-hidden="true"></div>`}cookbook(e){if(e.length)return j`<ul class="rows">${e.slice(0,this.limit).map(e=>this.ownRow(e))}</ul>
+        ${e.length>this.limit?j`<button class="btn quiet more" @click=${()=>this.limit+=40}>${Be("pick_more")}</button>`:Z}`;const t=hi.cookbookState;return"ready"===t?j`<p class="hint">${Be("pick_cookbook_empty")}</p>`:"error"===t?j`<div class="said" role="alert">
+        <p class="hint">${Be("pick_cookbook_failed")}</p>
+        <button class="btn secondary small" @click=${()=>hi.wantCookbook()}>${Be("retry")}</button>
+      </div>`:this.waitingRows()}fromWeb(e){if(!hi.canSearch)return j`<p class="hint">${Be("pick_no_sites")}</p>`;if(this.webFailure)return j`<div class="said" role="alert">
+        <p class="hint">${Be("pick_web_failed")}</p>
+        <button class="btn secondary small" @click=${()=>this.search(0)}>${Be("retry")}</button>
+      </div>`;if(this.q.trim().length<3)return j``;if(!this.web)return this.waitingRows();const t=new Set(e.map(e=>e.source).filter(Boolean)),i=(this.web.hits??[]).filter(e=>!t.has(e.url)),n=Si(this.web.errors??[],e=>hi.sourceName(e)),s=n?j`<p class="meta site">${n}</p>`:Z;return j`${i.length?j`<ul class="rows">${i.map(e=>this.hitRow(e))}</ul>`:n?Z:j`<p class="hint">${Be("pick_web_none")}</p>`}${s}`}ideas(){const e=hi.ideasState,t=hi.ideas.slice(0,5);return"ready"!==e||t.length?"error"===e?Z:j`<h3 class="sec">${Be("pick_ideas")}</h3>
+      ${"ready"===e?j`<div class="ideas">${t.map(e=>this.idea(e))}</div>`:j`${ji()}
+            <div class="ideas" aria-hidden="true">${Array.from({length:3},()=>j`<div class="skel"></div>`)}</div>`}`:Z}render(){const e=this.q.trim(),t=e?hi.find(e):hi.saved,i=e.length>=3||!hi.canSearch||this.webFailure;return j`
+      <label class="input">
+        ${Ee("search")}
+        <input
+          type="search"
+          id="pick-search"
+          placeholder=${Be("search")}
+          aria-label=${Be("search_label")}
+          enterkeyhint="search"
+          autocomplete="off"
+          .value=${this.q}
+          @input=${this.onInput}
+          @keydown=${e=>{"Enter"!==e.key||this.web||this.search(0)}}
+        />
+        ${this.q?j`<button
+              class="icon-btn"
+              aria-label=${Be("search_clear")}
+              @click=${()=>{this.q="",this.search(0)}}
+            >
+              ${Ee("x")}
+            </button>`:Z}
+      </label>
+      ${e?j`
+            ${t.length?j`<h3 class="sec">${Be("pick_in_cookbook")}</h3>${this.cookbook(t)}`:Z}
+            ${i?j`<h3 class="sec">${Be("pick_web")}</h3>${this.fromWeb(t.slice(0,this.limit))}`:t.length?Z:j`<p class="hint none">${Be("pick_none")}</p>`}
+          `:j`
+            ${this.ideas()}
+            <h3 class="sec">${Be("cookbook")}</h3>
+            ${this.cookbook(t)}
+          `}
+    `}};e([Se()],Yi.prototype,"date",void 0),e([ze()],Yi.prototype,"q",void 0),e([ze()],Yi.prototype,"web",void 0),e([ze()],Yi.prototype,"webFailure",void 0),e([ze()],Yi.prototype,"limit",void 0),Yi=e([Ve("efa-sheet-pick")],Yi);const Ji=new Set(["twice","not_on_list","already_sent"]),Qi=new Set(["picnic_cart_changed","picnic_maybe_no_undo","picnic_nothing_to_undo","not_found"]),Xi=e=>e.trim().replace(/\s+/g," ").toLocaleLowerCase(),en=e=>({label:Be("undo"),run:e});let tn=null;const nn=e=>(tn&&tn.locale===Ue()||(tn={locale:Ue(),format:new Intl.NumberFormat(Ue(),{style:"currency",currency:"EUR"})}),tn.format.format(e/100));class sn{constructor(){this.sending=null,this.result=null,this.undoing=!1,this.choice=new Map,this.wasSent=new Set,this.pieces=new Map,this.timers=new Map,this.smalls=new Map,this.rowFailures=new Map,this.listeners=new Set,this.watchers=0}subscribe(e){return this.listeners.add(e),()=>this.listeners.delete(e)}emit(){for(const e of this.listeners)e()}watch(){this.watchers+=1;let e=!0;return()=>{e&&(e=!1,this.watchers-=1,this.watchers>0||(this.flushPieces(),this.result=null,this.rowFailures.clear()))}}see(e){if(e)for(const t of e.items)null!==t.sent_at&&this.wasSent.add(t.item_id)}amountOf(e){const t=this.pieces.get(Xi(e.name))??e.amount;return e.product&&t<1&&this.smallOf(e)<1?1:t}smallOf(e){return e.small?Math.max(0,this.smalls.get(Xi(e.name))??e.small_amount??0):0}sendable(e){return!!e.product&&!e.skip&&null===e.sent_at&&this.amountOf(e)+this.smallOf(e)>=1}picked(e){return!!this.sendable(e)&&(this.choice.get(e.item_id)??("picnic"===e.buyer&&!e.cart_hint&&!this.wasSent.has(e.item_id)))}setPicked(e,t){this.sending||(this.choice.set(e.item_id,t),this.emit())}failureOf(e){return this.rowFailures.get(e)??null}totals(e){const t={entries:0,products:0,cents:0,unpriced:0};for(const i of e){if(!this.picked(i))continue;t.entries+=1;const e=[[i.product,this.amountOf(i)],[i.small,this.smallOf(i)]];for(const[i,n]of e)!i||n<1||(t.products+=1,null===i.price?t.unpriced+=1:t.cents+=i.price*n)}return t}setAmount(e,t){if(!e.product||this.sending)return;const i=Xi(e.name),n=this.smallOf(e)>=1?0:1,s=Math.min(20,Math.max(n,Math.round(t)));e.small&&!this.smalls.has(i)&&this.smalls.set(i,this.smallOf(e)),this.pieces.set(i,s),window.clearTimeout(this.timers.get(i)),this.timers.set(i,window.setTimeout(()=>this.savePieces(e.name),700)),this.emit()}savePieces(e){const t=Xi(e);window.clearTimeout(this.timers.get(t)),this.timers.delete(t);const i=this.pieces.get(t),n=hi.shop?.items.find(e=>Xi(e.name)===t)?.product;void 0===i||!n||i<1||(this.pieces.delete(t),hi.shopRun(e=>{for(const n of e.items)Xi(n.name)===t&&null===n.sent_at&&(n.amount=i)},()=>hi.api.picnicMap(e,n,i)).then(e=>{e.ok||ui.fail(_i("picnic_amount_failed",e.failure))}),this.emit())}flushPieces(){for(const e of[...this.timers.keys()]){const t=hi.shop?.items.find(t=>Xi(t.name)===e)?.name;t?this.savePieces(t):(window.clearTimeout(this.timers.get(e)),this.timers.delete(e))}}setSmallAmount(e,t){if(!e.small||null!==e.sent_at||this.sending)return;const i=this.amountOf(e)>=1?0:1;this.smalls.set(Xi(e.name),Math.min(20,Math.max(i,Math.round(t)))),this.emit()}keptAmount(e){const t=this.amountOf(e);return!(t>=1)||e.rest||e.small&&this.smallOf(e)>=1?void 0:t}forgetLocal(e){const t=Xi(e);window.clearTimeout(this.timers.get(t)),this.timers.delete(t),this.pieces.delete(t),this.smalls.delete(t)}async map(e,t,i,n=!1){const s=Xi(e.name),a={product:e.product,amount:this.keptAmount(e)};this.forgetLocal(e.name),this.rowFailures.delete(e.item_id);const o=await hi.shopRun(e=>{for(const n of e.items)Xi(n.name)===s&&null===n.sent_at&&(n.product={...t},n.amount=i??1,n.rest=null)},()=>hi.api.picnicMap(e.name,t,i));if(!o.ok)return void ui.fail(_i("picnic_map_failed",o.failure));if(this.choice.delete(e.item_id),n)return;const r={...e,product:t};ui.say(Be("picnic_mapped",{name:e.name}),en(()=>a.product?this.map(r,a.product,a.amount,!0):this.unmap(r,!0)))}async unmap(e,t=!1){const i=Xi(e.name),n={product:e.product,amount:this.keptAmount(e),small:e.small};if(!n.product)return;this.forgetLocal(e.name),this.rowFailures.delete(e.item_id);const s=await hi.shopRun(e=>{for(const t of e.items)Xi(t.name)===i&&null===t.sent_at&&(t.product=null,t.small=null,t.small_amount=0,t.rest=null,t.amount=1)},()=>hi.api.picnicUnmap(e.name));if(!s.ok)return void ui.fail(_i("picnic_forget_failed",s.failure));if(t)return;const a=n.product;ui.say(Be("picnic_forgot",{name:e.name}),en(async()=>{const t={...e,product:null,small:null};await this.map(t,a,n.amount,!0),n.small&&await this.mapSmall({...t,product:a},n.small,!0)}))}async mapSmall(e,t,i=!1){const n=Xi(e.name),s=this.amountOf(e)<1;this.smalls.delete(n),!t&&s&&this.pieces.delete(n),this.rowFailures.delete(e.item_id);const a=await hi.shopRun(e=>{for(const i of e.items)Xi(i.name)===n&&null===i.sent_at&&(i.small=t?{...t}:null,t||(i.small_amount=0,i.amount<1&&(i.amount=1)))},()=>hi.api.picnicMapSmall(e.name,t));a.ok?i||ui.say(Be(t?"picnic_small_mapped":"picnic_small_removed",{name:e.name})):ui.fail(_i(t?"picnic_small_failed":"picnic_small_remove_failed",a.failure))}async skip(e,t,i=!1){const n=Xi(e.name);this.rowFailures.delete(e.item_id);const s=await hi.shopRun(e=>{for(const i of e.items)Xi(i.name)===n&&(i.skip=t,i.buyer=t?"self":e.groups.find(e=>e.key===i.group)?.buyer??"self")},()=>hi.api.picnicSkip(e.name,t));s.ok?i||ui.say(Be(t?"picnic_skipped":"picnic_unskipped",{name:e.name}),en(()=>this.skip({...e,skip:t},!t,!0))):ui.fail(_i("picnic_skip_failed",s.failure))}async send(){const e=hi.shop;if(this.sending||this.undoing||!e||!e.picnic.available)return;const t=e.items.filter(e=>this.picked(e)).map(e=>{const t=this.smallOf(e),i={item_id:e.item_id,product_id:e.product.id,amount:this.amountOf(e),...t?{small_amount:t}:{}};return{name:e.name,entry:i}});if(!t.length)return;this.sending={done:0,total:t.length},this.result=null,this.rowFailures.clear(),this.emit(),this.flushPieces();const i=[],n=[];let s=null,a=!1,o=0;for(let e=0;e<t.length;e+=60){const r=t.slice(e,e+60);if(s||a){if(o+=r.length,a)for(const e of r)n.push({item_id:e.entry.item_id,code:"not_tried",message:""});continue}const l=await hi.shopRun(null,()=>hi.api.picnicSend(r.map(e=>e.entry)),e=>t=>sn.mark(t,e));l.ok?(i.push(...l.value.sent??[]),n.push(...l.value.failed??[]),(l.value.failed??[]).some(e=>!e.code||!Ji.has(e.code))&&(a=!0)):(s=l.failure,o+=r.length),this.sending={done:Math.min(t.length,e+r.length),total:t.length},this.emit()}const r=new Set(i.map(e=>e.item_id)),l=new Set(n.filter(e=>"maybe_sent"===e.code).map(e=>e.item_id)),c=n.filter(e=>r.has(e.item_id)&&!l.has(e.item_id)),d=n.filter(e=>!r.has(e.item_id)&&!l.has(e.item_id));for(const e of[...r,...l]){this.choice.delete(e),this.wasSent.add(e);const i=t.find(t=>t.entry.item_id===e)?.name;i&&this.forgetLocal(i)}for(const e of d)this.rowFailures.set(e.item_id,{code:`picnic_${e.code||"error"}`}),this.wasSent.delete(e.item_id);const h=i.filter(e=>!l.has(e.item_id)),p={kind:!h.length||n.length||s?h.length||l.size?"partial":"failed":"done",total:t.length,sent:h.map(e=>e.item_id),whole:h.length-c.length,products:h.reduce((e,t)=>e+(t.amount>=1?1:0)+((t.small_amount??0)>=1?1:0),0),maybe:l.size,smallFailed:c.length,other:d.filter(e=>"not_tried"!==e.code).length,stopped:n.some(e=>"not_tried"===e.code)||!!s&&o>0&&h.length+l.size>0,why:s?it(s,"picnic_send_failed"):""};if("failed"===p.kind&&!s){const e=d.find(e=>"not_tried"!==e.code)??d[0];p.why=e?it({code:`picnic_${e.code||"error"}`},"picnic_send_failed"):Be("picnic_send_failed")}this.sending=null,!s&&i.length+n.length<t.length&&hi.loadShop(!1),this.watchers>0?this.result=p:this.tellAway(p),this.emit()}static mark(e,t){const i=(new Date).toISOString(),n=new Set((t.failed??[]).filter(e=>"maybe_sent"===e.code).map(e=>e.item_id)),s=new Map((t.sent??[]).map(e=>[e.item_id,e]));for(const t of e.items){const e=s.get(t.item_id);(e||n.has(t.item_id))&&(t.sent_at=i,t.sent_uncertain=n.has(t.item_id),t.cart_hint=null,e&&(t.amount=e.amount,t.small_amount=e.small_amount??0))}}tellAway(e){"done"===e.kind?ui.say(`${We("picnic_done",e.products)}.`):"partial"===e.kind?ui.fail(Be(e.other||e.smallFailed||e.why?"picnic_partial_lead":"picnic_partial_lead_maybe")):ui.fail(`${Be("picnic_failed_title")} ${e.why}`)}async undoAll(){const e=this.result;if(!e||this.undoing||this.sending||!e.sent.length)return;this.undoing=!0,this.emit();let t=0,i=0,n=!1;const s=[],a=[];for(const o of e.sent){const e=hi.shop?.items.find(e=>e.item_id===o);if(!e||!Zt(e))continue;if(n){i+=1,a.push(o);continue}const r=hi.picnicUndo(e,!0),l=r?await r:null;if(l?.ok){t+=1,this.choice.set(o,!1);continue}const c=l?l.failure:{code:"picnic_busy"};s.push({name:e.name,text:it(c,"shop_cart_undo_failed")}),Qi.has(c.code)||(n=!0,a.push(o))}this.undoing=!1,s.length||i?this.result===e&&(this.result={...e,sent:a,undo:{back:t,total:t+s.length+i,kept:s,untried:i}}):(this.result=null,ui.say(Be("picnic_undo_all_done"))),this.emit()}}const an=new sn,on=(e,t)=>[e.unit_quantity??"",t>1&&null!==e.price?Be("picnic_each",{price:nn(e.price)}):""].filter(Boolean).join(" · "),rn=e=>hi.shop?.items.find(t=>t.item_id===e),ln=e=>"de"===Le()?e.replace(/(\d)\.(\d)/g,"$1,$2"):e,cn=e=>[e.unit_quantity??"",null===e.price?"":nn(e.price)].filter(Boolean).join(" · ");let dn=class extends ce{constructor(){super(),this.item=0,this.small=!1,this.typed=null,this.phase="idle",this.hits=[],this.failure=null,this.seq=0,new pi(this,hi)}static{this.styles=[Re,Ce,Ei,o`
+      .sec:first-child {
+        margin-top: 2px;
+      }
+      
+      .kept {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
+        padding: 8px 0;
+        border-top: 1px solid var(--ef-rule);
+        border-bottom: 1px solid var(--ef-rule);
+      }
+      .kept .btn {
+        flex: none;
+        margin-right: -12px;
+      }
+      .pn {
+        font-size: 17px;
+        line-height: 1.3;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .meta {
+        font-variant-numeric: tabular-nums;
+      }
+      form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 22px;
+      }
+      form:first-child {
+        margin-top: 4px;
+      }
+      label.cap {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .find {
+        display: flex;
+        gap: 10px;
+        align-items: stretch;
+      }
+      .find .input {
+        flex: 1;
+        min-width: 0;
+      }
+      .find .btn {
+        flex: none;
+      }
+      .btn[aria-disabled="true"] {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .input.off {
+        opacity: 0.4;
+      }
+      .note {
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--ef-ink-2);
+      }
+      .error {
+        margin-top: 0;
+      }
+      
+      .hits {
+        margin-top: 14px;
+      }
+      .hit {
+        width: 100%;
+        min-height: 64px;
+        padding: 9px 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        transition: background-color 0.15s;
+      }
+      @media (hover: hover) {
+        .hit:hover {
+          background: var(--ef-card-2);
+        }
+      }
+      .hit .price {
+        flex: none;
+        font-size: 16px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .mark {
+        color: var(--ef-ink);
+        font-weight: 650;
+      }
+      .wait {
+        margin-top: 14px;
+      }
+      .skel {
+        height: 22px;
+        margin: 20px 0;
+        background: var(--ef-card-2);
+      }
+      .skel:nth-child(2n) {
+        width: 72%;
+      }
+      .acts {
+        margin-top: 22px;
+        border-bottom: 1px solid var(--ef-rule);
+      }
+      .rest {
+        margin: 0 0 12px;
+      }
+    `]}willUpdate(e){(e.has("small")||e.has("item"))&&(this.seq+=1,this.typed=null,this.phase="idle",this.hits=[],this.failure=null)}updated(e){const t=rn(this.item);if(!t||Zt(t)||t.sent_uncertain||this.small&&!t.product)ui.closeSheet();else if(e.has("small")&&void 0!==e.get("small")){const e=this.renderRoot.querySelector("#picnic-query");(e&&!e.disabled?e:this.renderRoot.querySelector("button:not([disabled])"))?.focus()}}queryOf(e){return this.typed??e.name.slice(0,60)}async search(e){e.preventDefault();const t=rn(this.item);if(!t||!hi.shop?.picnic.search||"loading"===this.phase)return;const i=this.queryOf(t).replace(/\s+/g," ").trim().slice(0,60);if(!i)return;const n=++this.seq;this.phase="loading",this.failure=null;const s=this.small?(t.rest??"").trim().slice(0,30):"",a=this.small?(t.product?.unit_quantity??"").trim().slice(0,30):"";try{const e=await hi.api.picnicSearch(i,s||null,a||null);if(n!==this.seq)return;this.hits=this.small?[...e.filter(e=>e.fits_rest),...e.filter(e=>!e.fits_rest)]:e,this.phase="done"}catch(e){if(n!==this.seq)return;this.failure=tt(e),this.phase="error"}}choose(e,t){const i={id:t.id,name:t.name,unit_quantity:t.unit_quantity??null,price:t.price??null};ui.closeSheet(),this.small?an.mapSmall(e,i):an.map(e,i)}kept(e,t,i,n){return j`<div class="kept">
+      <span class="txt"><span class="pn">${e.name}</span>${cn(e)?j`<span class="meta">${cn(e)}</span>`:Z}</span>
+      <button class="btn quiet small" aria-label=${t} @click=${n}>${i}</button>
+    </div>`}render(){const e=rn(this.item),t=hi.shop;if(!e||!t)return j``;const i=t.picnic.available&&t.picnic.search,n=this.queryOf(e),s=this.small?e.small:e.product,a=e=>()=>{ui.closeSheet(),e()},o=i?"error"===this.phase?j`<p class="error" id="picnic-query-hint" role="alert">${Ee("x","s")}<span>${it(this.failure,"picnic_search_failed")}</span></p>`:"done"!==this.phase||this.hits.length?"idle"===this.phase?j`<p class="note" id="picnic-query-hint">${this.small&&e.rest?Be("picnic_small_hint",{rest:ln(e.rest)}):Be("picnic_search_hint")}</p>`:Z:j`<p class="note" id="picnic-query-hint" role="status">${Be("picnic_search_none")}</p>`:j`<p class="note" id="picnic-query-hint">${Be(t.picnic.available?"picnic_no_search":"picnic_off_hint")}</p>`;return j`
+      ${s?j`<h3 class="sec">${Be("picnic_remembered")}</h3>
+            ${this.small?this.kept(s,Be("picnic_small_remove_for",{name:e.name}),Be("picnic_small_remove"),a(()=>{an.mapSmall(e,null)})):this.kept(s,Be("picnic_forget_for",{name:e.name}),Be("picnic_forget"),a(()=>{an.unmap(e)}))}`:Z}
+      <form @submit=${e=>this.search(e)}>
+        <label class="cap" for="picnic-query">${Be("picnic_search_label")}</label>
+        <div class="find">
+          <span class="input ${i?"":"off"}">
+            ${Ee("search")}
+            <input
+              id="picnic-query"
+              type="text"
+              inputmode="search"
+              enterkeyhint="search"
+              autocomplete="off"
+              maxlength=${60}
+              .value=${n}
+              ?disabled=${!i}
+              aria-describedby="picnic-query-hint"
+              @input=${e=>{this.typed=e.target.value}}
+            />
+          </span>
+          <!-- While a search runs the button stays in place for the keyboard (aria-disabled): a disabled button would drop the focus out of the sheet. -->
+          <button class="btn primary" type="submit" ?disabled=${!i||!n.trim()} aria-disabled=${"loading"===this.phase?"true":"false"}>${"loading"===this.phase?Be("picnic_searching"):Be("picnic_search")}</button>
+        </div>
+        ${o}
+      </form>
+      ${"loading"===this.phase?j`<div class="wait" aria-busy="true">
+            ${ji()}
+            <div aria-hidden="true">${Array.from({length:3},()=>j`<div class="skel"></div>`)}</div>
+          </div>`:Z}
+      ${"done"===this.phase&&this.hits.length?j`<ul class="rows hits" aria-label=${Be("picnic_hits_label")}>
+            ${this.hits.map(t=>{const i=s?.id===t.id,n=t.unit_quantity??"",a=i?Be("picnic_current"):t.fits_rest?Be("picnic_fits_rest"):"";return j`<li>
+                <button class="hit" @click=${()=>this.choose(e,t)}>
+                  <span class="txt">
+                    <span class="pn">${t.name}</span>
+                    ${n||a?j`<span class="meta">${n}${n&&a?" · ":""}${a?j`<span class="mark">${a}</span>`:Z}</span>`:Z}
+                  </span>
+                  <span class="price">${null===t.price||void 0===t.price?Be("picnic_no_price"):nn(t.price)}</span>
+                </button>
+              </li>`})}
+          </ul>`:Z}
+      ${this.small?Z:j`<div class="acts">
+            ${e.product&&(e.small||e.rest)?j`<button class="act" @click=${()=>ui.openSheet({kind:"picnic-product",id:e.item_id,small:!0})}>
+                  ${Ee("basket")}
+                  <span class="grow">${e.small?Be("picnic_small_tag"):Be("picnic_small_search")}</span>
+                  <span class="meta">${e.small?e.small.name:e.rest?Be("picnic_small_rest",{rest:ln(e.rest)}):""}</span>
+                </button>`:Z}
+            <button class="act" @click=${a(()=>{an.skip(e,!0)})}>${Ee("hide")} ${Be("picnic_never")}</button>
+          </div>`}
+    `}};e([Se({type:Number})],dn.prototype,"item",void 0),e([Se({type:Boolean})],dn.prototype,"small",void 0),e([ze()],dn.prototype,"typed",void 0),e([ze()],dn.prototype,"phase",void 0),e([ze()],dn.prototype,"hits",void 0),e([ze()],dn.prototype,"failure",void 0),dn=e([Ve("efa-sheet-picnic-product")],dn);let hn=class extends ce{constructor(){super(),this.gone=!1,new pi(this,hi,an)}static{this.styles=[Re,Ce,Ei,o`
+      dl {
+        margin: 2px 0 16px;
+      }
+      dl div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 46px;
+        padding: 11px 0;
+        border-top: 1px solid var(--ef-rule);
+        font-size: 17px;
+      }
+      dl div:last-child {
+        border-bottom: 1px solid var(--ef-rule);
+      }
+      dt {
+        font-weight: 600;
+      }
+      dd {
+        margin: 0;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+    `]}updated(){const e=hi.shop;e&&!an.sending&&an.totals(e.items).entries||ui.closeSheet()}send(){this.gone||(this.gone=!0,ui.closeSheet(),an.send())}render(){const e=hi.shop;if(!e)return j``;const t=an.totals(e.items);return j`
+      <dl>
+        <div><dt>${Be("picnic_confirm_products")}</dt><dd>${t.products}</dd></div>
+        <div><dt>${Be("picnic_confirm_sum")}</dt><dd>${(e=>{const t=Be("picnic_about",{sum:nn(e.cents)});return e.unpriced?`${t} (${We("picnic_unpriced",e.unpriced)})`:t})(t)}</dd></div>
+      </dl>
+      <p class="hint">${Be("picnic_never_order")}</p>
+      <div class="stack">
+        <button class="btn primary block" @click=${()=>this.send()}>${Be("picnic_confirm_go")}</button>
+        <button class="btn quiet block" @click=${()=>ui.closeSheet()}>${Be("cancel")}</button>
+      </div>
+    `}};hn=e([Ve("efa-sheet-picnic-send")],hn);let pn=class extends ce{constructor(){super(),this.from=null,this.servings=0,this.other="",this.wrong="",new pi(this,hi)}static{this.styles=[Re,Ce,Ei,o`
+      .days {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      
+      .day {
+        min-height: 64px;
+        min-width: 0;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 2px solid var(--ef-ink);
+        display: grid;
+        gap: 2px;
+        align-content: center;
+        transition: background-color 0.15s;
+      }
+      .day.free {
+        border-style: dashed;
+        border-color: var(--ef-ink-2);
+      }
+      .day.now {
+        border-color: var(--ef-red);
+      }
+      @media (hover: hover) {
+        .day:hover:not([disabled]) {
+          background: var(--ef-card-2);
+        }
+      }
+      .day[disabled] {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .dn {
+        font-family: var(--ef-font-narrow);
+        font-size: 17px;
+        line-height: 1.2;
+        font-weight: 700;
+        font-stretch: 85%;
+      }
+      .dn span {
+        font-family: var(--ef-font);
+        font-weight: 450;
+        font-stretch: 100%;
+        color: var(--ef-ink-2);
+      }
+      .what {
+        font-size: 14px;
+        line-height: 1.3;
+        color: var(--ef-ink-2);
+      }
+      
+      .date {
+        display: flex;
+        gap: 8px;
+      }
+      .date .input {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+      }
+      .date input {
+        min-width: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      
+      .date .input .ic {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        margin-top: -12px;
+        pointer-events: none;
+      }
+      .date .input input {
+        position: relative;
+        align-self: stretch;
+        height: auto;
+        margin-left: -14px;
+        padding-left: 48px;
+      }
+      .date input::-webkit-calendar-picker-indicator {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 48px;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .date .btn {
+        min-height: 52px;
+      }
+    `]}updated(){this.wrong&&this.renderRoot.querySelector(".error")?.scrollIntoView({block:"nearest"})}choose(e){const t=this.from;if(t){const i=hi.entry(t);return ui.closeSheet(),void(i&&ki(i,t.date,e))}ui.closeSheet(),vi(this.dish,e,this.servings||null)}submit(e){e.preventDefault();const t=this.other;(e=>{const t=/^(\d{4})-(\d{2})-(\d{2})$/.exec(e);return!!t&&Number(t[1])>=2e3&&Number(t[1])<=2100&&st(at(e))===e})(t)?t===this.from?.date||this.from&&hi.entry({id:this.from.id,date:t})?this.wrong="same":this.choose(t):this.wrong="invalid"}day(e,t){const i=hi.day(e),n=hi.today,s=null!==t&&i.entries.some(e=>e.id===t),a=this.from?.date===e,o=!i.entries.length&&!i.note,r=a?Be("here_now"):s?Be("planned_lc"):i.entries.length?j`<efa-clamp .lines=${1} .text=${Pt(i.entries[0].name)}></efa-clamp>`:i.note?j`<efa-clamp .lines=${1} .text=${i.note}></efa-clamp>`:Be("free_lc");return j`<button class="day ${o?"free":""} ${e===n?"now":""}" ?disabled=${s||a} @click=${()=>this.choose(e)}>
+      <span class="dn">${e===n?Be("today"):pt(e)} <span>${ut(e)}</span></span>
+      <span class="what">${r}</span>
+    </button>`}render(){const e=hi.resolve(this.dish.ref),t="own"===e.kind?e.id:null,i=hi.today,n=hi.thisMonday,s=lt(n).filter(e=>e>=i),a=lt(ot(n,7)),o=this.dish.servings??(null!==t?vt(hi.cook(t)?.yields,hi.defaultServings):null);return j`
+      ${this.from||null===o?Z:j`<div class="line">
+            <span>${Be("servings_label")}</span>
+            <efa-stepper .value=${this.servings||o} .min=${1} .max=${99} @change=${e=>this.servings=e.detail}></efa-stepper>
+          </div>`}
+      <h3 class="sec">${Be("week_this")}</h3>
+      <div class="days">${s.map(e=>this.day(e,t))}</div>
+      <h3 class="sec">${Be("next_week")}</h3>
+      <div class="days">${a.map(e=>this.day(e,t))}</div>
+      ${this.from?j`<h3 class="sec">${Be("other_date")}</h3>
+            <form class="date" novalidate @submit=${this.submit}>
+              <label class="input ${this.wrong?"bad":""}">
+                ${Ee("calendar")}
+                <input
+                  id="move-date"
+                  type="date"
+                  min="2000-01-01"
+                  max="2100-12-31"
+                  aria-label=${Be("date_label")}
+                  aria-invalid=${this.wrong?"true":"false"}
+                  aria-describedby=${this.wrong?"move-date-error":Z}
+                  .value=${this.other}
+                  @input=${e=>{this.other=e.target.value,this.wrong=""}}
+                />
+              </label>
+              <button class="btn secondary" type="submit">${Be("move_go")}</button>
+            </form>
+            ${this.wrong?j`<p class="error" id="move-date-error" role="alert">${Ee("x","s")}<span>${Be("same"===this.wrong?"date_same":"date_invalid")}</span></p>`:Z}`:Z}
+    `}};e([Se({attribute:!1})],pn.prototype,"dish",void 0),e([Se({attribute:!1})],pn.prototype,"from",void 0),e([ze()],pn.prototype,"servings",void 0),e([ze()],pn.prototype,"other",void 0),e([ze()],pn.prototype,"wrong",void 0),pn=e([Ve("efa-sheet-plan")],pn);let un=class extends ce{constructor(){super(),this.recipe=0,this.heading="",new pi(this,hi)}static{this.styles=[Re,Ce,Ei]}render(){const e=this.recipe,t=hi.isSaved(Rt(e));return j`
+      <button
+        class="act"
+        @click=${()=>{ui.closeSheet(),Bt.go({name:"aendern",id:e})}}
+      >
+        ${Ee("note")} ${Be("menu_edit")}
+      </button>
+      <button class="act" @click=${()=>ui.openSheet({kind:"tags",id:e,title:this.heading})}>${Ee("tag")} ${Be("menu_tags")}</button>
+      <button
+        class="act"
+        @click=${()=>{ui.closeSheet(),function(e,t){const i=hi.setSaved(Rt(e),!t);ui.say(Be(t?"hidden_done":"saved"),fi(async()=>{if(!(await i).ok)return;const n=await hi.setSaved(Rt(e),t);n.ok||ui.fail(_i(t?"save_failed":"hide_failed",n.failure))})),i.then(e=>{e.ok||ui.fail(_i(t?"hide_failed":"save_failed",e.failure))})}(e,t)}}
+      >
+        ${Ee(t?"hide":"heart")} ${Be(t?"menu_hide":"menu_unhide")}
+      </button>
+    `}};e([Se({type:Number})],un.prototype,"recipe",void 0),e([Se()],un.prototype,"heading",void 0),un=e([Ve("efa-sheet-recipe")],un);const fn=e=>({label:Be("undo"),run:e}),gn=e=>{const t=e.where?.current??"";return t?Be("shop_entry_changed",{current:t}):Be("shop_entry_changed_none")};async function mn(e,t){const i=await hi.shopUndo(e,t);i.ok||ui.fail("entry_changed"===i.failure.code?gn(i.failure):_i("shop_undo_failed",i.failure))}async function _n(e,t,i){const n=await hi.shopAdd(e,t);if(n.ok){const e=n.value;ui.say((e=>{const t=e.parsed.name||e.item.name,i=e.parsed.description,n=e.item.description;switch(e.status){case"merged":return Be("shop_merged",{name:e.item.name,amount:i,total:n});case"set":return Be("shop_set",{name:e.item.name,total:n});case"exists":return Be("shop_exists",{name:e.item.name});default:return i?Be("shop_added_amount",{name:t,amount:i}):Be("shop_added",{name:t})}})(e),e.undo_token?fn(()=>mn(e.undo_token,e.item.item_id)):void 0)}else"invalid_text"!==n.failure.code&&ui.fail(_i("shop_add_failed",n.failure),(s=i,{label:Be("retry"),run:s}));var s;return n}function bn(e){const t=hi.shopCheck(e);t&&t.then(t=>{t.ok?ui.say(Be("shop_checked",{name:e.name}),fn(()=>vn(e))):ui.fail(yn("shop_check_failed",t.failure,e.name))})}const vn=e=>{const t=hi.shop?.done.find(t=>t.item_id===e.item_id);kn(t??{item_id:e.item_id,name:e.name,description:e.description,department:e.department,at:""},!0)};function kn(e,t=!1){const i=hi.shopUncheck(e);i&&i.then(i=>{i.ok?t||ui.say(Be("shop_unchecked",{name:e.name})):ui.fail(yn("shop_uncheck_failed",i.failure,e.name))})}const yn=(e,t,i)=>{const n=_i(e,t);return n===Be(e)?Be(e,{name:i}):n};function wn(e,t,i=!1){const n=e.department;if(t===n)return;const s=Vt(hi.shop?.departments.find(e=>e.key===t)?.name??t);hi.setDepartment(e,t).then(a=>{a.ok?i||ui.say(Be("shop_department_now",{name:e.name,dept:s}),fn(()=>wn({...e,department:t},n,!0))):ui.fail(_i("shop_department_failed",a.failure))})}function xn(e){const t=hi.picnicUndo(e,!1);t&&t.then(t=>{t.ok?ui.say(Be("shop_not_in_cart_done",{name:e.name})):ui.fail(_i("shop_cart_undo_failed",t.failure))})}const $n=e=>hi.shop?.items.find(t=>t.item_id===e);let Sn=class extends ce{constructor(){super(),this.item=0,this.typed=null,this.saving=!1,this.said="",new pi(this,hi)}static{this.styles=[Re,Ce,Ei,o`
+      form {
+        display: grid;
+        gap: 10px;
+        margin-top: 4px;
+      }
+      label.cap {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .amount {
+        display: flex;
+        gap: 10px;
+        align-items: stretch;
+      }
+      .amount .input {
+        flex: 1;
+        min-width: 0;
+      }
+      .amount .btn {
+        flex: none;
+      }
+      .note {
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--ef-ink-2);
+      }
+      .error {
+        margin-top: 0;
+      }
+      .acts {
+        margin-top: 18px;
+      }
+      .maybe {
+        margin-top: 18px;
+        font-size: 15px;
+        line-height: 1.45;
+        color: var(--ef-ink-2);
+      }
+    `]}updated(){const e=$n(this.item);e&&!Zt(e)||ui.closeSheet()}async save(e){e.preventDefault();const t=$n(this.item);if(!t||this.saving)return;const i=(this.typed??t.description).replace(/\s+/g," ").trim();if([...i].length>60)return void(this.said=Be("shop_invalid_amount"));if(i===t.description)return void ui.closeSheet();this.saving=!0,this.said="";const n=await async function(e,t){const i=hi.shopUpdate(e,t);if(!i)return null;const n=await i;if(n.ok){const e=n.value;if(e.undo_token){const t=e.undo_token,i=e.item.description?Be("shop_set",{name:e.item.name,total:e.item.description}):Be("shop_set_none",{name:e.item.name});ui.say(i,fn(()=>mn(t,e.item.item_id)))}else ui.say(Be("shop_amount_same"));return null}return"entry_changed"===n.failure.code?gn(n.failure):"invalid_text"===n.failure.code?Be("shop_invalid_amount"):_i("shop_update_failed",n.failure)}(t,i);this.saving=!1,null===n?ui.closeSheet():(this.said=n,this.updateComplete.then(()=>this.renderRoot.querySelector("#shop-amount")?.focus()))}render(){const e=$n(this.item);if(!e)return j``;const t=this.typed??e.description,i=hi.shop?.departments.find(t=>t.key===e.department);return j`
+      <form @submit=${e=>this.save(e)}>
+        <label class="cap" for="shop-amount">${Be("shop_amount_label")}</label>
+        <div class="amount">
+          <span class="input ${this.said?"bad":""}">
+            <input
+              id="shop-amount"
+              type="text"
+              inputmode="text"
+              enterkeyhint="done"
+              autocomplete="off"
+              .value=${t}
+              aria-invalid=${this.said?"true":"false"}
+              aria-describedby=${this.said?"shop-amount-error":"shop-amount-hint"}
+              @input=${e=>{this.typed=e.target.value,this.said=""}}
+            />
+          </span>
+          <button class="btn primary" type="submit" ?disabled=${this.saving}>${this.saving?Be("saving"):Be("save")}</button>
+        </div>
+        ${this.said?j`<p class="error" id="shop-amount-error" role="alert">${Ee("x","s")}<span>${this.said}</span></p>`:j`<p class="note" id="shop-amount-hint">${Be("shop_amount_hint")}</p>`}
+      </form>
+      <div class="acts">
+        <button class="act" @click=${()=>ui.openSheet({kind:"shop-aisle",id:e.item_id})}>
+          ${Ee("aisle")} <span class="grow">${Be("shop_department")}</span> <span class="meta">${i?Vt(i.name):""}</span>
+        </button>
+        ${e.sent_uncertain?j`<button
+              class="act"
+              @click=${()=>{ui.closeSheet(),xn(e)}}
+            >
+              ${Ee("basket")} ${Be("shop_not_in_cart")}
+            </button>`:Z}
+        <button
+          class="act danger"
+          @click=${()=>{ui.closeSheet(),function(e){const t=hi.shopRemove(e);t&&t.then(t=>{t.ok?ui.say(Be("shop_removed",{name:e.name}),fn(()=>mn(t.value.token,e.item_id))):ui.fail("entry_changed"===t.failure.code?gn(t.failure):yn("shop_remove_failed",t.failure,e.name))})}(e)}}
+        >
+          ${Ee("trash")} ${Be("shop_remove")}
+        </button>
+      </div>
+      ${e.sent_uncertain?j`<p class="maybe">${Be("shop_maybe")}</p>`:Z}
+    `}};e([Se({type:Number})],Sn.prototype,"item",void 0),e([ze()],Sn.prototype,"typed",void 0),e([ze()],Sn.prototype,"saving",void 0),e([ze()],Sn.prototype,"said",void 0),Sn=e([Ve("efa-sheet-shop-item")],Sn);let zn=class extends ce{constructor(){super(),this.item=0,new pi(this,hi)}static{this.styles=[Re,Ce,Ei,o`
+      [role="radio"] {
+        width: 100%;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 17px;
+        border-top: 1px solid var(--ef-rule);
+        transition: background-color 0.15s;
+      }
+      li:first-child [role="radio"] {
+        border-top: 0;
+      }
+      @media (hover: hover) {
+        [role="radio"]:hover {
+          background: var(--ef-card-2);
+        }
+      }
+      .dot {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        border: 2px solid var(--ef-ink);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      [aria-checked="true"] .dot::after {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--ef-ink);
+      }
+      [aria-checked="true"] {
+        font-weight: 650;
+      }
+    `]}updated(){$n(this.item)||ui.closeSheet()}pick(e){const t=$n(this.item);ui.closeSheet(),t&&wn(t,e)}onKey(e){const t=[...this.renderRoot.querySelectorAll('[role="radio"]')],i=t.indexOf(e.target);if(i<0)return;let n=i;if("ArrowDown"===e.key||"ArrowRight"===e.key)n=(i+1)%t.length;else{if("ArrowUp"!==e.key&&"ArrowLeft"!==e.key)return;n=(i-1+t.length)%t.length}e.preventDefault(),t[n].focus()}render(){const e=$n(this.item),t=hi.shop;if(!e||!t)return j``;const i=t.departments.some(t=>t.key===e.department)?e.department:t.departments[t.departments.length-1]?.key;return j`<ul role="radiogroup" aria-label=${Be("shop_department_title")} @keydown=${this.onKey}>
+      ${t.departments.map(e=>{const t=e.key===i;return j`<li>
+          <button role="radio" aria-checked=${t?"true":"false"} tabindex=${t?"0":"-1"} @click=${()=>this.pick(e.key)}>
+            <span class="dot" aria-hidden="true"></span>${Vt(e.name)}
+          </button>
+        </li>`})}
+    </ul>`}};e([Se({type:Number})],zn.prototype,"item",void 0),zn=e([Ve("efa-sheet-shop-aisle")],zn);const An=(e,t)=>e.toLocaleLowerCase()===t.toLocaleLowerCase();let Pn=class extends ce{constructor(){super(),this.recipe=0,this.chosen=null,this.added=[],this.error="",new pi(this,hi)}static{this.styles=[Re,Ce,Ei,o`
+      .rows li {
+        border-top: 1px solid var(--ef-rule);
+      }
+      .tick {
+        width: 100%;
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 17px;
+        line-height: 1.25;
+      }
+      .tick .name {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      @media (hover: hover) {
+        .tick:hover {
+          background: var(--ef-card-2);
+        }
+      }
+      .own {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .own .input {
+        flex: 1;
+        min-width: 0;
+      }
+      .add {
+        width: 52px;
+        height: 52px;
+        border: 2px solid var(--ef-ink);
+      }
+      .said {
+        display: grid;
+        gap: 10px;
+        justify-items: start;
+      }
+    `]}connectedCallback(){super.connectedCallback(),hi.needTags()}get had(){return hi.cook(this.recipe)?.tags??hi.recipe(Rt(this.recipe)).recipe?.tags??[]}toggle(e){const t=this.chosen??this.had,i=t.some(t=>An(t,e));!i&&t.length>=30?this.error=Be("tags_too_many",{max:30}):(this.error="",this.chosen=i?t.filter(t=>!An(t,e)):[...t,e])}addOwn(){const e=(e=>e.replace(/\s+/g," ").trim())(this.input.value);if(!e)return void this.input.focus();if([...e].length>64)return this.error=Be("tags_too_long",{max:64}),void this.input.focus();const t=[...hi.allTags,...this.added].find(t=>An(t,e)),i=t??e;t||(this.added=[...this.added,i]);(this.chosen??this.had).some(e=>An(e,i))||this.toggle(i),this.error||(this.input.value=""),this.input.focus()}save(e){e.preventDefault();const t=this.had,i=this.chosen??t;ui.closeSheet();const n=i.length===t.length&&i.every(e=>t.some(t=>An(e,t)));n||xi(this.recipe,i,t)}render(){const e=this.chosen??this.had,t=hi.order([...new Set([...hi.allTags,...this.had,...this.added])]),i=hi.tagsSettled||t.length?t.length?j`<ul class="rows">
+            ${t.map(t=>{const i=e.some(e=>An(e,t));return j`<li>
+                <button type="button" class="tick ${i?"on":""}" role="checkbox" aria-checked=${i?"true":"false"} @click=${()=>this.toggle(t)}>
+                  <span class="box">${i?Ee("check","s"):Z}</span><span class="name">${t}</span>
+                </button>
+              </li>`})}
+          </ul>`:j`<p class="hint">${Be("tags_none")}</p>`:j`${ji()}<div class="skel" style="height: 168px" aria-hidden="true"></div>`;return j`<form @submit=${this.save}>
+      ${i}
+      <h3 class="sec">${Be("tags_own")}</h3>
+      <div class="own">
+        <label class="input ${this.error?"bad":""}">
+          <input
+            id="tag-new"
+            type="text"
+            placeholder=${Be("tags_own_placeholder")}
+            aria-label=${Be("tags_own")}
+            aria-describedby=${this.error?"tags-error":Z}
+            autocomplete="off"
+            enterkeyhint="done"
+            @keydown=${e=>{"Enter"===e.key&&(e.preventDefault(),this.addOwn())}}
+            @input=${()=>this.error=""}
+          />
+        </label>
+        <button type="button" class="icon-btn add" aria-label=${Be("tags_add")} @click=${()=>this.addOwn()}>${Ee("plus")}</button>
+      </div>
+      ${this.error?j`<p class="error" id="tags-error" role="alert">${Ee("x","s")}<span>${this.error}</span></p>`:Z}
+      <div class="stack">
+        <button class="btn primary block" type="submit">${Be("save")}</button>
+      </div>
+    </form>`}};e([Se({type:Number})],Pn.prototype,"recipe",void 0),e([ze()],Pn.prototype,"chosen",void 0),e([ze()],Pn.prototype,"added",void 0),e([ze()],Pn.prototype,"error",void 0),e([Ae("#tag-new")],Pn.prototype,"input",void 0),Pn=e([Ve("efa-sheet-tags")],Pn);let Tn=class extends ce{constructor(){super(),this.step=-1,this.lock=null,this.startX=0,this.synced=!1,this.onVisible=()=>{"visible"===document.visibilityState&&this.awake()},this.onKey=e=>{ui.sheet||("ArrowRight"===e.key&&this.move(1),"ArrowLeft"===e.key&&this.move(-1))},new pi(this,hi,ui)}static{this.styles=[Re,Ce,Me,o`
+      .cook {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        background: var(--ef-card);
+      }
+      header {
+        flex: none;
+        padding: var(--ef-safe-top) var(--ef-gr) 0 var(--ef-gl);
+      }
+      .top-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 56px;
+        padding-top: 4px;
+      }
+      .top-row > .icon-btn:first-child {
+        margin-left: -10px;
+      }
+      .name {
+        flex: 1;
+        min-width: 0;
+        font-family: var(--ef-font-narrow);
+        font-size: 17px;
+        line-height: 1.25;
+        font-weight: 700;
+        font-stretch: 88%;
+      }
+      .ing-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 2px solid color-mix(in srgb, var(--ef-on-linen) 50%, transparent);
+        font-size: 15px;
+        font-weight: 650;
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+      @media (hover: hover) {
+        .ing-btn:hover {
+          background: var(--ef-linen-2);
+          border-color: var(--ef-on-linen);
+        }
+      }
+      
+      .ticks {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 26px;
+        margin-top: 6px;
+      }
+      .tick {
+        flex: 1 1 0;
+        max-width: 72px;
+        min-width: 0;
+        height: 14px;
+        border-radius: 5px 5px 0 0;
+        background: var(--ef-tab);
+        transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s;
+      }
+      .tick.done {
+        background: var(--ef-tab-done);
+      }
+      .tick.todo {
+        background: transparent;
+        border: 2px dashed color-mix(in srgb, var(--ef-on-linen) 60%, transparent);
+        border-bottom: 0;
+      }
+      .tick.on {
+        height: 26px;
+        background: var(--ef-red);
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        border-top: var(--ef-edge, 4px) solid var(--ef-red);
+      }
+      .stage {
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        padding: 22px var(--ef-gr) 28px var(--ef-gl);
+        scrollbar-color: var(--ef-ink-2) transparent;
+      }
+      .count {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .count b {
+        font-size: 64px;
+        line-height: 0.9;
+        font-weight: 800;
+        font-family: var(--ef-font-narrow);
+        font-stretch: 78%;
+        color: var(--ef-red);
+        font-variant-numeric: proportional-nums;
+      }
+      .text {
+        max-width: 30em;
+        font-size: 24px;
+        line-height: 1.42;
+        font-weight: 450;
+        text-wrap: pretty;
+      }
+      .ready {
+        margin-bottom: 4px;
+      }
+      .ready + .meta {
+        margin-bottom: 18px;
+      }
+      .said {
+        display: grid;
+        gap: 18px;
+        justify-items: start;
+      }
+      aside {
+        width: 360px;
+        flex: none;
+        overflow-y: auto;
+        padding: 26px 28px 28px var(--ef-gl);
+        background: var(--ef-ground);
+        scrollbar-color: var(--ef-ink-2) transparent;
+      }
+      aside .meta {
+        margin: 2px 0 14px;
+      }
+      footer {
+        flex: none;
+        display: flex;
+        gap: 10px;
+        padding: 12px var(--ef-gr) calc(12px + var(--ef-safe-bottom)) var(--ef-gl);
+        border-top: 1px solid var(--ef-rule);
+      }
+      footer .btn {
+        min-height: 60px;
+      }
+      footer .primary {
+        flex: 1;
+        font-size: 19px;
+      }
+      .plate {
+        width: 64px;
+        height: 58px;
+        margin-bottom: 18px;
+      }
+      .plate.line {
+        width: min(100%, 26em);
+        height: 30px;
+        margin-bottom: 12px;
+      }
+      .tablet .text,
+      .desk .text {
+        font-size: 31px;
+        line-height: 1.38;
+      }
+      .tablet .stage,
+      .desk .stage {
+        display: grid;
+        align-content: center;
+        padding: 40px 56px;
+      }
+      .tablet .count b,
+      .desk .count b {
+        font-size: 96px;
+      }
+      .tablet .count,
+      .desk .count {
+        margin-bottom: 22px;
+      }
+      .tablet footer,
+      .desk footer {
+        justify-content: space-between;
+      }
+      .tablet footer .primary,
+      .desk footer .primary {
+        flex: 0 1 460px;
+      }
+      .desk aside {
+        width: 440px;
+      }
+    `]}connectedCallback(){super.connectedCallback(),this.awake(),document.addEventListener("visibilitychange",this.onVisible),window.addEventListener("keydown",this.onKey);const e=Bt.previous,t=null!==e&&(e===qt({name:"rezept",ref:this.ref})||e===qt({name:"rezept",ref:hi.resolve(this.ref)}));this.synced=t||"ready"===hi.planState,hi.wantRecipe(this.ref,t?null:hi.plannedServings(this.ref),t)}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener("visibilitychange",this.onVisible),window.removeEventListener("keydown",this.onKey),this.lock?.release().catch(()=>{}),this.lock=null}updated(){if(this.synced||"ready"!==hi.planState)return;this.synced=!0;const e=hi.plannedServings(this.ref);null!==e&&hi.wantRecipe(this.ref,e)}async awake(){try{const e=navigator.wakeLock,t=await(e?.request("screen"))??null;if(!this.isConnected)return void t?.release().catch(()=>{});this.lock=t}catch{this.lock=null}}get first(){return"phone"===ui.layout?0:1}get current(){return Math.max(this.first,this.step)}move(e){const t=hi.recipe(this.ref).recipe?.steps.length??0;this.step=Math.min(t,Math.max(this.first,this.current+e))}leave(e){Bt.back({name:"start"}),e&&ui.say(Be("cook_enjoy"))}frame(e){return j`<div class="cook ${ui.layout}">
+      <header class="field">
+        <div class="top-row"><button class="icon-btn" aria-label=${Be("cook_end")} @click=${()=>this.leave(!1)}>${Ee("x")}</button></div>
+        <div class="ticks"></div>
+      </header>
+      <main><section class="stage">${e}</section></main>
+    </div>`}render(){const e=hi.recipe(this.ref),t=e.recipe;if(!t){if("error"===e.state){const t="not_found"===e.failure?.code;return this.frame(j`<div class="said" role="alert">
+            <h2 class="t1">${t?Be("recipe_gone"):it(e.failure,"recipe_failed")}</h2>
+            ${t?Z:j`<button class="btn secondary" @click=${()=>hi.wantRecipe(this.ref,hi.plannedServings(this.ref))}>${Be("retry")}</button>`}
+          </div>`)}return this.frame(j`${ji()}
+        <div aria-hidden="true">
+          <div class="skel plate"></div>
+          <div class="skel plate line"></div>
+          <div class="skel plate line"></div>
+        </div>`)}const i="phone"===ui.layout,n=t.steps.length,s=Math.min(n,this.current),a=e.servings,o=Mt(hi.resolve(this.ref)),{title:r}=At(t.title),l=j`<efa-ingredients large .lines=${t.ingredients} of=${o} ?busy=${e.busy}></efa-ingredients>`;return j`<div
+      class="cook ${ui.layout}"
+      @pointerdown=${e=>this.startX=e.clientX}
+      @pointerup=${e=>{const t=e.clientX-this.startX;"touch"===e.pointerType&&Math.abs(t)>70&&this.move(t<0?1:-1)}}
+    >
+      <header class="field">
+        <div class="top-row">
+          <button class="icon-btn" aria-label=${Be("cook_end")} @click=${()=>this.leave(!1)}>${Ee("x")}</button>
+          <h1 class="name"><efa-clamp .lines=${1} .text=${r}></efa-clamp></h1>
+          ${i&&s>0?j`<button class="ing-btn" @click=${()=>ui.openSheet({kind:"ingredients",ref:this.ref})}>${Be("ingredients")}</button>`:Z}
+        </div>
+        <div
+          class="ticks"
+          role="progressbar"
+          aria-label=${Be("cook_progress")}
+          aria-valuemin="0"
+          aria-valuemax=${n}
+          aria-valuenow=${s}
+          aria-valuetext=${0===s?Be("ingredients"):Be("cook_step",{n:s,total:n})}
+        >
+          ${t.steps.map((e,t)=>j`<span class="tick ${t+1<s?"done":t+1===s?"on":"todo"}"></span>`)}
+        </div>
+      </header>
+      <main>
+        ${i?Z:j`<aside>
+              <h2 class="t2">${Be("ingredients")}</h2>
+              <p class="meta">${null!==a?We("for_servings",a):Z}</p>
+              ${l}
+            </aside>`}
+        <section class="stage" aria-live="polite">
+          ${s>0?j`<div>
+                <p class="count"><b aria-hidden="true">${s}</b><span class="label" aria-hidden="true">${Be("cook_of",{total:n})}</span><span class="sr">${Be("cook_step",{n:s,total:n})}</span></p>
+                <p class="text">${t.steps[s-1]}</p>
+              </div>`:i?j`<h2 class="t1 ready">${Be("cook_ready")}</h2>
+                  <p class="meta">${[null!==a?We("cook_for",a):"",n?"":Be("cook_no_steps")].filter(Boolean).join(". ")}</p>
+                  ${l}`:j`<p class="text">${Be("cook_no_steps")}</p>`}
+        </section>
+      </main>
+      <footer>
+        <button class="btn secondary" ?disabled=${s<=this.first} @click=${()=>this.move(-1)}>${Ee("back")} ${Be("back")}</button>
+        ${s<n?j`<button class="btn primary" @click=${()=>this.move(1)}>${Be(0===s?"cook_go":"cook_next")} ${Ee("arrow")}</button>`:j`<button class="btn primary" @click=${()=>this.leave(!0)}>${Ee("check")} ${Be("cook_done")}</button>`}
+      </footer>
+    </div>`}};e([Se({attribute:!1})],Tn.prototype,"ref",void 0),e([ze()],Tn.prototype,"step",void 0),Tn=e([Ve("efa-view-cook")],Tn);const En=(e,t,i)=>{const n=new Map;for(let s=t;s<=i;s++)n.set(e[s],s);return n},Rn=pe(class extends ue{constructor(e){if(super(e),e.type!==he)throw Error("repeat() can only be used in text expressions")}dt(e,t,i){let n;void 0===i?i=t:void 0!==t&&(n=t);const s=[],a=[];let o=0;for(const t of e)s[o]=n?n(t,o):o,a[o]=i(t,o),o++;return{values:a,keys:s}}render(e,t,i){return this.dt(e,t,i).values}update(e,[t,i,n]){const s=(e=>e._$AH)(e),{values:a,keys:o}=this.dt(t,i,n);if(!Array.isArray(s))return this.ut=o,a;const r=this.ut??=[],l=[];let c,d,h=0,p=s.length-1,u=0,f=a.length-1;for(;h<=p&&u<=f;)if(null===s[h])h++;else if(null===s[p])p--;else if(r[h]===o[u])l[u]=be(s[h],a[u]),h++,u++;else if(r[p]===o[f])l[f]=be(s[p],a[f]),p--,f--;else if(r[h]===o[f])l[f]=be(s[h],a[f]),_e(e,l[f+1],s[h]),h++,f--;else if(r[p]===o[u])l[u]=be(s[p],a[u]),_e(e,s[h],s[p]),p--,u++;else if(void 0===c&&(c=En(o,u,f),d=En(r,h,p)),c.has(r[h]))if(c.has(r[p])){const t=d.get(o[u]),i=void 0!==t?s[t]:null;if(null===i){const t=_e(e,s[h]);be(t,a[u]),l[u]=t}else l[u]=be(i,a[u]),_e(e,s[h],i),s[t]=null;u++}else ye(s[p]),p--;else ye(s[h]),h++;for(;u<=f;){const t=_e(e,l[f+1]);be(t,a[u]),l[u++]=t}for(;h<=p;){const e=s[h++];null!==e&&ye(e)}return this.ut=o,ke(e,l),K}}),Cn=128,Mn=2e3,Dn=40,Fn=1e3,qn=99,Nn=1440,Ln=100,Un=128,On=64,In=30,Bn=64;let Wn=0;const jn=()=>++Wn,Hn=e=>e.split(/\s+/).filter(Boolean).join(" "),Kn=e=>[...e].length,Zn=e=>Hn(e).toLowerCase(),Vn=e=>{const t=e.trim();return t?/^\d{1,6}$/.test(t)?Number(t):Number.NaN:null},Gn=()=>({key:jn(),amount:"",name:"",optional:!1,missing:!1}),Yn=(e="")=>({key:jn(),text:e}),Jn=()=>({title:"",intro:"",servings:"",time:"",rows:[Gn(),Gn(),Gn()],steps:[Yn(),Yn()],tags:[]}),Qn=e=>({title:e.title??"",intro:e.intro??"",servings:null==e.servings?"":String(e.servings),time:null==e.time?"":String(e.time),rows:(e.ingredients??[]).map(e=>({key:jn(),amount:e.amount_text??"",name:e.name??"",optional:!!e.optional,missing:!!e.missing})),steps:(e.steps??[]).map(e=>Yn(e)),tags:[...e.tags??[]]});function Xn(e){const t=e.rows.filter(e=>Hn(e.name)||Hn(e.amount)),i=e.steps.filter(e=>Hn(e.text)),n=[];for(const t of e.tags.map(Hn).filter(Boolean))n.some(e=>e.toLowerCase()===t.toLowerCase())||n.push(t);const s=e=>{const t=Vn(e);return null===t||Number.isNaN(t)?null:t};return{fields:{title:Hn(e.title),intro:(a=e.intro,a.replace(/\r\n?/g,"\n").trim()||null),steps:i.map(e=>Hn(e.text)),servings:s(e.servings),time:s(e.time),ingredients:t.map(e=>({name:Hn(e.name),amount_text:Hn(e.amount),optional:e.optional})),tags:n},rowKeys:t.map(e=>e.key),stepKeys:i.map(e=>e.key)};var a}function es(e,t){const i=new Map,{fields:n,rowKeys:s,stepKeys:a}=Xn(e),o=e=>!t||t.has(e);n.title?o("title")&&Kn(n.title)>Cn&&i.set("title",{text:"e_title_long",vars:{max:Cn}}):i.set("title",{text:"e_title_empty"}),o("intro")&&Kn(n.intro??"")>Mn&&i.set("intro",{text:"e_intro_long",vars:{max:Mn}});const r=Vn(e.time);!o("time")||null===r||r>=0&&r<=Nn||i.set("time",{text:"e_time",vars:{max:Nn}});const l=Vn(e.servings);if(!o("servings")||null===l||l>=1&&l<=qn||i.set("servings",{text:"e_servings",vars:{max:qn}}),o("ingredients")){n.ingredients.length>Ln&&i.set("ingredients",{text:"e_ing_many",vars:{max:Ln}});const e=new Set;n.ingredients.forEach((t,n)=>{const a=s[n];Kn(t.amount_text)>On&&i.set(`amount-${a}`,{text:"e_ing_amount_long",vars:{max:On}}),t.name?Kn(t.name)>Un?i.set(`name-${a}`,{text:"e_ing_name_long",vars:{max:Un}}):e.has(Zn(t.name))&&i.set(`name-${a}`,{text:"e_ing_dup"}):i.set(`name-${a}`,{text:"e_ing_name"}),e.add(Zn(t.name))})}return o("steps")&&(n.steps.length>Dn&&i.set("steps",{text:"e_steps_many",vars:{max:Dn}}),n.steps.forEach((e,t)=>{Kn(e)>Fn&&i.set(`step-${a[t]}`,{text:"e_step_long",vars:{max:Fn}})})),o("tags")&&(n.tags.length>In?i.set("tags",{text:"tags_too_many",vars:{max:In}}):n.tags.some(e=>Kn(e)>Bn)&&i.set("tags",{text:"tags_too_long",vars:{max:Bn}})),i}const ts=["title","intro","steps","servings","time","ingredients","tags"];function is(e,t){return e?`eatfresh.form-draft.v1:${e}:${null===t?"neu":String(t)}`:null}const ns=e=>"string"==typeof e,ss=e=>Array.isArray(e)&&e.every(ns),as=e=>null===e||"number"==typeof e&&Number.isFinite(e);function os(e){if(!e||"object"!=typeof e)return!1;const t=e;return!!([t.title,t.intro,t.servings,t.time].every(ns)&&ss(t.steps)&&ss(t.tags))&&("boolean"==typeof t.photoNew&&"boolean"==typeof t.photoGone&&(!(void 0!==t.revision&&!ns(t.revision))&&(!(void 0!==t.base&&!function(e){if(!e||"object"!=typeof e)return!1;const t=e;return!(!ns(t.title)||null!==t.intro&&!ns(t.intro)||!ss(t.steps)||!ss(t.tags))&&!(!as(t.servings)||!as(t.time))&&Array.isArray(t.ingredients)&&t.ingredients.every(e=>{const t=e;return!!t&&"object"==typeof t&&ns(t.name)&&ns(t.amount_text)&&"boolean"==typeof t.optional})}(t.base))&&(void 0===t.request==(void 0===t.firstSent)&&(!(void 0!==t.request&&!(e=>ns(e)&&/^[A-Za-z0-9_-]{8,64}$/.test(e))(t.request))&&(!(void 0!==t.firstSent&&!ns(t.firstSent))&&(Array.isArray(t.rows)&&t.rows.every(e=>!!e&&"object"==typeof e&&ns(e.amount)&&ns(e.name)))))))))}function rs(){try{return window.sessionStorage??null}catch{return null}}function ls(e,t){if(!e)return!1;try{const i=rs();return!!i&&(i.setItem(e,JSON.stringify(t)),!0)}catch{return!1}}function cs(e){if(e)try{rs()?.removeItem(e)}catch{}}function ds(e,t,i,n,s,a){return{title:e.title,intro:e.intro,servings:e.servings,time:e.time,rows:e.rows.map(e=>({amount:e.amount,name:e.name,optional:e.optional,missing:e.missing})),steps:e.steps.map(e=>e.text),tags:[...e.tags],photoNew:t,photoGone:i,...void 0!==n?{revision:n}:{},...void 0!==s?{base:s}:{},...void 0!==a?{request:a.request,firstSent:a.firstSent}:{}}}function hs(e){return{title:e.title,intro:e.intro,servings:e.servings,time:e.time,rows:e.rows.map(e=>({...Gn(),amount:e.amount,name:e.name,optional:!!e.optional,missing:!!e.missing})),steps:e.steps.map(e=>Yn(e)),tags:[...e.tags]}}let ps=null;function us(e){if(null===e||!ps||ps.recipe!==e)return null;const t=ps.draft;return ps=null,t}const fs=(e,t)=>new Promise(i=>e.toBlob(i,"image/jpeg",t));async function gs(e){let t;try{t=await async function(e){const t=URL.createObjectURL(e);try{const e=new Image;if(e.decoding="async",e.src=t,await e.decode(),!e.naturalWidth||!e.naturalHeight)throw new Error("empty image");return{source:e,width:e.naturalWidth,height:e.naturalHeight,free:()=>URL.revokeObjectURL(t)}}catch(e){throw URL.revokeObjectURL(t),e}}(e)}catch{try{t=await async function(e){const t=await createImageBitmap(e,{imageOrientation:"from-image"});return{source:t,width:t.width,height:t.height,free:()=>t.close()}}(e)}catch{throw{code:"photo_unreadable"}}}const i=document.createElement("canvas");try{const e=Math.min(1,1600/Math.max(t.width,t.height));i.width=Math.max(1,Math.round(t.width*e)),i.height=Math.max(1,Math.round(t.height*e));const n=i.getContext("2d");if(!n)throw{code:"photo_unreadable"};n.fillStyle="white",n.fillRect(0,0,i.width,i.height),n.imageSmoothingQuality="high",n.drawImage(t.source,0,0,i.width,i.height);for(const e of[.85,.7]){const t=await fs(i,e);if(!t)throw{code:"photo_unreadable"};if(t.size<=3145728)return t}throw{code:"photo_too_large"}}finally{t.free(),i.width=0,i.height=0}}const ms={photo_unreadable:"photo_bad",invalid_format:"photo_bad",photo_too_large:"photo_big",photo_timeout:"photo_slow",upload_expired:"photo_expired",photo_auth:"photo_auth"},_s=(e,t)=>e.toLocaleLowerCase()===t.toLocaleLowerCase(),bs=()=>"function"==typeof crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),e=>e.toString(16).padStart(2,"0")).join("");let vs=class extends ce{constructor(){super(),this.recipe=null,this.load="loading",this.failure=null,this.draft=Jn(),this.faults=new Map,this.photo={kind:"none"},this.photoBusy=!1,this.saving=!1,this.conflict=!1,this.said="",this.keyboard=0,this.offer=null,this.photoAgain=!1,this.loaded=Xn(Jn()).fields,this.revision="",this.stored=null,this.ownTags=[],this.request=bs(),this.firstSent=null,this.firstBlob=null,this.free=!1,this.photoSeq=0,this.refit=!0,this.width="",this.faultDue=!1,this.key=null,this.keepTimer=0,this.failToast=0,this.keepNow=()=>{if(window.clearTimeout(this.keepTimer),!this.key||"ready"!==this.load||this.offer||this.free)return;if(!this.dirty)return void cs(this.key);const e="none"===this.photo.kind&&!!this.stored&&null!==this.recipe,t=null!==this.recipe,i=t||null===this.firstSent?void 0:{request:this.request,firstSent:this.firstSent};ls(this.key,ds(this.draft,"new"===this.photo.kind||this.photoAgain,e,t?this.revision:void 0,t?this.loaded:void 0,i))},this.onHidden=()=>{"hidden"===document.visibilityState&&this.keepNow()},this.guard=e=>!(!this.free&&this.dirty)||(this.saving||ui.openSheet({kind:"leave",leave:()=>{this.free=!0,this.forget(),Bt.hold(null),ui.closeSheet(),e()}}),!1),this.onUnload=e=>{!this.free&&this.dirty&&(e.preventDefault(),e.returnValue="")},this.onViewport=()=>{const e=window.visualViewport;if(!e)return;const t=Math.round(window.innerHeight-e.height-e.offsetTop);this.keyboard=t>120&&e.scale<1.02?t:0},new pi(this,hi,ui)}static{this.styles=[Re,Ce,Me,o`
+      .edit {
+        padding-bottom: calc(81px + var(--ef-safe-bottom));
+      }
+      .sheet {
+        padding-bottom: 36px;
+        background: var(--ef-card);
+      }
+      .top {
+        margin-top: 22px;
+      }
+      .head {
+        padding: 22px var(--ef-gr) 0 var(--ef-gl);
+      }
+      .head h1 {
+        overflow-wrap: break-word;
+      }
+      
+      .head h1:focus-visible {
+        outline: none;
+      }
+      .part {
+        padding: 0 var(--ef-gr) 0 var(--ef-gl);
+      }
+      section.part {
+        margin-top: 38px;
+      }
+      section > .t2 {
+        margin-bottom: 14px;
+      }
+      textarea {
+        font: inherit;
+        color: inherit;
+        caret-color: var(--ef-red);
+      }
+
+      
+      .f + .f {
+        margin-top: 18px;
+      }
+      .lab {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 15px;
+        line-height: 1.35;
+        font-weight: 650;
+      }
+      .note {
+        max-width: 46ch;
+        margin-top: 6px;
+      }
+      
+      .input.num {
+        width: min(100%, max(112px, calc(var(--chars, 0) * 1.15ch + 44px)));
+      }
+      .input.num input {
+        font-variant-numeric: tabular-nums;
+      }
+      .input.area {
+        align-items: stretch;
+        padding: 12px 14px;
+      }
+      .input textarea {
+        flex: 1;
+        min-width: 0;
+        min-height: 24px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--ef-ink);
+        font-size: 16px;
+        line-height: 1.5;
+        resize: none;
+        overflow: hidden;
+      }
+      .input textarea:focus-visible {
+        outline: none;
+      }
+      .input textarea::placeholder {
+        color: var(--ef-ink-2);
+        opacity: 1;
+      }
+      .add {
+        margin-top: 12px;
+      }
+
+      
+      .hero {
+        margin-top: 18px;
+      }
+      .pic {
+        position: relative;
+        background: var(--ef-ground-2);
+      }
+      .pic img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .hero .under {
+        padding: 0 var(--ef-gr) 0 var(--ef-gl);
+      }
+      .pick {
+        width: 100%;
+        min-height: 124px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        text-align: left;
+      }
+      .pick .words {
+        display: grid;
+        gap: 2px;
+      }
+      .pick b {
+        font-size: 17px;
+        font-weight: 650;
+        color: var(--ef-ink);
+      }
+      .pic-acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        margin-top: 12px;
+      }
+      .working {
+        margin-top: 10px;
+      }
+
+      
+      .cols,
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(0, 7.25rem) minmax(0, 1fr);
+      }
+      .cols {
+        margin: 22px 48px 0 0;
+      }
+      .rows {
+        display: grid;
+        gap: 8px;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 44px;
+        column-gap: 4px;
+        align-items: center;
+      }
+      .pair {
+        min-height: 52px;
+        border: 2px solid var(--ef-ink);
+        border-radius: 10px;
+        background: var(--ef-card);
+        
+        overflow: hidden;
+      }
+      .pair:focus-within {
+        outline: 3px solid var(--ef-focus, var(--ef-ink));
+        outline-offset: 2px;
+      }
+      .pair input {
+        width: 100%;
+        min-width: 0;
+        height: 48px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: var(--ef-ink);
+        font-size: 16px;
+        font-weight: 650;
+        transition: background-color 0.15s;
+      }
+      .pair input + input {
+        border-left: 1px solid var(--ef-rule);
+        font-weight: 400;
+      }
+      
+      .pair input:focus-visible {
+        outline: none;
+        background: var(--ef-card-2);
+      }
+      .pair input::placeholder {
+        color: var(--ef-ink-2);
+        opacity: 1;
+        font-weight: 400;
+      }
+      .pair.bad {
+        border-color: var(--ef-danger);
+      }
+      .ing-row .mark {
+        margin-top: 6px;
+      }
+      .ing-row .error {
+        margin-bottom: 6px;
+      }
+      
+      .ing-row.gone .pair {
+        border-style: dashed;
+      }
+      
+      .ing-row.gone {
+        padding-bottom: 8px;
+      }
+      
+      .gone-note {
+        max-width: 46ch;
+        margin-top: 22px;
+        font-size: 16px;
+        line-height: 1.4;
+        color: var(--ef-ink-2);
+      }
+      .gone-note + .cols {
+        margin-top: 16px;
+      }
+
+      
+      .step + .step {
+        margin-top: 10px;
+      }
+      .step-top {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      .step-top .lab {
+        flex: 1;
+        margin: 0;
+      }
+
+      
+      .ticks {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+      }
+      .ticks li {
+        border-top: 1px solid var(--ef-rule);
+      }
+      .tick {
+        width: 100%;
+        min-height: 54px;
+        padding: 6px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 17px;
+        line-height: 1.25;
+      }
+      .tick .name {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .own {
+        margin-top: 18px;
+        max-width: 420px;
+      }
+      .own-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .own-row .input {
+        flex: 1;
+        min-width: 0;
+      }
+      .addtag {
+        width: 52px;
+        height: 52px;
+        border: 2px solid var(--ef-ink);
+      }
+      @media (hover: hover) {
+        .tick:hover {
+          background: var(--ef-card-2);
+        }
+      }
+
+      
+      .bar {
+        bottom: var(--kb, 0px);
+      }
+      .bar .primary {
+        flex: 1;
+      }
+      .bar .secondary {
+        min-height: 56px;
+      }
+      .ask {
+        flex: 1;
+        display: grid;
+        gap: 10px;
+      }
+      .ask p {
+        max-width: 60ch;
+        font-size: 16px;
+        line-height: 1.35;
+        font-weight: 600;
+      }
+      .ask p:focus-visible {
+        outline: none;
+      }
+      
+      .ask .aside {
+        font-weight: 400;
+      }
+      .ask div {
+        display: flex;
+        gap: 10px;
+      }
+      
+      .typing .bar {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+      .typing .bar .btn {
+        min-height: 44px;
+      }
+
+      
+      .gone-page {
+        display: grid;
+        gap: 16px;
+        justify-items: start;
+        padding: 20px var(--ef-gr) 44px var(--ef-gl);
+      }
+      .wait-photo {
+        margin-top: 18px;
+        aspect-ratio: 4 / 3;
+      }
+      .wait {
+        display: grid;
+        gap: 18px;
+        padding: 22px var(--ef-gr) 40px var(--ef-gl);
+      }
+      .wait .skel {
+        height: 52px;
+      }
+      .wait .skel.short {
+        width: 46%;
+      }
+      .form {
+        display: contents;
+      }
+
+      
+      .tablet.edit {
+        padding: 28px var(--ef-gr) calc(112px + var(--ef-safe-bottom)) var(--ef-gl);
+      }
+      .tablet .sheet {
+        max-width: 860px;
+        margin: 0 auto;
+        border-top: var(--ef-edge, 4px) solid var(--ef-linen);
+      }
+      .tablet .head,
+      .tablet .part,
+      .tablet .hero .under {
+        padding-left: 28px;
+        padding-right: 28px;
+      }
+      .tablet .head {
+        padding-top: 28px;
+      }
+      .tablet .gone-page,
+      .tablet .wait {
+        padding: 20px 28px 12px;
+      }
+      .tablet .wait-photo {
+        aspect-ratio: 16 / 9;
+      }
+      .tablet .sheet {
+        padding-bottom: 40px;
+      }
+      .tablet .cols,
+      .tablet .pair,
+      .desk .cols,
+      .desk .pair {
+        grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+      }
+      .tablet .ticks {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 24px;
+      }
+      .tablet .bar {
+        padding-left: max(var(--ef-gl), calc(50% - 430px));
+        padding-right: max(var(--ef-gr), calc(50% - 430px));
+      }
+
+      
+      .desk.edit {
+        max-width: var(--ef-max);
+        margin: 0 auto;
+        padding: 32px var(--ef-gr) calc(128px + var(--ef-safe-bottom)) var(--ef-gl);
+      }
+      .desk .sheet {
+        border-top: var(--ef-edge, 5px) solid var(--ef-linen);
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        grid-template-areas: "hero head" "hero top" "ing steps" "tags tags";
+        grid-template-rows: auto 1fr auto auto;
+        column-gap: 48px;
+        padding-bottom: 48px;
+      }
+      .desk .sheet.plain {
+        display: block;
+        padding: 0 44px 40px;
+      }
+      .desk .hero {
+        grid-area: hero;
+        margin-top: 0;
+      }
+      .desk .hero .under {
+        padding: 0 0 0 44px;
+      }
+      .desk .hero.open .under {
+        padding-top: 36px;
+      }
+      .desk .pick {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+      }
+      .desk .head {
+        grid-area: head;
+        padding: 30px 44px 0 0;
+      }
+      .desk .plain .head {
+        padding-right: 0;
+      }
+      .desk .ask p {
+        max-width: none;
+      }
+      .desk .top {
+        grid-area: top;
+        margin-top: 24px;
+        padding: 0 44px 0 0;
+      }
+      .desk .part {
+        padding: 0;
+      }
+      .desk .ing {
+        grid-area: ing;
+        margin-top: 44px;
+        padding-left: 44px;
+      }
+      .desk .steps {
+        grid-area: steps;
+        margin-top: 44px;
+        padding-right: 44px;
+      }
+      .desk .tags {
+        grid-area: tags;
+        margin-top: 48px;
+        padding: 0 44px;
+      }
+      .desk .ticks {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        column-gap: 28px;
+      }
+      .desk .gone-page {
+        padding: 20px 0 12px;
+      }
+      .desk .wait-photo {
+        grid-area: hero;
+        margin-top: 0;
+      }
+      .desk .wait {
+        grid-area: top;
+        align-content: start;
+        padding: 24px 44px 12px 0;
+      }
+      .desk .bar {
+        padding-left: max(var(--ef-gl), calc(50% - var(--ef-max) / 2 + var(--ef-gl)));
+        padding-right: max(var(--ef-gr), calc(50% - var(--ef-max) / 2 + var(--ef-gr)));
+      }
+      .desk .bar .primary {
+        flex: 0 0 auto;
+        min-width: 300px;
+      }
+      .desk .ask {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 24px;
+      }
+      .desk .ask .primary {
+        min-width: 0;
+      }
+    `]}connectedCallback(){super.connectedCallback(),Bt.hold(this.guard),window.addEventListener("beforeunload",this.onUnload),window.visualViewport?.addEventListener("resize",this.onViewport),window.visualViewport?.addEventListener("scroll",this.onViewport),window.addEventListener("pagehide",this.keepNow),document.addEventListener("visibilitychange",this.onHidden),this.start()}disconnectedCallback(){super.disconnectedCallback(),this.keepNow(),window.removeEventListener("pagehide",this.keepNow),document.removeEventListener("visibilitychange",this.onHidden),Bt.hold(null),window.removeEventListener("beforeunload",this.onUnload),window.visualViewport?.removeEventListener("resize",this.onViewport),window.visualViewport?.removeEventListener("scroll",this.onViewport),this.photoSeq+=1,this.dropPhoto()}willUpdate(){ui.layout!==this.width&&(this.width=ui.layout,this.refit=!0)}updated(e){if(this.refit){this.refit=!1;for(const e of this.renderRoot.querySelectorAll("textarea"))this.fit(e)}e.has("keyboard")&&this.keyboard>0&&this.keepInSight(),(e.has("draft")||e.has("photo"))&&this.keepSoon(),this.faultDue&&!this.saving&&(this.faultDue=!1,this.showFault())}async start(){if(this.key=is(Pe.hass?.user?.id,this.recipe),null===this.recipe)return this.request=bs(),this.firstSent=null,this.firstBlob=null,this.draft=Jn(),this.loaded=Xn(this.draft).fields,this.offer=null,this.photoAgain=!1,this.load="ready",void this.findDraft();this.load="loading",this.failure=null;const e=await hi.recipeForm(this.recipe);return this.isConnected?e.ok?void this.take(e.value):(this.failure=e.failure,void(this.load="error")):void 0}take(e){this.dropPhoto(),this.draft=Qn(e),this.loaded=Xn(this.draft).fields,this.revision=e.revision,this.stored=ti(e),this.photo=this.stored?{kind:"stored"}:{kind:"none"},this.faults=new Map,this.ownTags=[],this.conflict=!1,this.offer=null,this.photoAgain=!1,this.said="",this.refit=!0,this.load="ready",this.findDraft()}findDraft(){const e=us(this.recipe);if(e)return this.apply(e,!1),void ui.say(Be("new_known_edit"));const t=function(e){if(!e)return null;try{const t=rs()?.getItem(e);if(!t)return null;const i=JSON.parse(t);if(os(i))return i;rs()?.removeItem(e)}catch{}return null}(this.key);if(!t)return;const i=null!==this.recipe&&t.base?t.base:this.loaded;t.photoNew||t.photoGone||JSON.stringify(Xn(hs(t)).fields)!==JSON.stringify(i)?(this.offer=t,this.updateComplete.then(()=>this.renderRoot.querySelector(".ask p")?.focus({preventScroll:!0}))):cs(this.key)}apply(e,t){this.draft=hs(e),null!==this.recipe&&t&&(e.revision&&(this.revision=e.revision),e.base&&(this.loaded=e.base)),null===this.recipe&&t&&e.request&&e.firstSent&&(this.request=e.request,this.firstSent=e.firstSent,this.firstBlob=null),e.photoGone&&null!==this.recipe&&"none"!==this.photo.kind&&(this.dropPhoto(),this.photo={kind:"none"}),this.photoAgain=e.photoNew,this.faults=new Map,this.offer=null,this.refit=!0}restore(){this.offer&&(this.apply(this.offer,!0),this.said=Be("draft_restored"),this.focusField("f-title"))}discardKept(){this.offer=null,cs(this.key),this.updateComplete.then(()=>this.renderRoot.querySelector("h1")?.focus())}keepSoon(){window.clearTimeout(this.keepTimer),this.keepTimer=window.setTimeout(this.keepNow,400)}forget(){window.clearTimeout(this.keepTimer),cs(this.key),this.failToast&&ui.toast?.id===this.failToast&&ui.hush(),this.failToast=0}photoChange(){return"new"===this.photo.kind?{token:this.photo.token}:"none"===this.photo.kind&&this.stored&&null!==this.recipe?{remove:!0}:void 0}get dirty(){return"ready"===this.load&&(!!this.photoChange()||JSON.stringify(Xn(this.draft).fields)!==JSON.stringify(this.loaded))}get home(){return null===this.recipe?{name:"rezepte"}:{name:"rezept",ref:Rt(this.recipe)}}cancel(){Bt.close(this.home)}keepInSight(){this.updateComplete.then(()=>{const e=this.renderRoot.querySelector("input:focus, textarea:focus"),t=this.renderRoot.querySelector(".bar");if(!e||!t)return;const i=e.getBoundingClientRect().bottom+12-t.getBoundingClientRect().top;i>0&&Pe.scrollTo(Pe.scrollY()+i)})}set(e,...t){this.draft={...this.draft,...e},this.clear(...t)}clear(...e){if(!e.some(e=>this.faults.has(e)))return;const t=new Map(this.faults);for(const i of e)t.delete(i);this.faults=t}fit(e){e.style.height="auto",e.style.height=`${e.scrollHeight}px`}focusField(e){this.updateComplete.then(()=>this.renderRoot.querySelector(`#${e}`)?.focus())}setRow(e,t){this.set({rows:this.draft.rows.map(i=>i.key===e?{...i,...t}:i)},`amount-${e}`,`name-${e}`,"ingredients")}addRow(){if(this.draft.rows.length>=Ln)return void(this.faults=new Map(this.faults).set("ingredients",{text:"e_ing_many",vars:{max:Ln}}));const e=Gn();this.set({rows:[...this.draft.rows,e]},"ingredients"),this.focusField(`f-amount-${e.key}`)}removeRow(e){const t=this.draft.rows.findIndex(t=>t.key===e);if(t<0)return;const i=this.draft.rows[t],n=this.draft.rows[t+1]??this.draft.rows[t-1];this.set({rows:this.draft.rows.filter(t=>t.key!==e)},`amount-${e}`,`name-${e}`,"ingredients"),this.focusField(n?`x-row-${n.key}`:"add-row"),(Hn(i.name)||Hn(i.amount))&&ui.say(Be("ing_removed"),{label:Be("undo"),run:()=>{if(!this.isConnected||this.draft.rows.some(t=>t.key===e))return;const n=[...this.draft.rows];n.splice(Math.min(t,n.length),0,i),this.set({rows:n}),this.focusField(`f-name-${e}`)}})}rowKey(e,t,i){if("Enter"!==e.key||e.isComposing)return;if(e.preventDefault(),"amount"===i)return void this.focusField(`f-name-${t.key}`);const n=this.draft.rows[this.draft.rows.findIndex(e=>e.key===t.key)+1];n?this.focusField(`f-amount-${n.key}`):this.addRow()}setStep(e,t){this.set({steps:this.draft.steps.map(i=>i.key===e?{...i,text:t}:i)},`step-${e}`,"steps")}addStep(){if(this.draft.steps.length>=Dn)return void(this.faults=new Map(this.faults).set("steps",{text:"e_steps_many",vars:{max:Dn}}));const e=Yn();this.set({steps:[...this.draft.steps,e]},"steps"),this.focusField(`f-step-${e.key}`)}removeStep(e){const t=this.draft.steps.findIndex(t=>t.key===e);if(t<0)return;const i=this.draft.steps[t],n=this.draft.steps[t+1]??this.draft.steps[t-1];this.set({steps:this.draft.steps.filter(t=>t.key!==e)},`step-${e}`,"steps"),this.focusField(n?`x-step-${n.key}`:"add-step"),Hn(i.text)&&ui.say(Be("step_removed"),{label:Be("undo"),run:()=>{if(!this.isConnected||this.draft.steps.some(t=>t.key===e))return;const n=[...this.draft.steps];n.splice(Math.min(t,n.length),0,i),this.refit=!0,this.set({steps:n}),this.focusField(`f-step-${e}`)}})}moveStep(e,t){const i=[...this.draft.steps],n=i.findIndex(t=>t.key===e),s=n+t;if(n<0||s<0||s>=i.length)return;[i[n],i[s]]=[i[s],i[n]],this.set({steps:i}),this.said=Be("step_moved",{n:s+1});const a=t<0?0===s?"down":"up":s===i.length-1?"up":"down";this.focusField(`${a}-step-${e}`)}stepKey(e,t){if("Enter"!==e.key||e.isComposing)return;e.preventDefault();const i=this.draft.steps[this.draft.steps.findIndex(e=>e.key===t.key)+1];i?this.focusField(`f-step-${i.key}`):this.addStep()}stepPaste(e,t){const i=(e.clipboardData?.getData("text/plain")??"").split(/\r?\n/).map(e=>Hn(e.replace(/^\s*(?:\d{1,2}[.):]|[-–•*])\s+/,""))).filter(Boolean);if(i.length<2)return;e.preventDefault();const n=e.target,s=n.value.slice(0,n.selectionStart),a=n.value.slice(n.selectionEnd),o=[...i];o[0]=`${s}${o[0]}`,o[o.length-1]=`${o[o.length-1]}${a}`;const r=this.draft.steps.findIndex(e=>e.key===t.key),l=Dn-(this.draft.steps.length-1),c=o.slice(0,Math.max(1,l)).map((e,i)=>0===i?{...t,text:e}:Yn(e)),d=[...this.draft.steps];d.splice(r,1,...c),this.refit=!0,this.set({steps:d},`step-${t.key}`),this.focusField(`f-step-${c[c.length-1].key}`)}toggleTag(e){const t=this.draft.tags,i=t.some(t=>_s(t,e));!i&&t.length>=In?this.faults=new Map(this.faults).set("tags",{text:"tags_too_many",vars:{max:In}}):this.set({tags:i?t.filter(t=>!_s(t,e)):[...t,e]},"tags")}addTag(){const e=this.renderRoot.querySelector("#f-tag");if(!e)return;const t=Hn(e.value);if(e.focus(),!t)return;if(Kn(t)>Bn)return void(this.faults=new Map(this.faults).set("tags",{text:"tags_too_long",vars:{max:Bn}}));const i=[...hi.allTags,...this.draft.tags,...this.ownTags].find(e=>_s(e,t))??t;this.ownTags.some(e=>_s(e,i))||(this.ownTags=[...this.ownTags,i]),this.draft.tags.some(e=>_s(e,i))?this.requestUpdate():this.toggleTag(i),this.faults.has("tags")||(e.value="")}dropPhoto(){"new"===this.photo.kind&&URL.revokeObjectURL(this.photo.url)}photoFault(e){this.faults=new Map(this.faults).set("photo",{text:ms[e]??"photo_failed"})}async onFile(){const e=this.file.files?.[0];if(this.file.value="",!e)return;const t=++this.photoSeq;let i;this.photoBusy=!0,this.clear("photo");try{i=await gs(e)}catch(e){if(t!==this.photoSeq)return;return this.photoBusy=!1,this.photoFault(e?.code??"photo_unreadable"),void(this.said=Be(this.faults.get("photo")?.text??"photo_failed"))}const n=await hi.uploadPhoto(i);if(t===this.photoSeq){if(this.photoBusy=!1,!n.ok)return this.photoFault(n.failure.code),void(this.said=Be(this.faults.get("photo")?.text??"photo_failed"));this.dropPhoto(),this.photo={kind:"new",url:URL.createObjectURL(i),blob:i,token:n.value.photo_token,at:Date.now()},this.photoAgain=!1,this.focusField("photo-change")}}removePhoto(){this.photoSeq+=1,this.photoBusy=!1,this.dropPhoto(),this.photo={kind:"none"},this.clear("photo"),this.focusField("photo-pick")}async again(){if("new"!==this.photo.kind)return!1;const{blob:e,url:t}=this.photo,i=await hi.uploadPhoto(e);return i.ok?(this.photo={kind:"new",url:t,blob:e,token:i.value.photo_token,at:Date.now()},!0):(this.photoFault("upload_expired"===i.failure.code?"upload_expired":i.failure.code),!1)}toFault(){this.faultDue=!0,this.requestUpdate()}showFault(){const e=this.renderRoot.querySelector("[data-fault]"),t=[...this.renderRoot.querySelectorAll(".error")].map(e=>e.textContent?.replace(/\s+/g," ").trim()??"");this.said=t.length>1?Be("e_several",{n:t.length,first:t[0]}):t[0]??"",e&&(e.scrollIntoView({block:"center"}),e.focus({preventScroll:!0}))}changesOf(e){const t=function(e,t){const i={};for(const n of ts)JSON.stringify(e[n])!==JSON.stringify(t[n])&&(i[n]=t[n]);return i}(this.loaded,e.fields);return!t.ingredients&&this.draft.rows.some(e=>e.missing&&Hn(e.name))&&(t.ingredients=e.fields.ingredients),t}checkDraft(){if(null===this.recipe)return es(this.draft);const e=Object.keys(this.changesOf(Xn(this.draft)));return es(this.draft,new Set(e.filter(e=>ts.includes(e))))}get live(){return this.isConnected&&!this.free}async save(){if(this.live&&!this.saving&&!this.photoBusy&&"ready"===this.load&&!this.offer)if(this.faults=this.checkDraft(),this.faults.size)this.toFault();else{this.said="",this.saving=!0;try{if("new"===this.photo.kind&&Date.now()-this.photo.at>54e4&&!await this.again())return void this.toFault();if(!this.live)return;null===this.recipe?await this.create(Xn(this.draft)):await this.change(this.recipe,Xn(this.draft))}finally{this.saving=!1}}}refused(e,t){const i=function(e,t){const i=e.where??{},n=void 0!==i.index&&/^\d+$/.test(i.index)?Number(i.index):null,s=null!==n?t.rowKeys[n]:void 0;if("duplicate_ingredient"===e.code)return void 0===s?null:{at:`name-${s}`,fault:{text:"e_ing_dup"}};if("invalid_recipe"!==e.code)return null;switch(i.field){case"title":return{at:"title",fault:t.fields.title?{text:"e_title_long",vars:{max:Cn}}:{text:"e_title_empty"}};case"intro":return{at:"intro",fault:{text:"e_intro_long",vars:{max:Mn}}};case"time":return{at:"time",fault:{text:"e_time",vars:{max:Nn}}};case"servings":return{at:"servings",fault:{text:"e_servings",vars:{max:qn}}};case"steps":{const e=null!==n?t.stepKeys[n]:void 0;return void 0===e?{at:"steps",fault:{text:"e_steps_many",vars:{max:Dn}}}:{at:`step-${e}`,fault:{text:"e_step_long",vars:{max:Fn}}}}case"ingredients":return void 0===s?{at:"ingredients",fault:{text:"e_ing_many",vars:{max:Ln}}}:{at:`name-${s}`,fault:{text:"e_ing_bad"}};case"tags":return{at:"tags",fault:{text:"tags_too_many",vars:{max:In}}};default:return null}}(e,t);return!!i&&(this.faults=new Map(this.faults).set(i.at,i.fault),this.toFault(),!0)}async change(e,t,i=!1){const n=this.changesOf(t),s=this.photoChange();if(s&&(n.photo=s),!Object.keys(n).length)return this.free=!0,this.forget(),Bt.hold(null),void Bt.close(this.home);const a=await hi.updateRecipe(e,this.revision,n);if(a.ok&&(this.free=!0,this.forget()),!this.isConnected)return;if(a.ok){const{undo_token:t,photo_missing:i}=a.value;return Bt.hold(null),ui.say(Be(i?"edit_saved_no_photo":"edit_saved"),t?{label:Be("undo"),run:async()=>{const i=await hi.undoUpdate(e,t);i.ok?ui.say(Be(i.value.photo_missing?"edit_undone_no_photo":"edit_undone")):"undo_expired"===i.failure.code?ui.fail(Be("undo_expired")):"recipe_changed"===i.failure.code?ui.fail(Be("undo_changed")):ui.fail(_i("link_undo_failed",i.failure))}}:void 0),void Bt.close(this.home)}const o=a.failure;if("recipe_changed"===o.code)return this.conflict=!0,void this.updateComplete.then(()=>this.renderRoot.querySelector(".ask p")?.focus());if("upload_expired"===o.code)return!i&&await this.again()?this.change(e,t,!0):(this.faults.has("photo")||this.photoFault("upload_expired"),void this.toFault());if(!this.refused(o,t))if("not_found"!==o.code){if("kitchenowl_error"===o.code){const t=await hi.recipeForm(e);t.ok&&this.isConnected&&this.wrotePart(n,t.value)&&(this.revision=t.value.revision)}this.failToast=ui.fail(_i("edit_failed",o),{label:Be("retry"),run:()=>this.save()})}else ui.fail(Be("recipe_gone"))}wrotePart(e,t){const i=Xn(Qn(t)).fields;let n=!1;for(const t of ts){const s=JSON.stringify(this.loaded[t]),a=JSON.stringify(i[t]);if(a!==s){if(!(t in e)||a!==JSON.stringify(e[t]))return!1;n=!0}}return n}async create(e,t=!1){const i=function(e){const t={title:e.title};return e.intro&&(t.intro=e.intro),e.steps.length&&(t.steps=e.steps),null!==e.servings&&(t.servings=e.servings),null!==e.time&&(t.time=e.time),e.ingredients.length&&(t.ingredients=e.ingredients),e.tags.length&&(t.tags=e.tags),t}(e.fields);"new"===this.photo.kind&&(i.photo={token:this.photo.token});const n=JSON.stringify({...i,photo:void 0}),s="new"===this.photo.kind?this.photo.blob:null;null===this.firstSent&&(this.firstSent=n,this.firstBlob=s,this.keepNow());const a=this.firstSent,o=this.firstBlob,r=await hi.createRecipe(this.request,i);if(r.ok&&(this.free=!0,this.forget()),r.ok&&!r.value.created&&(n!==a||s!==o)){const e=r.value.kitchenowl_id,t=null!==s&&(s!==o||!!r.value.photo_missing),i=ds(this.draft,t,null===s&&null!==o);return this.isConnected?(Bt.hold(null),ps={recipe:e,draft:i},void Bt.replace({name:"aendern",id:e},!0)):void ls(is(Pe.hass?.user?.id,e),i)}if(!this.isConnected)return;if(r.ok){const{kitchenowl_id:e,photo_missing:t}=r.value;Bt.hold(null);const i=t?"new_saved_no_photo":"new_saved";return ui.say(Be(i),{label:Be("undo"),run:async()=>{const t=await hi.setSaved(Rt(e),!1);t.ok?ui.say(Be("link_undone")):ui.fail(_i("link_undo_failed",t.failure))}}),void Bt.replace({name:"rezept",ref:Rt(e)},!0)}const l=r.failure;if("upload_expired"===l.code)return!t&&await this.again()?this.create(e,!0):(this.faults.has("photo")||this.photoFault("upload_expired"),void this.toFault());this.refused(l,e)||(this.failToast=ui.fail(_i("edit_failed",l),{label:Be("retry"),run:()=>this.save()}))}async overwrite(){if(!this.live||this.saving||this.photoBusy||null===this.recipe)return;const e=this.recipe,t=this.checkDraft();if(t.size)return this.faults=t,void this.toFault();this.saving=!0;try{const t=await hi.recipeForm(e);if(!this.live)return;if(!t.ok)return void ui.fail(it(t.failure,"recipe_failed"),{label:Be("retry"),run:()=>this.overwrite()});this.revision=t.value.revision,this.conflict=!1,await this.change(e,Xn(this.draft))}finally{this.saving=!1}}reload(){this.saving||(cs(this.key),this.conflict=!1,this.photoSeq+=1,this.photoBusy=!1,this.start().then(()=>this.renderRoot.querySelector("h1")?.focus()))}fault(e){const t=this.faults.get(e);return t?j`<p class="error" id="e-${e}">${Ee("x","s")}<span>${Be(t.text,t.vars)}</span></p>`:Z}hero(e){const t="tablet"===e?"16 / 9":"4 / 3",i=this.photo,n="new"===i.kind||"stored"===i.kind&&!!this.stored,s="new"===i.kind?j`<div class="pic" style="aspect-ratio: ${t}" role="img" aria-label=${Be("photo_shown")}><img src=${i.url} alt="" draggable="false" /></div>`:n?j`<div role="img" aria-label=${Be("photo_shown")}><efa-photo .photo=${this.stored} ratio=${t} sizes=${"desk"===e?"50vw":"100vw"} eager></efa-photo></div>`:Z,a=this.faults.has("photo");return j`<section class="hero ${n?"":"open"}" aria-label=${Be("photo_label")}>
+      ${s}
+      <div class="under">
+        ${n?j`<div class="pic-acts">
+              <button type="button" class="btn secondary small" id="photo-change" ?disabled=${this.photoBusy} ?data-fault=${a} aria-describedby=${a?"e-photo":Z} @click=${()=>this.file.click()}>
+                ${Be("photo_change")}
+              </button>
+              <button type="button" class="btn quiet small" ?disabled=${this.photoBusy} @click=${()=>this.removePhoto()}>${Be("photo_remove")}</button>
+            </div>`:j`<button type="button" class="slot pick" id="photo-pick" ?disabled=${this.photoBusy} ?data-fault=${a} aria-describedby=${a?"e-photo":Z} @click=${()=>this.file.click()}>
+              ${Ee("photo")}
+              <span class="words"><b>${Be("photo_add")}</b><span class="meta">${Be("photo_add_hint")}</span></span>
+            </button>`}
+        ${this.photoBusy?j`<p class="meta working" role="status">${Be("photo_busy")}</p>`:Z} ${this.fault("photo")}
+        ${this.photoAgain&&"new"!==i.kind&&!this.photoBusy?j`<p class="meta working" id="h-photo-again">${Be("draft_photo_again")}</p>`:Z}
+        <input type="file" accept="image/*" hidden @change=${()=>this.onFile()} />
+      </div>
+    </section>`}top(){const e=this.draft,t=e=>this.faults.has(e);return j`<div class="part">
+      <div class="f">
+        <label class="lab" for="f-title">${Be("f_title")}</label>
+        <label class="input ${t("title")?"bad":""}" for="f-title">
+          <input
+            id="f-title"
+            type="text"
+            autocomplete="off"
+            enterkeyhint="next"
+            aria-required="true"
+            aria-invalid=${t("title")?"true":"false"}
+            aria-describedby=${t("title")?"e-title":Z}
+            ?data-fault=${t("title")}
+            .value=${e.title}
+            @input=${e=>this.set({title:e.target.value},"title")}
+            @keydown=${e=>{"Enter"!==e.key||e.isComposing||(e.preventDefault(),this.focusField("f-intro"))}}
+          />
+        </label>
+        ${this.fault("title")}
+      </div>
+      <div class="f">
+        <label class="lab" for="f-intro">${Be("f_intro")}</label>
+        <label class="input area ${t("intro")?"bad":""}" for="f-intro">
+          <textarea
+            id="f-intro"
+            rows="2"
+            aria-invalid=${t("intro")?"true":"false"}
+            aria-describedby=${t("intro")?"e-intro h-intro":"h-intro"}
+            ?data-fault=${t("intro")}
+            .value=${e.intro}
+            @input=${e=>{const t=e.target;this.fit(t),this.set({intro:t.value},"intro")}}
+          ></textarea>
+        </label>
+        ${this.fault("intro")}
+        <p class="meta note" id="h-intro">${Be("f_intro_hint")}</p>
+      </div>
+      <div class="f">
+        <label class="lab" for="f-time">${Be("f_time")}</label>
+        <label class="input num ${t("time")?"bad":""}" for="f-time" style="--chars: ${[...e.time].length}">
+          <input
+            id="f-time"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            enterkeyhint="next"
+            aria-invalid=${t("time")?"true":"false"}
+            aria-describedby=${t("time")?"e-time":Z}
+            ?data-fault=${t("time")}
+            .value=${e.time}
+            @input=${e=>this.set({time:e.target.value},"time")}
+          />
+        </label>
+        ${this.fault("time")}
+      </div>
+    </div>`}ingredients(){const e=this.draft,t=e=>this.faults.has(e),i=e.rows.filter(e=>e.missing).length,n=e.rows.every(e=>!e.name&&!e.amount);return j`<section class="part ing" aria-labelledby="h-ing">
+      <h2 class="t2" id="h-ing">${Be("ingredients")}</h2>
+      <div class="f">
+        <label class="lab" for="f-servings">${Be("f_servings")}</label>
+        <label class="input num ${t("servings")?"bad":""}" for="f-servings" style="--chars: ${[...e.servings].length}">
+          <input
+            id="f-servings"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            enterkeyhint="next"
+            aria-invalid=${t("servings")?"true":"false"}
+            aria-describedby=${t("servings")?"e-servings h-servings":"h-servings"}
+            ?data-fault=${t("servings")}
+            .value=${e.servings}
+            @input=${e=>this.set({servings:e.target.value},"servings")}
+          />
+        </label>
+        ${this.fault("servings")}
+        <p class="meta note" id="h-servings">${Be("f_servings_hint")}</p>
+      </div>
+      ${i?j`<p class="gone-note">${We("ing_gone",i)}</p>`:Z}
+      ${e.rows.length?j`<div class="cols" aria-hidden="true"><span class="lab">${Be("col_amount")}</span><span class="lab">${Be("col_name")}</span></div>`:Z}
+      <ul class="rows">
+        ${Rn(e.rows,e=>e.key,(e,i)=>{const s=i+1,a=t(`amount-${e.key}`),o=t(`name-${e.key}`),r=[o?`e-name-${e.key}`:"",e.missing?`m-${e.key}`:""].filter(Boolean).join(" ");return j`<li class="ing-row ${e.missing?"gone":""}">
+              <div class="line">
+                <div class="pair ${a||o?"bad":""}">
+                  <input
+                    id="f-amount-${e.key}"
+                    type="text"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    enterkeyhint="next"
+                    aria-label=${Be("ing_amount",{n:s})}
+                    aria-invalid=${a?"true":"false"}
+                    aria-describedby=${a?`e-amount-${e.key}`:Z}
+                    ?data-fault=${a}
+                    placeholder=${n&&0===i?Be("ing_amount_example"):""}
+                    .value=${e.amount}
+                    @input=${t=>this.setRow(e.key,{amount:t.target.value})}
+                    @keydown=${t=>this.rowKey(t,e,"amount")}
+                  />
+                  <input
+                    id="f-name-${e.key}"
+                    type="text"
+                    autocomplete="off"
+                    enterkeyhint="next"
+                    aria-label=${Be("ing_name",{n:s})}
+                    aria-invalid=${o?"true":"false"}
+                    aria-describedby=${r||Z}
+                    ?data-fault=${o}
+                    placeholder=${n&&0===i?Be("ing_name_example"):""}
+                    .value=${e.name}
+                    @input=${t=>this.setRow(e.key,{name:t.target.value})}
+                    @keydown=${t=>this.rowKey(t,e,"name")}
+                  />
+                </div>
+                <button type="button" class="icon-btn" id="x-row-${e.key}" aria-label=${Hn(e.name)?Be("ing_remove_named",{name:Hn(e.name)}):Be("ing_remove",{n:s})} @click=${()=>this.removeRow(e.key)}>
+                  ${Ee("x")}
+                </button>
+              </div>
+              ${e.missing?j`<p class="label mark" id="m-${e.key}">${Be("ing_gone_mark")}</p>`:Z} ${this.fault(`amount-${e.key}`)} ${this.fault(`name-${e.key}`)}
+            </li>`})}
+      </ul>
+      <button type="button" class="btn secondary small add" id="add-row" ?data-fault=${t("ingredients")} aria-describedby=${t("ingredients")?"e-ingredients":Z} @click=${()=>this.addRow()}>
+        ${Ee("plus","s")} ${Be("ing_add")}
+      </button>
+      ${this.fault("ingredients")}
+    </section>`}steps(){const e=this.draft,t=e=>this.faults.has(e);return j`<section class="part steps" aria-labelledby="h-steps">
+      <h2 class="t2" id="h-steps">${Be("method")}</h2>
+      <ol>
+        ${Rn(e.steps,e=>e.key,(i,n)=>{const s=n+1,a=t(`step-${i.key}`);return j`<li class="step">
+              <div class="step-top">
+                <label class="lab" for="f-step-${i.key}">${Be("step_label",{n:s})}</label>
+                <button type="button" class="icon-btn" id="up-step-${i.key}" aria-label=${Be("step_up",{n:s})} ?disabled=${0===n} @click=${()=>this.moveStep(i.key,-1)}>${Ee("up")}</button>
+                <button type="button" class="icon-btn" id="down-step-${i.key}" aria-label=${Be("step_down",{n:s})} ?disabled=${n===e.steps.length-1} @click=${()=>this.moveStep(i.key,1)}>
+                  ${Ee("down")}
+                </button>
+                <button type="button" class="icon-btn" id="x-step-${i.key}" aria-label=${Be("step_remove",{n:s})} @click=${()=>this.removeStep(i.key)}>${Ee("x")}</button>
+              </div>
+              <label class="input area ${a?"bad":""}" for="f-step-${i.key}">
+                <textarea
+                  id="f-step-${i.key}"
+                  rows="2"
+                  enterkeyhint="next"
+                  aria-invalid=${a?"true":"false"}
+                  aria-describedby=${a?`e-step-${i.key}`:Z}
+                  ?data-fault=${a}
+                  .value=${i.text}
+                  @input=${e=>{const t=e.target;this.fit(t),this.setStep(i.key,t.value)}}
+                  @keydown=${e=>this.stepKey(e,i)}
+                  @paste=${e=>this.stepPaste(e,i)}
+                ></textarea>
+              </label>
+              ${this.fault(`step-${i.key}`)}
+            </li>`})}
+      </ol>
+      <button type="button" class="btn secondary small add" id="add-step" ?data-fault=${t("steps")} aria-describedby=${t("steps")?"e-steps":Z} @click=${()=>this.addStep()}>
+        ${Ee("plus","s")} ${Be("step_add")}
+      </button>
+      ${this.fault("steps")}
+    </section>`}tags(){const e=this.draft.tags,t=hi.order([...new Set([...hi.allTags,...e,...this.ownTags])]),i=this.faults.has("tags");return j`<section class="part tags" aria-labelledby="h-tags">
+      <h2 class="t2" id="h-tags">${Be("tags_title")}</h2>
+      ${t.length?j`<ul class="ticks">
+            ${t.map(t=>{const i=e.some(e=>_s(e,t));return j`<li>
+                <button type="button" class="tick ${i?"on":""}" role="checkbox" aria-checked=${i?"true":"false"} @click=${()=>this.toggleTag(t)}>
+                  <span class="box">${i?Ee("check","s"):Z}</span><span class="name">${t}</span>
+                </button>
+              </li>`})}
+          </ul>`:hi.tagsSettled?Z:j`${ji()}
+              <div class="skel" style="height: 108px" aria-hidden="true"></div>`}
+      <div class="f own">
+        <label class="lab" for="f-tag">${Be("tags_own")}</label>
+        <div class="own-row">
+          <label class="input ${i?"bad":""}" for="f-tag">
+            <input
+              id="f-tag"
+              type="text"
+              placeholder=${Be("tags_own_placeholder")}
+              autocomplete="off"
+              enterkeyhint="done"
+              aria-invalid=${i?"true":"false"}
+              aria-describedby=${i?"e-tags":Z}
+              ?data-fault=${i}
+              @keydown=${e=>{"Enter"!==e.key||e.isComposing||(e.preventDefault(),this.addTag())}}
+              @input=${()=>this.clear("tags")}
+            />
+          </label>
+          <button type="button" class="icon-btn addtag" aria-label=${Be("tags_add")} @click=${()=>this.addTag()}>${Ee("plus")}</button>
+        </div>
+        ${this.fault("tags")}
+      </div>
+    </section>`}bar(){return this.offer?j`<div class="bar safe">
+        <div class="ask">
+          <p role="alert" tabindex="-1">${Be("draft_ask")}${this.offer.photoNew?j` <span class="aside">${Be("draft_photo")}</span>`:Z}</p>
+          <div>
+            <button type="button" class="btn primary" @click=${()=>this.restore()}>${Be("draft_restore")}</button>
+            <button type="button" class="btn secondary" @click=${()=>this.discardKept()}>${Be("draft_discard")}</button>
+          </div>
+        </div>
+      </div>`:this.conflict?j`<div class="bar safe">
+        <div class="ask">
+          <p role="alert" tabindex="-1">${Be("changed_ask")}</p>
+          <div>
+            <button type="button" class="btn primary" ?disabled=${this.saving||this.photoBusy} @click=${()=>this.overwrite()}>${this.saving?Be("saving"):Be("changed_save")}</button>
+            <button type="button" class="btn secondary" ?disabled=${this.saving} @click=${()=>this.reload()}>${Be("changed_reload")}</button>
+          </div>
+        </div>
+      </div>`:j`<div class="bar safe">
+      <button type="button" class="btn primary" ?disabled=${this.saving||this.photoBusy||"ready"!==this.load} @click=${()=>this.save()}>${this.saving?Be("saving"):Be("save")}</button>
+      <button type="button" class="btn secondary" ?disabled=${this.saving} @click=${()=>this.cancel()}>${Be("cancel")}</button>
+    </div>`}body(e){if("error"===this.load){const e="not_found"===this.failure?.code;return j`<div class="gone-page" role="alert">
+        <p class="t2">${e?Be("recipe_gone"):it(this.failure,"recipe_failed")}</p>
+        ${e?j`<a class="btn primary" href=${Wt({name:"rezepte"})}>${Be("to_recipes")}</a>`:j`<button type="button" class="btn secondary" @click=${()=>this.start()}>${Be("retry")}</button>`}
+      </div>`}return"ready"!==this.load?j`<div class="skel wait-photo" aria-hidden="true"></div>
+        <div class="wait" aria-busy="true">
+          ${ji()}
+          <div class="skel short" aria-hidden="true"></div>
+          <div class="skel" aria-hidden="true"></div>
+          <div class="skel" aria-hidden="true"></div>
+        </div>`:j`<form class="form" novalidate aria-label=${Be("form_label")} ?inert=${this.saving||!!this.offer} @submit=${e=>e.preventDefault()}>
+      ${this.hero(e)}
+      <div class="top">${this.top()}</div>
+      ${this.ingredients()} ${this.steps()} ${this.tags()}
+    </form>`}render(){const e=ui.layout;return j`<div class="edit ${e} ${this.keyboard?"typing":""}" style=${this.keyboard?`--kb: ${this.keyboard}px`:""}>
+      <article class="sheet ${"error"===this.load?"plain":""}">
+        <header class="head"><h1 class="t1" tabindex="-1">${null===this.recipe?Be("new_title"):Be("edit_title")}</h1></header>
+        ${this.body(e)}
+      </article>
+      ${this.bar()}
+      <span class="sr" role="alert">${this.said}</span>
+    </div>`}};e([Se({attribute:!1})],vs.prototype,"recipe",void 0),e([ze()],vs.prototype,"load",void 0),e([ze()],vs.prototype,"failure",void 0),e([ze()],vs.prototype,"draft",void 0),e([ze()],vs.prototype,"faults",void 0),e([ze()],vs.prototype,"photo",void 0),e([ze()],vs.prototype,"photoBusy",void 0),e([ze()],vs.prototype,"saving",void 0),e([ze()],vs.prototype,"conflict",void 0),e([ze()],vs.prototype,"said",void 0),e([ze()],vs.prototype,"keyboard",void 0),e([ze()],vs.prototype,"offer",void 0),e([ze()],vs.prototype,"photoAgain",void 0),e([Ae("input[type=file]")],vs.prototype,"file",void 0),vs=e([Ve("efa-view-edit")],vs);const ks={self:null,never:!1};let ys=class extends ce{constructor(){super(),this.showSelf=ks.self,this.showNever=ks.never,this.stop=[],new pi(this,hi,ui,an)}connectedCallback(){super.connectedCallback(),this.stop=[hi.watchShop(),an.watch()]}disconnectedCallback(){super.disconnectedCallback();for(const e of this.stop)e();this.stop=[]}willUpdate(){an.see(hi.shop)}static{this.styles=[Re,Ce,Me,o`
+      
+      .field-in {
+        padding-top: 6px;
+        padding-bottom: 22px;
+      }
+      .top .field-in {
+        padding-top: 0;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        margin-left: -10px;
+        padding: 0 12px 0 6px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 650;
+        transition: background-color 0.15s;
+      }
+      @media (hover: hover) {
+        .back:hover {
+          background: var(--ef-linen-2);
+        }
+      }
+      .word-row,
+      .top .word-row {
+        padding-top: 2px;
+      }
+      .sum {
+        min-height: 24px;
+        margin-top: 10px;
+        font-size: 17px;
+        line-height: 1.4;
+        color: var(--ef-on-linen-2);
+      }
+      .sum b {
+        font-weight: 700;
+        color: var(--ef-on-linen);
+        font-variant-numeric: tabular-nums;
+      }
+
+      
+      .pc {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .tablet .pc {
+        gap: 16px;
+      }
+      .desk .pc {
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 20px 28px;
+        align-items: start;
+      }
+      .main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        container: picnic-list / inline-size;
+      }
+      .tablet .main {
+        gap: 16px;
+      }
+      .desk .main {
+        gap: 20px;
+      }
+      .main > .card:first-child {
+        border-top: 0;
+      }
+      .sect {
+        padding: 6px 16px 10px;
+      }
+      .tablet .sect,
+      .desk .sect {
+        padding: 8px 24px 14px;
+      }
+      
+      .btn[aria-disabled="true"] {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .ghead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+      }
+      .ghead h2 {
+        flex: 1;
+        min-width: 0;
+      }
+      .ghead .n {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ef-ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .rows > li {
+        border-top: 1px solid var(--ef-rule);
+      }
+
+      
+      .prow {
+        padding: 4px 0 14px;
+      }
+      .pick {
+        width: 100%;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 17px;
+        line-height: 1.3;
+      }
+      .pick[aria-disabled="true"] {
+        cursor: default;
+      }
+      .pick[aria-disabled="true"] .box {
+        opacity: 0.4;
+      }
+      .box.open {
+        border-style: dashed;
+        border-color: var(--ef-ink-2);
+      }
+      .txt {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .what {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 10px;
+      }
+      .name {
+        overflow-wrap: anywhere;
+      }
+      .qty {
+        color: var(--ef-ink-2);
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      .sub {
+        font-size: 14px;
+        line-height: 1.3;
+        color: var(--ef-ink-2);
+        overflow-wrap: anywhere;
+      }
+      .below {
+        display: grid;
+        gap: 10px;
+        margin-left: 42px;
+      }
+      .pline {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "txt price" "ctl ctl";
+        gap: 8px 12px;
+        align-items: start;
+      }
+      .ptxt {
+        grid-area: txt;
+        display: grid;
+        gap: 1px;
+      }
+      .pname {
+        font-size: 15px;
+        line-height: 1.35;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .pmeta {
+        font-size: 15px;
+        line-height: 1.35;
+        color: var(--ef-ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .price {
+        grid-area: price;
+        font-size: 16px;
+        line-height: 1.3;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        text-align: right;
+      }
+      
+      .prow:not(.on) .price,
+      .price.none,
+      .pline.zero .pname {
+        font-weight: 500;
+        color: var(--ef-ink-2);
+      }
+      .ctl {
+        grid-area: ctl;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .ctl .btn,
+      .rest .btn,
+      .plain .btn {
+        flex: none;
+        margin-right: -12px;
+      }
+      .rest {
+        display: flex;
+        align-items: center;
+        gap: 4px 12px;
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--ef-ink-2);
+      }
+      .rest p {
+        flex: 1;
+        min-width: 0;
+      }
+      .below .error {
+        margin-top: 0;
+      }
+      
+      .prow.empty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+      }
+      .prow.empty .pick {
+        flex: 1;
+        min-width: 0;
+      }
+      .prow.empty .below {
+        flex: none;
+        margin-left: 0;
+      }
+      .choose {
+        justify-self: start;
+        margin-right: -12px;
+        padding: 0 12px;
+        font-weight: 650;
+        white-space: nowrap;
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 4px;
+      }
+      .choose .ic {
+        display: none;
+      }
+      @media (hover: hover) {
+        .choose:hover:not([disabled]) {
+          background: color-mix(in srgb, currentColor 10%, transparent);
+        }
+      }
+      .skipped {
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--ef-ink-2);
+      }
+
+      
+      @container picnic-list (min-width: 560px) {
+        .prow {
+          display: grid;
+          grid-template-columns: minmax(170px, 0.62fr) minmax(0, 1.38fr);
+          column-gap: 24px;
+          align-items: start;
+          padding: 8px 0 10px;
+        }
+        .below {
+          margin-left: 0;
+          padding-top: 4px;
+        }
+        .pline {
+          grid-template-columns: minmax(0, 1fr) 92px;
+        }
+        .prow.empty {
+          display: grid;
+          column-gap: 24px;
+          padding: 8px 0 10px;
+        }
+        .prow.empty .below {
+          padding-top: 2px;
+        }
+        .choose {
+          margin: 0 0 0 -12px;
+        }
+        
+        .choose.wanted {
+          margin: 0;
+          padding: 0 14px;
+          border-color: var(--ef-ink);
+          text-decoration: none;
+        }
+        .choose.wanted .ic {
+          display: block;
+        }
+      }
+      
+      @container picnic-list (min-width: 780px) {
+        .prow,
+        .prow.empty {
+          grid-template-columns: 216px minmax(0, 1fr);
+          column-gap: 20px;
+        }
+        .below {
+          padding-top: 0;
+          gap: 4px;
+        }
+        .pline {
+          grid-template-columns: minmax(0, 1fr) auto 92px auto;
+          grid-template-areas: "txt step price edit";
+          align-items: center;
+          min-height: 48px;
+          column-gap: 16px;
+        }
+        .ctl {
+          display: contents;
+        }
+        efa-stepper {
+          grid-area: step;
+        }
+        .edit {
+          grid-area: edit;
+        }
+      }
+
+      
+      .plain > li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+        padding: 6px 0;
+        font-size: 17px;
+        line-height: 1.3;
+      }
+      .note {
+        margin: 6px 0 4px;
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .fold {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 52px;
+      }
+      .fold .ic {
+        transition: transform 0.16s;
+      }
+      .fold[aria-expanded="true"] .ic {
+        transform: rotate(180deg);
+      }
+      .folded {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .folded .sect {
+        padding-top: 0;
+      }
+      .folded .rows > li:first-child {
+        border-top: 0;
+      }
+
+      
+      .said {
+        display: grid;
+        gap: 14px;
+        justify-items: start;
+        padding: 24px 16px 26px;
+      }
+      .tablet .said,
+      .desk .said {
+        padding: 36px 24px 38px;
+      }
+      .sect .said {
+        padding: 14px 0 16px;
+      }
+      .tablet .sect .said,
+      .desk .sect .said {
+        padding: 18px 0 20px;
+      }
+      .said .t1 {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .said .t1 .ic {
+        width: 32px;
+        height: 32px;
+        margin-top: 1px;
+        stroke-width: 2.5;
+      }
+      .desk .said .t1 .ic {
+        width: 40px;
+        height: 40px;
+        margin-top: 3px;
+      }
+      .said p {
+        max-width: 60ch;
+        line-height: 1.45;
+      }
+      .said .hint {
+        max-width: 52ch;
+      }
+      .said ul {
+        display: grid;
+        gap: 6px;
+        max-width: 60ch;
+        line-height: 1.45;
+      }
+      .said li b {
+        font-weight: 650;
+      }
+      .stack {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 4px;
+      }
+      .stack > .quiet:first-child,
+      .phone .stack > .quiet {
+        margin-left: -12px;
+      }
+      
+      .phone .stack {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .notice {
+        padding: 14px 16px;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .tablet .notice,
+      .desk .notice {
+        padding: 16px 24px;
+      }
+      .list {
+        padding: 10px 16px 16px;
+      }
+      .tablet .list,
+      .desk .list {
+        padding: 8px 24px 24px;
+      }
+      .skel.line {
+        height: 22px;
+        margin: 17px 0;
+      }
+      .skel.line:nth-child(3n) {
+        width: 64%;
+      }
+      .skel.line:nth-child(3n + 1) {
+        width: 82%;
+      }
+
+      
+      .go {
+        position: sticky;
+        top: calc(84px + var(--ef-safe-top));
+        display: grid;
+        gap: 16px;
+        border-top: 0;
+        padding: 20px 24px 24px;
+      }
+      .tot {
+        display: grid;
+        gap: 2px;
+      }
+      .tot div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 30px;
+        font-size: 16px;
+      }
+      .tot dt {
+        color: var(--ef-ink-2);
+      }
+      .tot dd {
+        margin: 0;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      .tot .total {
+        margin-top: 4px;
+        padding-top: 8px;
+        border-top: 1px solid var(--ef-rule);
+        font-size: 17px;
+      }
+      .tot .total dt {
+        color: var(--ef-ink);
+        font-weight: 600;
+      }
+      .go .hint {
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .progress {
+        font-size: 15px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        align-items: center;
+        gap: 14px;
+      }
+      .bar .mini {
+        flex: 0 1 auto;
+        min-width: 0;
+        display: grid;
+        gap: 1px;
+        font-size: 14px;
+        line-height: 1.3;
+        color: var(--ef-ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .bar .mini b {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ef-ink);
+        white-space: nowrap;
+      }
+      .bar .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 440px;
+        margin-left: auto;
+        padding: 0 14px;
+      }
+      .foot {
+        margin-top: 4px;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+    `]}field(e=Z,t=0){return j`<header class="field">
+      <div class="field-in">
+        <button class="back" @click=${()=>Bt.back({name:"einkauf"})}>${Ee("back","s")} ${Be("picnic_back")}</button>
+        <div class="word-row">
+          <h1 class="word">${Be("picnic_word")}</h1>
+          ${t?j`<p class="status">${We("picnic_missing",t)}</p>`:Z}
+        </div>
+        ${e}
+      </div>
+    </header>`}sum(e){return e.entries?j`<p class="sum">
+      <b>${We("picnic_products",e.products)}</b> · ${je("picnic_about",{sum:j`<b>${nn(e.cents)}</b>`})}${e.unpriced?` (${We("picnic_unpriced",e.unpriced)})`:""}
+    </p>`:j`<p class="sum">${Be("picnic_none_chosen")}</p>`}line(e,t,i){const n=t?e.small:e.product,s=an.amountOf(e),a=an.smallOf(e),o=t?a:s,r=[t?Be("picnic_small_tag"):"",on(n,o)].filter(Boolean).join(" · ");return j`<div class="pline ${o<1?"zero":""}">
+      <div class="ptxt"><span class="pname">${n.name}</span>${r?j`<span class="pmeta">${r}</span>`:Z}</div>
+      <span class="price ${o>=1&&null===n.price?"none":""}">${((e,t)=>t<1?"":null===e.price?Be("picnic_no_price"):nn(e.price*t))(n,o)}</span>
+      <div class="ctl">
+        <efa-stepper
+          .value=${o}
+          .min=${(t?s:a)>=1?0:1}
+          .max=${20}
+          label=${Be("picnic_qty",{name:n.name})}
+          less=${Be(t?"picnic_small_less":"picnic_less")}
+          more=${Be(t?"picnic_small_more":"picnic_more")}
+          ?disabled=${i}
+          @change=${i=>t?an.setSmallAmount(e,i.detail):an.setAmount(e,i.detail)}
+        ></efa-stepper>
+        <button
+          class="btn quiet small edit"
+          aria-label=${Be(t?"picnic_small_change_for":"picnic_change_for",{name:e.name})}
+          aria-haspopup="dialog"
+          ?disabled=${i}
+          @click=${()=>ui.openSheet({kind:"picnic-product",id:e.item_id,small:t})}
+        >
+          ${Be("picnic_change")}
+        </button>
+      </div>
+    </div>`}row(e,t,i,n=!0){const s=an.picked(e),a=an.sendable(e)&&!i,o=e.description?`${e.name}, ${e.description}`:e.name,r=an.failureOf(e.item_id),l=j`<span class="txt">
+      <span class="what"><span class="name">${e.name}</span>${e.description?j`<span class="qty">${e.description}</span>`:Z}</span>
+      ${e.cart_hint?j`<span class="sub">${Be("shop_cart_hint",{qty:e.cart_hint})}</span>`:Z}
+    </span>`;return j`<li class="prow ${s?"on":""} ${e.product?"":"empty"}">
+      ${e.product?j`<button class="pick ${s?"on":""}" role="checkbox" aria-checked=${s?"true":"false"} aria-label=${Be("picnic_take",{name:o})} aria-disabled=${a?"false":"true"} @click=${()=>a&&an.setPicked(e,!s)}>
+            <span class="box">${s?Ee("check","s"):Z}</span>${l}
+          </button>`:j`<div class="pick"><span class="box open" aria-hidden="true"></span>${l}</div>`}
+      <div class="below">
+        ${e.product?this.line(e,!1,i):j`<button
+              class="btn small choose ${n?"wanted":""}"
+              aria-label=${Be("picnic_choose_for",{name:e.name})}
+              aria-haspopup="dialog"
+              ?disabled=${i||!t.picnic.search}
+              @click=${()=>ui.openSheet({kind:"picnic-product",id:e.item_id,small:!1})}
+            >
+              ${Ee("search","s")} ${Be("picnic_choose")}
+            </button>`}
+        ${e.product&&e.small?this.line(e,!0,i):e.product&&e.rest?j`<div class="rest">
+                <p>${Be("picnic_rest",{rest:(c=e.rest,"de"===Le()?c.replace(/(\d)\.(\d)/g,"$1,$2"):c)})}</p>
+                <button
+                  class="btn quiet small"
+                  aria-label=${Be("picnic_rest_choose_for",{name:e.name})}
+                  aria-haspopup="dialog"
+                  ?disabled=${i||!t.picnic.search}
+                  @click=${()=>ui.openSheet({kind:"picnic-product",id:e.item_id,small:!0})}
+                >
+                  ${Be("picnic_rest_choose")}
+                </button>
+              </div>`:Z}
+        ${r?"picnic_not_tried"===r.code?j`<p class="skipped">${it(r)}</p>`:j`<p class="error" role="alert">${Ee("x","s")}<span>${Be("picnic_row_failed",{message:it(r,"picnic_code_error")})}</span></p>`:Z}
+      </div>
+    </li>`;var c}result(e,t){const i=e=>j`<a class="btn ${e}" href=${Wt({name:"einkauf"})}>${Be("picnic_to_list")}</a>`,n=e.sent.length?j`<button class="btn quiet" aria-disabled=${an.undoing?"true":"false"} @click=${()=>an.undoAll()}>${an.undoing?Be("picnic_undoing"):Be("picnic_undo_all")}</button>`:Z;if(e.undo){const s=e.undo;return j`<section class="card said" role="alert" aria-label=${Be("picnic_result_label")}>
+        <h2 class="t2">${s.back?We("picnic_undo_part",s.back,{total:s.total}):Be("picnic_undo_none")}</h2>
+        <ul>
+          ${s.kept.map(e=>j`<li><b>${e.name}:</b> ${e.text}</li>`)}
+          ${s.untried?j`<li>${We("picnic_undo_untried",s.untried)}</li>`:Z}
+        </ul>
+        <div class="stack">${i(t?"primary":"secondary")} ${n}</div>
+      </section>`}return"done"===e.kind?j`<section class="card said" role="status" aria-label=${Be("picnic_result_label")}>
+        <h2 class="t1">${Ee("check")}<span>${We("picnic_done",e.products)}</span></h2>
+        <p class="hint">${Be("picnic_done_hint")}</p>
+        <div class="stack">${i(t?"primary":"secondary")} ${n}</div>
+      </section>`:"failed"===e.kind?j`<section class="card said" role="alert" aria-label=${Be("picnic_result_label")}>
+        <h2 class="t2">${Be("picnic_failed_title")}</h2>
+        <p>${e.why}</p>
+        ${e.stopped?j`<p>${Be("picnic_stopped")}</p>`:Z}
+      </section>`:j`<section class="card said" role="alert" aria-label=${Be("picnic_result_label")}>
+      <h2 class="t2">${Be(e.other||e.smallFailed||e.why?"picnic_partial_lead":"picnic_partial_lead_maybe")}</h2>
+      <ul>
+        ${e.whole>0?j`<li>${We("picnic_partial_head",e.whole,{total:e.total})}</li>`:Z}
+        ${e.maybe?j`<li>${We("picnic_maybe",e.maybe)}</li>`:Z}
+        ${e.other?j`<li>${We("picnic_partial_rest",e.other)}</li>`:Z}
+        ${e.smallFailed?j`<li>${We("picnic_small_missing",e.smallFailed)}</li>`:Z}
+        ${e.why?j`<li>${e.why}</li>`:Z}
+        ${e.stopped?j`<li>${Be("picnic_stopped")}</li>`:Z}
+      </ul>
+      <div class="stack">${n}</div>
+    </section>`}skeleton(){return j`<div class="card list" aria-busy="true">
+      ${ji()}
+      <div aria-hidden="true">${Array.from({length:6},()=>j`<div class="skel line"></div>`)}</div>
+    </div>`}action(e,t,i){const n=an.sending,s=Be(n?"picnic_sending":i?"picnic_send":"picnic_send_short"),a=j`<button
+      class="btn primary ${i?"block":""}"
+      aria-label=${Be(n?"picnic_sending":"picnic_send")}
+      aria-haspopup="dialog"
+      aria-busy=${n?"true":"false"}
+      aria-disabled=${n?"true":"false"}
+      ?disabled=${!n&&(t||!e.entries)}
+      @click=${()=>!n&&ui.openSheet({kind:"picnic-send"})}
+    >
+      ${s}
+    </button>`,o=!!n&&n.total>60,r=n&&o?j`<p class="progress" role="status">${Be("picnic_sending_progress",{done:n.done,total:n.total})}</p>`:Z;return i?j`<aside class="card go" aria-label=${Be("picnic_cart_label")}>
+        ${e.entries?j`<dl class="tot">
+              <div><dt>${Be("picnic_confirm_products")}</dt><dd>${e.products}</dd></div>
+              ${e.unpriced?j`<div><dt>${Be("picnic_confirm_unpriced")}</dt><dd>${e.unpriced}</dd></div>`:Z}
+              <div class="total"><dt>${Be("picnic_confirm_sum")}</dt><dd>${Be("picnic_about",{sum:nn(e.cents)})}</dd></div>
+            </dl>`:j`<p class="t3">${Be("picnic_none_chosen")}</p>
+              <p class="hint">${Be("picnic_none_hint")}</p>`}
+        ${a} ${r}
+        <p class="hint">${Be("picnic_never_order")}</p>
+      </aside>`:j`<div class="bar ${ui.navTop?"safe":""}">
+      <p class="mini">${e.entries?j`<b>${Be("picnic_about",{sum:nn(e.cents)})}</b><span role=${o?"status":Z}>${n&&o?Be("picnic_sending_progress",{done:n.done,total:n.total}):We("picnic_products",e.products)}</span>`:j`<span>${Be("picnic_none_chosen")}</span>`}</p>
+      ${a}
+    </div>`}render(){const e=`page ${ui.layout} ${ui.navTop?"top":""}`,t=hi.shopState,i="ready"===t?hi.shop:null;if(!i)return j`<div class=${e}>
+        ${this.field()}
+        <div class="body">
+          <div class="pc"><div class="main">${"error"===t?Wi(hi.shopFailure,"shop_failed",()=>hi.retryShop()):this.skeleton()}</div></div>
+        </div>
+      </div>`;if("not_set_up"===i.picnic.reason_code)return j`<div class=${e}>
+        ${this.field()}
+        <div class="body">
+          <div class="pc">
+            <div class="main">
+              <div class="card said">
+                <h2 class="t2">${Be("picnic_not_set_up_title")}</h2>
+                <p class="hint">${Be("picnic_not_set_up_hint")}</p>
+                <div class="stack"><a class="btn secondary" href=${Wt({name:"einkauf"})}>${Be("picnic_to_list")}</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;const n=i.picnic.available,s=!n||!!an.sending||an.undoing,a=i.items.filter(e=>!Zt(e)),o=a.filter(e=>e.sent_uncertain),r=a.filter(e=>e.skip&&!e.sent_uncertain),l=a.filter(e=>!e.skip&&!e.sent_uncertain),c=l.filter(e=>"picnic"===e.buyer),d=l.filter(e=>"picnic"!==e.buyer),h=an.totals(l),p=an.result,u="desk"===ui.layout,f=l.some(e=>an.sendable(e))||!!an.sending,g=this.showSelf??(0===c.length&&!p),m=n?c.filter(e=>!e.product).length:0;return j`<div class=${e} style=${f&&!u?"--ef-bar-h: 81px":""}>
+      ${this.field(n?this.sum(h):Z,m)}
+      <div class="body">
+        <div class="pc">
+          <div class="main">
+            ${p?this.result(p,!f):Z}
+            ${n?i.picnic.search?Z:j`<p class="card notice" role="status">${Be("picnic_no_search")}</p>`:j`<div class="card said" role="status">
+                  <h2 class="t2">${Be("picnic_off_title")}</h2>
+                  <p>${Qe(i.picnic.reason_code)}</p>
+                  <p class="hint">${Be("picnic_off_hint")}</p>
+                </div>`}
+            ${c.length||"done"!==p?.kind?j`<section class="card sect" aria-label=${Be("picnic_for")}>
+                  <header class="ghead"><h2 class="label">${Be("picnic_for")}</h2>${c.length?j`<span class="n">${c.length}</span>`:Z}</header>
+                  ${c.length?j`<ul class="rows">${c.map(e=>this.row(e,i,s))}</ul>`:j`<div class="said">
+                        <h3 class="t2">${Be("picnic_empty_title")}</h3>
+                        <p class="hint">${Be("picnic_empty_hint")}</p>
+                        <div class="stack"><a class="btn secondary" href=${Wt({name:"einkauf"})}>${Be("picnic_to_list")}</a></div>
+                      </div>`}
+                </section>`:Z}
+            ${o.length?j`<section class="card sect" aria-label=${Be("picnic_maybe_head")}>
+                  <header class="ghead"><h2 class="label">${Be("picnic_maybe_head")}</h2><span class="n">${o.length}</span></header>
+                  <ul class="rows plain">
+                    ${o.map(e=>j`<li>
+                        <span class="txt"><span class="what"><span class="name">${e.name}</span>${e.description?j`<span class="qty">${e.description}</span>`:Z}</span>${e.product?j`<span class="sub">${e.product.name}</span>`:Z}</span>
+                        <button class="btn quiet small" aria-label=${Be("shop_not_in_cart_for",{name:e.name})} ?disabled=${hi.shopPending(e.item_id)||!!an.sending} @click=${()=>xn(e)}>${Be("shop_not_in_cart")}</button>
+                      </li>`)}
+                  </ul>
+                  <p class="note hint">${Be("shop_maybe")}</p>
+                </section>`:Z}
+            ${d.length?j`<div class="folded">
+                  <button class="fold t3" aria-expanded=${g?"true":"false"} aria-controls="picnic-self" @click=${()=>{this.showSelf=ks.self=!g}}>${Be("picnic_self_fold",{n:d.length})} ${Ee("down","s")}</button>
+                  ${g?j`<section class="card sect" id="picnic-self" aria-label=${Be("picnic_self_fold",{n:d.length})}>
+                        <ul class="rows">${d.map(e=>this.row(e,i,s,!1))}</ul>
+                      </section>`:Z}
+                </div>`:Z}
+            ${r.length?j`<div class="folded">
+                  <button class="fold t3" aria-expanded=${this.showNever?"true":"false"} aria-controls="picnic-never" @click=${()=>{this.showNever=ks.never=!this.showNever}}>${Be("picnic_never_fold",{n:r.length})} ${Ee("down","s")}</button>
+                  ${this.showNever?j`<section class="card sect" id="picnic-never" aria-label=${Be("picnic_never_fold",{n:r.length})}>
+                        <ul class="rows plain">
+                          ${r.map(e=>j`<li>
+                              <span class="txt"><span class="what"><span class="name">${e.name}</span>${e.description?j`<span class="qty">${e.description}</span>`:Z}</span></span>
+                              <button class="btn quiet small" aria-label=${Be("picnic_take_back_for",{name:e.name})} ?disabled=${!!an.sending} @click=${()=>an.skip(e,!1)}>${Be("picnic_take_back")}</button>
+                            </li>`)}
+                        </ul>
+                      </section>`:Z}
+                </div>`:Z}
+            ${f&&!u?j`<p class="hint foot">${Be("picnic_never_order")}</p>`:Z}
+          </div>
+          ${f&&u?this.action(h,s,!0):Z}
+        </div>
+      </div>
+      ${f&&!u?this.action(h,s,!1):Z}
+    </div>`}};e([ze()],ys.prototype,"showSelf",void 0),e([ze()],ys.prototype,"showNever",void 0),ys=e([Ve("efa-picnic")],ys);let ws=class extends ce{constructor(){super(),this.listing=!1,this.asking=!1,this.mending=!1,this.touched=!1,this.synced=!1,new pi(this,hi,ui)}static{this.styles=[Re,Ce,Me,o`
+      .recipe {
+        padding-bottom: calc(96px + var(--ef-safe-bottom));
+      }
+
+      .sheet {
+        position: relative;
+        background: var(--ef-card);
+      }
+      .hero {
+        position: relative;
+      }
+      .over {
+        position: absolute;
+        inset: 0 0 auto 0;
+        display: flex;
+        gap: 8px;
+        padding: 12px var(--ef-gr) 0 var(--ef-gl);
+      }
+      .over button {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--ef-card);
+        color: var(--ef-ink);
+        transition: background-color 0.15s;
+      }
+      @media (hover: hover) {
+        .over button:hover {
+          background: var(--ef-card-2);
+        }
+      }
+      .over button:focus-visible {
+        box-shadow: 0 0 0 2px var(--ef-card);
+      }
+      .over button[aria-pressed="true"] {
+        color: var(--ef-red);
+      }
+      
+      .hero.nophoto .over button {
+        border: 2px solid var(--ef-ink);
+      }
+      
+      .ptab {
+        position: absolute;
+        left: var(--ef-gl);
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 9px 9px 0 0;
+        background: var(--ef-linen);
+        color: var(--ef-on-linen);
+        font-family: var(--ef-font-narrow);
+        font-size: 15px;
+        font-weight: 700;
+        font-stretch: 85%;
+        white-space: nowrap;
+      }
+      .ptab.now {
+        background: var(--ef-red);
+        color: var(--ef-on-red);
+      }
+      .cols {
+        padding: 0 var(--ef-gr) 0 var(--ef-gl);
+      }
+      .head {
+        padding-top: 18px;
+      }
+      .title {
+        font-family: var(--ef-font-narrow);
+        font-size: 32px;
+        line-height: 1.04;
+        font-weight: 800;
+        font-stretch: 82%;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+        overflow-wrap: break-word;
+      }
+      .sub {
+        margin-top: 8px;
+        font-size: 17px;
+        line-height: 1.35;
+        color: var(--ef-ink-2);
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 16px;
+        margin-top: 14px;
+        font-size: 16px;
+      }
+      .head .label {
+        margin-top: 6px;
+      }
+      .src {
+        margin-top: 6px;
+        font-size: 15px;
+        color: var(--ef-ink-2);
+      }
+      .src a {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        color: var(--ef-ink);
+        font-weight: 650;
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 4px;
+      }
+      section {
+        margin-top: 34px;
+      }
+      .sec-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 48px;
+        margin-bottom: 10px;
+      }
+      .written {
+        margin: -4px 0 12px;
+      }
+      .steps .t2 {
+        margin-bottom: 12px;
+      }
+      .to-list {
+        margin-top: 16px;
+      }
+      .listed {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .listed .ic {
+        margin-top: 1px;
+        color: var(--ef-ink);
+      }
+      
+      .notice {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 12px 14px;
+        border: 2px dashed var(--ef-ink-2);
+        font-size: 16px;
+        line-height: 1.4;
+      }
+      .notice div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+      }
+      ol li {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: 8px;
+        align-items: start;
+        padding: 14px 0 18px;
+        border-top: 1px solid var(--ef-rule);
+      }
+      .n {
+        font-family: var(--ef-font-narrow);
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 800;
+        font-stretch: 78%;
+        font-variant-numeric: tabular-nums;
+      }
+      ol p {
+        max-width: 68ch;
+        font-size: 17px;
+        line-height: 1.55;
+        text-wrap: pretty;
+      }
+      .bar .primary {
+        flex: 1;
+      }
+      .bar .secondary {
+        min-height: 56px;
+      }
+      .inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      
+      .gone {
+        display: grid;
+        gap: 16px;
+        justify-items: start;
+        padding: 40px var(--ef-gr) 44px var(--ef-gl);
+      }
+      
+      .hero.bare {
+        height: 56px;
+      }
+      .hero.bare + .gone {
+        padding-top: 24px;
+      }
+      
+      .hero .skel {
+        aspect-ratio: 4 / 3;
+      }
+      .plate {
+        width: 78%;
+        height: 34px;
+      }
+      .plate.short {
+        width: 46%;
+        height: 20px;
+        margin: 16px 0 28px;
+      }
+      
+      .phone .wait .head {
+        padding-bottom: 18px;
+      }
+      .phone .wait .plate.short {
+        margin-bottom: 0;
+      }
+
+      
+      .tablet.recipe {
+        padding: 28px var(--ef-gr) calc(96px + var(--ef-safe-bottom)) var(--ef-gl);
+      }
+      .tablet.recipe.tabbed {
+        padding-top: 56px;
+      }
+      .tablet .sheet {
+        max-width: 860px;
+        margin: 0 auto;
+        padding-bottom: 36px;
+        border-top: var(--ef-edge, 4px) solid var(--ef-linen);
+      }
+      .tablet .cols {
+        padding: 0 28px;
+      }
+      .tablet .over {
+        padding: 12px 12px 0;
+      }
+      .tablet .title {
+        font-size: 40px;
+      }
+      .tablet .hero .skel {
+        aspect-ratio: 16 / 9;
+      }
+      .tablet .bar {
+        padding-left: max(var(--ef-gl), calc(50% - 430px));
+        padding-right: max(var(--ef-gr), calc(50% - 430px));
+      }
+
+      
+      .desk.recipe {
+        max-width: var(--ef-max);
+        margin: 0 auto;
+        padding: 32px var(--ef-gr) 72px var(--ef-gl);
+      }
+      .desk.recipe.tabbed {
+        padding-top: 60px;
+      }
+      .desk .sheet {
+        border-top: var(--ef-edge, 5px) solid var(--ef-linen);
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        grid-template-areas: "hero head" "ing steps";
+        column-gap: 48px;
+      }
+      .tablet .sheet.now,
+      .desk .sheet.now {
+        border-top-color: var(--ef-red);
+      }
+      .tablet .ptab,
+      .desk .ptab {
+        left: 0;
+        bottom: 100%;
+        margin-bottom: var(--ef-edge, 4px);
+      }
+      .desk .hero {
+        grid-area: hero;
+      }
+      .desk .over {
+        padding: 12px 12px 0;
+      }
+      .desk .cols {
+        display: contents;
+      }
+      .desk .head {
+        grid-area: head;
+        align-self: center;
+        padding: 28px 44px 28px 0;
+      }
+      .desk .title {
+        font-size: 48px;
+      }
+      .desk .sub {
+        font-size: 19px;
+      }
+      .desk .facts {
+        font-size: 17px;
+      }
+      .desk .ing {
+        grid-area: ing;
+        margin-top: 36px;
+        padding: 0 0 44px 44px;
+      }
+      .desk .steps {
+        grid-area: steps;
+        margin-top: 36px;
+        padding: 0 44px 44px 0;
+      }
+      .desk ol p {
+        font-size: 18px;
+      }
+      .desk .gone,
+      .desk .hero.bare {
+        grid-column: 1 / -1;
+      }
+      .desk .gone {
+        padding: 56px 44px;
+      }
+      .desk .hero.bare + .gone {
+        padding-top: 24px;
+      }
+      .desk .wait .head {
+        padding-left: 0;
+      }
+    `]}connectedCallback(){super.connectedCallback(),this.open(null!==Bt.restore)}willUpdate(e){const t=e.get("ref");t&&(Dt(hi.resolve(t),hi.resolve(this.ref))?hi.wantRecipe(this.ref,null,!0):this.open(!1))}open(e){this.touched=!1,this.asking=!1,this.synced=e||"ready"===hi.planState,hi.wantRecipe(this.ref,e?null:hi.plannedServings(this.ref),e)}updated(){if(!this.synced&&"ready"===hi.planState){this.synced=!0;const e=hi.plannedServings(this.ref);this.touched||null===e||hi.wantRecipe(this.ref,e)}const e=hi.resolve(this.ref);Dt(e,this.ref)||(ui.moveChecked(Mt(this.ref),Mt(e)),Bt.replace({name:"rezept",ref:e}))}entryForList(e,t){if("own"!==e.kind)return null;for(const i of hi.plannedOn(e.id)){const n=hi.entry({id:e.id,date:i});if(n&&!n.onList&&(null===n.servings||n.servings===t))return{id:e.id,date:i}}return null}async putOnList(e,t,i){if(this.listing)return;this.listing=!0;const n=this.entryForList(t,i);try{n?await yi([n]):await zi(t,e.scalable?i:null)}finally{this.listing=!1}}async mend(e,t){this.mending||(this.mending=!0,await(t?async function(e){const t=await hi.forgetMissing(e);t.ok?ui.say(Be("missing_forgotten")):ui.fail(_i("missing_forget_failed",t.failure))}(e):async function(e){const t=await hi.restoreMissing(e);t.ok?t.value.left>0?ui.fail(Be("missing_restored_part")):ui.say(Be("missing_restored")):ui.fail(_i("missing_restore_failed",t.failure))}(e)),this.mending=!1,this.asking=!1)}back(){return j`<button aria-label=${Be("back")} @click=${()=>Bt.back({name:"start"})}>${Ee("back")}</button>`}placeholder(e,t){if("error"===e.state){const i="not_found"===e.failure?.code;return j`<div class="recipe ${t}">
+        <article class="sheet">
+          <div class="hero bare"><div class="over">${this.back()}</div></div>
+          <div class="gone" role="alert">
+            <h1 class="t2">${i?Be("recipe_gone"):it(e.failure,"recipe_failed")}</h1>
+            ${i?j`<a class="btn primary" href=${Wt({name:"start"})}>${Be("to_start")}</a>`:j`<button class="btn secondary" @click=${()=>hi.wantRecipe(this.ref,hi.plannedServings(this.ref))}>${Be("retry")}</button>`}
+          </div>
+        </article>
+      </div>`}return j`<div class="recipe ${t}" aria-busy="true">
+      ${ji()}
+      <article class="sheet wait">
+        <div class="hero">
+          <div class="skel"></div>
+          <div class="over">${this.back()}</div>
+        </div>
+        <div class="cols">
+          <header class="head" aria-hidden="true">
+            <div class="skel plate"></div>
+            <div class="skel plate short"></div>
+          </header>
+        </div>
+      </article>
+    </div>`}missing(e,t){return j`<div class="notice" role="status">
+      <p>${this.asking?Be("missing_ask"):We("missing",e.missing.length)}</p>
+      <div>
+        ${this.asking?j`<button class="btn secondary small" @click=${()=>this.asking=!1}>${Be("cancel")}</button>
+              <button class="btn quiet small danger" ?disabled=${this.mending} @click=${()=>this.mend(t,!0)}>${Be("missing_yes")}</button>`:j`<button class="btn secondary small" ?disabled=${this.mending} @click=${()=>this.mend(t,!1)}>${Be("missing_restore")}</button>
+              <button class="btn quiet small" ?disabled=${this.mending} @click=${()=>this.asking=!0}>${Be("missing_forget")}</button>`}
+      </div>
+    </div>`}render(){const e=ui.layout,t=hi.recipe(this.ref),i=t.recipe;if(!i)return this.placeholder(t,e);const n=hi.resolve(this.ref),s=hi.isSaved(n),{title:a,sub:o}=At(i.title),r=hi.today,l=t.servings,c="own"===n.kind?hi.plannedOn(n.id):[],d=c.includes(r),h={ref:n,title:i.title,photo:i.photo,servings:i.scalable?l:vt(i.base,hi.defaultServings)},p=()=>ui.openSheet({kind:"plan",dish:h}),u=Wt({name:"kochen",ref:n}),f=d?j`<a class="btn primary" href=${u}>${Be("cook_now")}</a>
+          <button class="btn secondary" @click=${p}>${Be("plan")}</button>`:j`<button class="btn primary" @click=${p}>${Be("plan")}</button>
+          <a class="btn secondary" href=${u}>${Be("cook")}</a>`,g=c.length?c[0]===r||c[0]===ot(r,1)?gt(c[0],r):ft(c[0]):"",m=g?j`<p class="ptab ${d?"now":""}">${Be("planned_for",{day:g})}</p>`:Z,_=[_t(i.minutes),i.ingredients.length?We("count_ingredients",i.ingredients.length):"",i.steps.length?We("count_steps",i.steps.length):""].filter(Boolean),b=Et(i.url),v=b?je("from_site",{site:j`<a href=${i.url} target="_blank" rel="noopener noreferrer" aria-label=${Be("to_source",{site:b})} title=${Be("to_source",{site:b})}>${b} ${Ee("external","s")}</a>`}):"own"===n.kind?Be("from_cookbook"):hi.sourceName(i.sourceId),k="own"===n.kind?c.find(e=>hi.entry({id:n.id,date:e})?.onList):void 0,y=i.photo||"desk"===e?"tablet"===e?"16 / 9":"4 / 3":"16 / 6";return j`<div class="recipe ${e} ${g?"tabbed":""}">
+      <article class="sheet ${d?"now":""}">
+        ${"phone"===e?Z:m}
+        <div class="hero ${i.photo?"":"nophoto"}">
+          <efa-photo .photo=${i.photo} ratio=${y} sizes=${"desk"===e?"50vw":"100vw"} eager label=${i.title}></efa-photo>
+          <div class="over">
+            ${this.back()}
+            <span class="grow"></span>
+            <button aria-pressed=${s?"true":"false"} aria-label=${Be(s?"heart_off":"heart_on")} @click=${()=>wi(n,i.title)}>${Ee("heart",s?"fill":"")}</button>
+            ${"own"===n.kind?j`<button aria-label=${Be("recipe_more")} @click=${()=>ui.openSheet({kind:"recipe",id:n.id,title:i.title})}>${Ee("more")}</button>`:Z}
+          </div>
+          ${"phone"===e?m:Z}
+        </div>
+        <div class="cols">
+          <header class="head">
+            <h1 class="title">${a}</h1>
+            ${o?j`<p class="sub">${o}</p>`:Z}
+            ${_.length?j`<p class="facts">${_.map(e=>j`<span>${e}</span>`)}</p>`:Z}
+            ${i.tags.length?j`<p class="label">${i.tags.slice(0,3).join(" · ")}</p>`:Z}
+            ${v?j`<p class="src">${v}</p>`:Z}
+            ${"desk"===e?j`<div class="inline">${f}</div>`:Z}
+          </header>
+          <section class="ing">
+            <header class="sec-row">
+              <h2 class="t2">${Be("ingredients")}</h2>
+              ${i.scalable&&null!==l?j`<efa-stepper
+                    .value=${l}
+                    .min=${1}
+                    .max=${99}
+                    unit=${Be("servings_unit")}
+                    @change=${e=>{this.touched=!0,hi.setRecipeServings(n,e.detail,e=>ui.fail(_i("servings_failed",e)))}}
+                  ></efa-stepper>`:null!==l?j`<span class="meta">${We("for_servings",l)}</span>`:Z}
+            </header>
+            ${i.scalable&&null!==i.base&&null!==l&&i.base!==l?j`<p class="meta written">${We("in_recipe",i.base)}</p>`:Z}
+            ${i.missing.length&&null!==i.id?this.missing(i,i.id):Z}
+            <efa-ingredients .lines=${i.ingredients} of=${Mt(n)} ?busy=${t.busy}></efa-ingredients>
+            <button class="btn secondary block to-list" ?disabled=${this.listing||t.busy} @click=${()=>this.putOnList(i,n,l)}>${this.listing?Be("listing"):Be("to_list")}</button>
+            ${k?j`<p class="meta listed">${Ee("check","s")}<span>${Be("on_list_for",{day:bi(k)})}</span></p>`:Z}
+          </section>
+          ${i.steps.length?j`<section class="steps">
+                <h2 class="t2">${Be("method")}</h2>
+                <ol>
+                  ${i.steps.map((e,t)=>j`<li><span class="n" aria-hidden="true">${t+1}</span><p>${e}</p></li>`)}
+                </ol>
+              </section>`:Z}
+        </div>
+      </article>
+      ${"desk"===e?Z:j`<div class="bar safe">${f}</div>`}
+    </div>`}};e([Se({attribute:!1})],ws.prototype,"ref",void 0),e([ze()],ws.prototype,"listing",void 0),e([ze()],ws.prototype,"asking",void 0),e([ze()],ws.prototype,"mending",void 0),ws=e([Ve("efa-view-recipe")],ws);let xs=class extends ce{constructor(){super(),this.ratio="4 / 3",this.sizes="50vw",this.sub=!1,this.kept=!1,this.where="",new pi(this,hi)}static{this.styles=[Re,Ce,Me,o`
+      :host {
+        min-width: 0;
+      }
+      article {
+        position: relative;
+        height: 100%;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .media {
+        position: relative;
+      }
+      .media a {
+        display: block;
+      }
+      .on-photo {
+        position: absolute;
+        right: 8px;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        transition: background-color 0.15s, transform 0.1s;
+      }
+      .on-photo:active {
+        transform: translateY(1px);
+      }
+      .on-photo:focus-visible {
+        box-shadow: 0 0 0 2px var(--ef-card);
+      }
+      .heart {
+        top: 8px;
+        background: var(--ef-card);
+        color: var(--ef-ink);
+      }
+      .heart[aria-pressed="true"] {
+        color: var(--ef-red);
+      }
+      .add {
+        bottom: 8px;
+        background: var(--ef-primary);
+        color: var(--ef-on-primary);
+      }
+      @media (hover: hover) {
+        .add:hover {
+          background: var(--ef-primary-2);
+        }
+        .text:hover .t3 {
+          text-decoration: underline;
+          text-decoration-thickness: 2px;
+          text-underline-offset: 3px;
+        }
+      }
+      .text {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 14px 14px;
+      }
+      .t3 {
+        hyphens: auto;
+        hyphenate-limit-chars: 16 5 5;
+        -webkit-hyphenate-limit-before: 5;
+        -webkit-hyphenate-limit-after: 5;
+      }
+      .subline {
+        margin-top: 2px;
+        font-size: 15px;
+        line-height: 1.35;
+        color: var(--ef-ink-2);
+      }
+      
+      .line {
+        display: flex;
+        align-items: baseline;
+        gap: 0 8px;
+        margin-top: auto;
+        padding-top: 8px;
+        font-size: 14px;
+        line-height: 1.35;
+        color: var(--ef-ink-2);
+      }
+      .line b {
+        flex: none;
+        white-space: nowrap;
+        font-weight: 600;
+        color: var(--ef-ink);
+      }
+      .line .where {
+        flex: 1;
+        min-width: 0;
+      }
+    `]}render(){const e=this.dish,t=hi.resolve(e.ref),i=hi.isSaved(t),{title:n,sub:s}=At(e.title),a=Wt({name:"rezept",ref:t}),o=this.where||(i?Be("cookbook"):hi.sourceName(e.sourceId)||Et(e.url)),r=_t(e.minutes);return j`<article class="card">
+      <div class="media">
+        <a href=${a} tabindex="-1" aria-hidden="true"><efa-photo .photo=${e.photo} ratio=${this.ratio} sizes=${this.sizes} label=${e.title}></efa-photo></a>
+        ${this.kept?Z:j`<button class="on-photo heart" aria-pressed=${i?"true":"false"} aria-label=${Be(i?"heart_off_named":"heart_on_named",{title:n})} @click=${()=>wi(t,e.title)}>
+              ${Ee("heart",i?"fill":"")}
+            </button>`}
+        <button class="on-photo add" aria-label=${Be("plan_named",{title:n})} @click=${()=>ui.openSheet({kind:"plan",dish:{ref:t,title:e.title,photo:e.photo,servings:e.servings}})}>${Ee("plus")}</button>
+      </div>
+      <a class="text" href=${a}>
+        <h3 class="t3"><efa-clamp .lines=${2} .text=${n}></efa-clamp></h3>
+        ${this.sub&&s?j`<p class="subline"><efa-clamp .lines=${1} .text=${s}></efa-clamp></p>`:Z}
+        <p class="line">${r?j`<b>${r}</b>`:Z}<efa-clamp class="where" drop .lines=${1} .text=${o}></efa-clamp></p>
+      </a>
+    </article>`}};e([Se({attribute:!1})],xs.prototype,"dish",void 0),e([Se()],xs.prototype,"ratio",void 0),e([Se()],xs.prototype,"sizes",void 0),e([Se({type:Boolean})],xs.prototype,"sub",void 0),e([Se({type:Boolean})],xs.prototype,"kept",void 0),e([Se()],xs.prototype,"where",void 0),xs=e([Ve("efa-recipe-card")],xs);const $s=()=>{const e=hi.ideasState,t="desk"===ui.layout?4:6,i=hi.ideas.slice(0,t);let n;return n="ready"===e&&i.length?j`${hi.ideasFromSites?Z:j`<p class="hint sites">${Be("ideas_sites_down")}</p>`}
+      <div class="row ${hi.ideasBusy?"busy":""}" aria-busy=${hi.ideasBusy?"true":"false"}>
+        ${i.map(e=>j`<efa-recipe-card .dish=${e} ratio="4 / 3" sizes=${"(min-width: 1100px) 25vw, (min-width: 700px) 34vw, 72vw"} sub></efa-recipe-card>`)}
+      </div>`:"ready"===e?j`<p class="hint">${Be("ideas_empty")}</p>`:"error"===e?j`<div class="quiet" role="alert">
+      <p class="hint">${Be("ideas_failed")}</p>
+      <button class="btn secondary small" @click=${()=>hi.needIdeas()}>${Be("retry")}</button>
+    </div>`:j`${ji()}
+      <div class="row" aria-hidden="true">${Array.from({length:t},()=>j`<div class="skel"></div>`)}</div>`,j`<section>
+    <header class="sec-head">
+      <h2 class="t2">${Be("ideas_title")}</h2>
+      ${"ready"===e?j`<button class="icon-btn" aria-label=${Be("ideas_more")} ?disabled=${hi.ideasBusy} @click=${()=>hi.otherIdeas()}>${Ee("refresh")}</button>`:Z}
+    </header>
+    ${n}
+  </section>`},Ss=o`
+  .quiet {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px 8px;
-    width: 100%;
-    min-height: 44px;
-    padding: 6px 8px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--ef-text2);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
+    gap: 10px 18px;
   }
-  .done-toggle:hover { background: var(--ef-hover); }
-  .done-toggle .chev { width: 20px; height: 20px; transform: rotate(-90deg); transition: transform 0.15s; }
-  .done-toggle[aria-expanded="true"] .chev { transform: none; }
-  .done-title { font-weight: 500; color: var(--ef-text); }
-  .done-hint { font-size: 0.88em; }
-  .done-list { margin-top: 4px; }
-  .shop-list[hidden] { display: none; }
-  .done-item .nm { color: var(--ef-text2); text-decoration: line-through; font-weight: 400; }
-  .done-item .lead-ico { color: var(--ef-success); }
-  .done-item .when { color: var(--ef-text2); font-size: 0.85em; }
-  .shop.v5 .shop-body { align-items: stretch; }
-  .shop.v5 .shop-item > .btn.small { align-self: start; margin-top: 2px; }
-  .done-list .shop-item.sent .product.static { font-size: 0.9em; }
-  .done-list .shop-item.sent .product.static .pname { color: var(--ef-text2); }
-  .pick.dept-pick { justify-content: space-between; min-height: 48px; }
-  .pick.dept-pick[aria-pressed="true"] { background: var(--ef-tint); }
-  @media (prefers-reduced-motion: reduce) {
-    .done-toggle .chev, .done-btn .ring, .done-btn .ring svg.i { transition: none; }
+  .sites {
+    margin-bottom: 12px;
   }
+  .row.busy {
+    opacity: 0.5;
+  }
+  .row .skel {
+    aspect-ratio: 4 / 3.9;
+  }
+`,zs="\0hidden",As={q:"",tab:"entdecken",tag:"",shelf:""};let Ps=null;const Ts=e=>({ref:Rt(e.id),title:e.name,photo:e.photo,minutes:e.minutes,sourceId:"",url:e.source??"",servings:vt(e.yields,hi.defaultServings)}),Es=(e,t)=>e.name.localeCompare(t.name);let Rs=class extends ce{constructor(){super(),this.q=As.q,this.tab=As.tab,this.tag=As.tag,this.shelf=As.shelf,this.web=null,this.webFailure=null,this.seq=0,this.timer=0,this.offRoute=null,new pi(this,hi,ui)}connectedCallback(){super.connectedCallback();const e=Bt.take(),t=this.q.trim();e?this.choose(e):t.length>=3&&Ps?.q===t?this.web=Ps.res:t&&this.search(0),this.offRoute=Bt.subscribe(()=>{const e=Bt.take();e&&this.choose(e)})}disconnectedCallback(){super.disconnectedCallback(),this.offRoute?.(),this.offRoute=null,window.clearTimeout(this.timer),this.seq+=1}updated(){Object.assign(As,{q:this.q,tab:this.tab,tag:this.tag,shelf:this.shelf});for(const e of this.renderRoot.querySelectorAll("efa-tabs")){const t="tabpanel"===e.nextElementSibling?.getAttribute("role")?e.nextElementSibling:this.renderRoot.querySelector(".panel");e.panel!==t&&(e.panel=t)}}static{this.styles=[Re,Ce,Me,Ss,o`
+      .field .input {
+        border-color: transparent;
+      }
+      .search {
+        margin-top: 14px;
+      }
+      .tablet .word-row,
+      .desk .word-row {
+        gap: 32px;
+      }
+      .tablet .search,
+      .desk .search {
+        flex: 0 1 520px;
+        margin: 0 0 12px;
+      }
+      .desk .search {
+        margin-bottom: 18px;
+      }
+      .field efa-tabs {
+        display: block;
+        margin-top: 18px;
+      }
+      .tablet .field efa-tabs {
+        margin-top: 30px;
+      }
+      .desk .field efa-tabs {
+        margin-top: 22px;
+      }
+      .add {
+        cursor: pointer;
+      }
+      @media (hover: hover) {
+        .add:hover {
+          background: var(--ef-linen-2);
+        }
+        .cat:hover {
+          background: var(--ef-card-2);
+        }
+      }
+      .tablet .add,
+      .desk .add {
+        flex: none;
+        margin-left: auto;
+        padding: 0 18px;
+      }
 
-  /* Dinner ideas (0.6.0): a swipe row on the phone, a grid on wide screens */
-  .sugg { margin-top: 20px; }
-  .sugg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-  .sugg-head h2 { margin: 0; font-size: 1.1em; font-weight: 500; line-height: 1.3; }
-  .sugg-more { min-height: 40px; padding: 0 12px 0 10px; margin-right: -4px; border-color: transparent; background: transparent; color: var(--ef-primary); }
-  .sugg-more:hover { background: var(--ef-tint); }
-  .sugg-more svg.i { width: 20px; height: 20px; }
-  .sugg-more[aria-busy="true"] svg.i { animation: sugg-spin 1s linear infinite; }
-  @keyframes sugg-spin { to { transform: rotate(360deg); } }
-  .sugg-list {
-    display: flex;
-    gap: 12px;
-    margin: 10px -16px 0;
-    padding: 2px 16px 10px;
-    list-style: none;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 16px;
-    scrollbar-width: none;
-  }
-  .sugg-list::-webkit-scrollbar { display: none; }
-  .sugg-list > .sugg-item, .sugg-list > .sugg-card { flex: 0 0 min(60%, 220px); min-width: 0; scroll-snap-align: start; display: flex; }
-  .sugg-card .photo { aspect-ratio: 16 / 10; }
-  .sugg-foot { margin-top: 2px; }
-  .sugg-foot .sugg-more { margin: 0 0 0 -10px; }
-  .sugg-item > .sugg-card { flex: 1; }
-  .wide .sugg-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 16px;
-    margin: 12px 0 0;
-    padding: 0;
-    overflow: visible;
-  }
-  .wide:not(.mid) .sugg-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .sugg-card .card-body { flex: 1; }
-  .sugg-card .meta .src { display: inline-block; max-width: 100%; }
-  .sugg-saved { color: var(--ef-success); }
-  .sugg-saved svg.i { vertical-align: -3px; margin-right: 2px; }
-  .sugg-act { padding: 0 12px 12px; }
-  .btn.sugg-btn, .sugg-btn {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 8px;
-    gap: 6px;
-    font-size: 0.94em;
-    justify-content: center;
-    white-space: normal;
-    text-align: center;
-    line-height: 1.2;
-  }
-  .sugg-btn svg.i { flex: none; width: 20px; height: 20px; }
-  .sugg-btn.busy svg.i { animation: sugg-spin 1s linear infinite; }
-  .sugg-done { display: flex; align-items: center; gap: 6px; color: var(--ef-success); font-size: 0.92em; }
-  .sugg-skel-btn { height: 44px; margin-top: 8px; border-radius: 22px; }
-  .skel-card .card-body { padding-bottom: 12px; }
-  .sugg-note, .sugg-down { display: flex; align-items: center; gap: 8px; color: var(--ef-text2); font-size: 0.92em; }
-  .sugg-note { flex-wrap: wrap; margin-top: 10px; padding: 12px 14px; border: 1px dashed var(--ef-divider); border-radius: var(--ef-radius); }
-  .sugg-note > span { flex: 1 1 12em; }
-  .sugg-note svg.i, .sugg-down svg.i { flex: none; width: 20px; height: 20px; opacity: 0.8; }
-  .sugg-down { margin: 8px 0 0; }
-  @media (prefers-reduced-motion: reduce) {
-    .sugg-more[aria-busy="true"] svg.i, .sugg-btn.busy svg.i { animation: none; }
-    .sugg-list { scroll-behavior: auto; }
-  }
-`;function at(e,t){if(null==t||!Number.isFinite(t)||t<=0)return"";const i=Math.round(t),s=Math.floor(i/60),n=i%60;return 0===s?st(e,"minutes",{n}):0===n?st(e,"hours",{h:s}):st(e,"hours_minutes",{h:s,m:n})}function ot(e,t){if(null==t)return"";const i={.25:"¼",.5:"½",.75:"¾"},s=Math.floor(t),n=+(t-s).toFixed(2);return i[String(n)]?`${s>0?s:""}${i[String(n)]}`:t.toLocaleString("de"===e?"de-DE":"en-US",{maximumFractionDigits:2})}function rt(e,t){if("de"!==e||!t||!t.includes("."))return t;let i=0,s="";for(let e=0;e<t.length;e++){const n=t[e];"("===n?i++:")"===n&&i>0&&i--;const a=/\d/.test(t[e-1]??"")&&/\d/.test(t[e+1]??"");s+="."===n&&0===i&&a?",":n}return s}function lt(e,t){if(null==t||""===t)return"";const i="number"==typeof t?t:Number(String(t).trim());return Number.isFinite(i)?i.toLocaleString("de"===e?"de-DE":"en-US",{maximumFractionDigits:2,useGrouping:!1}):String(t)}function ht(e){if(!e)return"";try{return new URL(e).hostname.replace(/^www\./,"")}catch{return e}}function ct(e){try{const t=new URL(e.trim());return"https:"===t.protocol||"http:"===t.protocol}catch{return!1}}function dt(e,t){const i=`picnic_code_${t??""}`;return st(e,function(e){return Object.prototype.hasOwnProperty.call(tt,e)}(i)?i:"picnic_code_error")}function pt(e){const t=e??{};for(const e of[t.code,t.translation_key])if("unscheduled_entry"===e||"plan_entry_lost"===e)return e;return null}function _t(e){const t=e.replace(/^\/+/,"").split("/"),i=e=>{try{return decodeURIComponent(e??"")}catch{return""}};switch(t[0]){case"collection":{const e=Number(t[1]);return t[1]&&Number.isInteger(e)&&e>0?{name:"korecipe",id:e}:{name:"collection"}}case"planner":return{name:"planner"};case"shopping":return{name:"shopping"};case"recipe":{const e=i(t.slice(1).join("/"));return e?{name:"recipe",key:e}:{name:"search"}}case"link":{const e=i(t.slice(1).join("/"));return e?{name:"recipe",url:e}:{name:"search"}}default:return{name:"search"}}}function ut(e){if("collection"===e.name)return"/collection";if("planner"===e.name)return"/planner";if("shopping"===e.name)return"/shopping";if("korecipe"===e.name)return`/collection/${e.id}`;if("recipe"===e.name){if(e.key)return`/recipe/${encodeURIComponent(e.key)}`;if(e.url)return`/link/${encodeURIComponent(e.url)}`}return"/search"}const gt=e=>String(e).padStart(2,"0");function mt(e){return`${e.getFullYear()}-${gt(e.getMonth()+1)}-${gt(e.getDate())}`}function ft(e){const[t,i,s]=e.split("-").map(Number);return new Date(t,(i??1)-1,s??1)}function vt(e,t){const i=ft(e);return i.setDate(i.getDate()+t),mt(i)}function yt(){return mt(new Date)}function bt(e){return vt(e,-(ft(e).getDay()+6)%7)}const kt=e=>"de"===e?"de-DE":"en-GB";function wt(e,t,i="long"){return ft(t).toLocaleDateString(kt(e),{weekday:i,day:"numeric",month:"numeric"})}function $t(e,t,i="long"){return ft(t).toLocaleDateString(kt(e),{weekday:i})}function xt(e,t){const i=ft(t),s=ft(vt(t,6));return new Intl.DateTimeFormat(kt(e),{day:"numeric",month:"long",year:"numeric"}).formatRange(i,s)}function St(e,t){if(t)try{return new Intl.DateTimeFormat("en-CA",{timeZone:t,year:"numeric",month:"2-digit",day:"2-digit"}).format(e)}catch{}return mt(e)}function At(e,t,i,s){const n=function(e,t,i=new Date){if(!e)return null;const s=new Date(e);if(Number.isNaN(s.getTime()))return null;const n=St(s,t).split("-").map(Number),a=St(i,t).split("-").map(Number),o=Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(n[0],n[1]-1,n[2]))/864e5);return Math.max(0,o)}(t,i,s);return null==n?"":0===n?st(e,"day_today"):1===n?st(e,"day_yesterday"):st(e,"day_ago",{n})}const Ct=4500,Pt=7e3,Tt=new Set(["twice","not_on_list","already_sent"]),Et=120,Lt=e=>e.replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]/g," ").replace(/\s+/g," ").trim(),Mt=e=>[...e].length,Ht=e=>Math.min(99,Math.max(1,Math.round(e))),Vt=(e,t="i")=>_e`<svg class=${t} viewBox="0 0 24 24" aria-hidden="true">${ue`<path d=${e}></path>`}</svg>`,zt=e=>e.trim().toLocaleLowerCase();function Dt(...e){const t=new Set,i=[];for(const s of e)for(const e of s??[]){const s=e.trim();s&&!t.has(zt(s))&&(t.add(zt(s)),i.push(s))}return i}class Bt extends Me{constructor(){super(...arguments),this.narrow=!1,this._lang="en",this._wide=!1,this._roomy=!1,this._view={name:"search"},this._tab="search",this._sources=[],this._sourcesState="idle",this._sourcesError="",this._selectedSources=new Set,this._query="",this._hits=[],this._searchErrors=[],this._searchState="idle",this._searchError="",this._recipeFor="",this._recipeState="idle",this._recipeError="",this._recipeMissing=!1,this._koFor=0,this._koState="idle",this._koError="",this._koMissingBusy=!1,this._collection=[],this._collectionState="idle",this._collectionError="",this._selected=new Set,this._filter=new Set,this._collectionQuery="",this._showHidden=!1,this._today=yt(),this._weekStart=bt(yt()),this._plannerState="idle",this._plannerError="",this._weekBusy=!1,this._linkInvalid=!1,this._pickQuery="",this._customTag="",this._favs=new Map,this._favBusy=new Set,this._shoppingBusy=!1,this._busy=new Set,this._moveBusy=!1,this._shopState="idle",this._shopError="",this._shopLoading=!1,this._unpicked=new Set,this._hintPicked=new Set,this._itemBusy=new Set,this._itemErrors=new Map,this._showSkipped=!1,this._sending=!1,this._doneOpen=!1,this._pendingDone=new Map,this._pendingBack=new Map,this._shopAnnounce="",this._koServingsBusy=!1,this._planServings=new Map,this._sugg=[],this._suggState="idle",this._suggSourcesOk=!0,this._suggSaved=new Set,this._searchSeq=0,this._recipeSeq=0,this._koSeq=0,this._viewEpoch=0,this._closeEvents=0,this._collectionSeq=0,this._plannerSeq=0,this._shopOps=0,this._navigatedInside=!1,this._collectionStale=!0,this._collectionHidden=!1,this._plannerStale=!0,this._todayKnown=!1,this._weekChosen=!1,this._shopSeq=0,this._shopStale=!0,this._productSeq=0,this._pendingAmounts=new Map,this._amountTimers=new Map,this._smallAmounts=new Map,this._planTimers=new Map,this._planInflight=new Set,this._suggSeq=0,this._suggAsked=!1,this._onPopState=()=>{const{pathname:e}=window.location;e.startsWith(this._prefix)&&this._applyView(_t(e.slice(this._prefix.length)))}}static{this.styles=nt}get hass(){return this._hass}set hass(e){const t=!this._hass&&!!e;this._hass=e;const i=(e?.language??e?.locale?.language??"").toLowerCase().startsWith("de")?"de":"en";i!==this._lang&&(this._lang=i),t&&(this._loadSources(),this._applyView(this._view))}connectedCallback(){super.connectedCallback(),window.addEventListener("popstate",this._onPopState),this._resize=new ResizeObserver(e=>{const t=e[0]?.contentRect.width??0,i=t>=600;i!==this._wide&&(this._wide=i);const s=t>=960;s!==this._roomy&&(this._roomy=s)}),this._resize.observe(this),this._wantSuggestions()}disconnectedCallback(){super.disconnectedCallback(),window.clearTimeout(this._shopReloadTimer),window.removeEventListener("popstate",this._onPopState),this._resize?.disconnect(),this._clearToast(),this._suggAsked=!1,this._cancelKoServings();for(const[e,t]of this._planTimers){window.clearTimeout(t);const[i,s]=e.split("|");this._savePlanServings(Number(i),s)}for(const[e,t]of this._amountTimers){window.clearTimeout(t);const i=this._shop?.items.find(t=>zt(t.name)===e)?.name;i&&this._saveAmount(i)}}willUpdate(e){e.has("route")&&this.route&&this._applyView(_t(this.route.path??""))}updated(){const e=this._dialogEl;if(!e)return;const t=this._dialog?.kind;if(this._dialog&&!e.open)e.showModal(),e.querySelector("input:not([data-nofocus])")?.focus();else if(this._dialog&&t!==this._dialogKind){const t=e.querySelector("input:not([data-nofocus])")??e.querySelector(".dlg-body button:not([disabled])")??e.querySelector(".dlg-head button");t?.focus()}else!this._dialog&&e.open&&(this._closeEvents++,e.close());this._dialogKind=t}_onDialogClose(e){this._closeEvents>0?this._closeEvents--:e.currentTarget.open||(this._dialog=void 0)}_koStillShown(e,t){const i=this._view;return t===this._viewEpoch&&"korecipe"===i.name&&i.id===e}_t(e,t){return st(this._lang,e,t)}get _prefix(){return this.route?.prefix??"/eatfresh"}_navigate(e,t=!1,i=!1){const s=this._prefix+ut(e);s!==window.location.pathname&&(t?window.history.replaceState(window.history.state,"",s):window.history.pushState(null,"",s),t||(this._navigatedInside=!0),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:t}}))),this._applyView(e),i&&"recipe"===e.name&&e.url&&this._armAutoSave(e.url)}_sameView(e,t){return e.name===t.name&&("recipe"===e.name&&"recipe"===t.name?e.key===t.key&&e.url===t.url:"korecipe"!==e.name||"korecipe"!==t.name||e.id===t.id)}_applyView(e){const t=!this._sameView(this._view,e);if(t&&(this._view=e,this._viewEpoch++,this._koMissingBusy=!1,this._cancelKoServings(),this._clearToast(),this._autoSaveUrl=void 0,this._dialog=void 0,this.renderRoot.querySelector("main")?.scrollTo({top:0})),"search"===e.name||"collection"===e.name||"planner"===e.name||"shopping"===e.name?this._tab=e.name:"korecipe"===e.name&&"search"===this._tab&&(this._tab="collection"),this._hass){if("search"===e.name&&this._wantSuggestions(),"recipe"===e.name&&this._loadRecipe(e),"korecipe"===e.name){const i=this._ko?.kitchenowl_id===e.id?this._ko.portions:void 0,s=e.servings??i?.start??void 0,n=t&&!!i?.scalable&&null!=s&&i.servings!==s;t&&!n&&this._ko&&i&&(this._koServings=this._shownServings(this._ko)),this._loadKoRecipe(e.id,n,e.servings)}"collection"!==e.name||!this._collectionStale&&"error"!==this._collectionState||this._loadCollection(),"planner"!==e.name||!this._plannerStale&&"error"!==this._plannerState||this._loadPlanner(),"shopping"!==e.name||this._shopLoading||!t&&!this._shopStale&&this._shop&&"error"!==this._shopState||this._loadShopping(!!this._shop)}}_back(){this._navigatedInside&&window.history.length>1?window.history.back():this._navigate({name:this._tab},!0)}_toggleMenu(){this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:!0,composed:!0}))}_viewLink(e){return{href:this._prefix+ut(e),click:t=>{t.metaKey||t.ctrlKey||t.shiftKey||0!==t.button||(t.preventDefault(),this._navigate(e))}}}async _ws(e){if(!this._hass)throw{code:"not_ready",message:""};return this._hass.callWS(e)}_err(e){return function(e,t){const i=t??{},s=pt(t);if(s)return st(e,"unscheduled_entry"===s?"err_unscheduled_entry":"err_plan_entry_lost");switch(i.code){case"source_error":return st(e,"err_source_error");case"source_blocked":return st(e,"err_source_blocked");case"not_found":return"picnic_nothing_to_undo"===i.translation_key?dt(e,"nothing_to_undo"):st(e,"err_not_found");case"kitchenowl_error":return st(e,"err_kitchenowl_error");case"kitchenowl_auth":return st(e,"err_kitchenowl_auth");case"picnic_unavailable":return i.translation_key?.startsWith("picnic_")?dt(e,i.translation_key.slice(7)):st(e,"err_picnic_unavailable");case"picnic_error":return dt(e,i.translation_key?.startsWith("picnic_")?i.translation_key.slice(7):"error");default:return i.message||st(e,"err_unknown")}}(this._lang,e)}async _loadSources(){this._sourcesState="loading";try{const e=await this._ws({type:"eatfresh/sources"});this._sources=e.sources,this._selectedSources=new Set(e.sources.filter(e=>e.enabled&&e.searchable).map(e=>e.id)),this._sourcesState="done"}catch(e){this._sourcesError=this._err(e),this._sourcesState="error"}}_sourceName(e){return this._sources.find(t=>t.id===e)?.name??e}get _searchable(){return this._sources.filter(e=>e.enabled&&e.searchable)}async _search(){const e=this._query.trim();if(!e)return;if(ct(e))return void this._navigate({name:"recipe",url:e},!1,!0);if(this._searchable.length&&!this._selectedSources.size)return;const t=++this._searchSeq;this._searchState="loading",this._searchError="",this._searchErrors=[];try{const i={type:"eatfresh/search",query:e};this._searchable.length&&(i.sources=[...this._selectedSources]);const s=await this._ws(i);if(t!==this._searchSeq)return;this._hits=s.hits??[],this._searchErrors=s.errors??[];for(const e of this._hits)this._favs.delete(e.key);this._searchState="done"}catch(e){if(t!==this._searchSeq)return;this._hits=[],this._searchError=this._err(e),this._searchState="error"}}_wantSuggestions(){this._suggAsked||null!=this._suggTimer||(this._suggTimer=window.setTimeout(()=>{this._suggTimer=void 0,this._hass&&this.isConnected&&"search"===this._view.name&&!this._suggAsked&&this._loadSuggestions()},0))}async _loadSuggestions(){if(this._suggAsked=!0,"off"===this._suggState)return;const e=++this._suggSeq;this._suggState="loading";try{const t=await this._ws({type:"eatfresh/suggestions"});if(e!==this._suggSeq)return;this._sugg=Array.isArray(t?.suggestions)?t.suggestions.filter(e=>e&&("collection"===e.kind||"new"===e.kind)):[],this._suggSourcesOk=!1!==t?.sources_ok,this._suggState="done"}catch(t){if(e!==this._suggSeq)return;this._suggState="unknown_command"===t?.code?"off":"error"}}async _saveSuggestion(e,t){const i=this.renderRoot.activeElement?.closest(".sugg-card"),s=i?.dataset.sugg===`n:${e}`,n=await this._toggleFav(e,!1,t);null!=n?(this._suggSaved=new Set(this._suggSaved).add(n),this._sugg=this._sugg.map(t=>"new"===t.kind&&t.key===e?{kind:"collection",recipe_id:n,title:t.title,image:t.image,total_time:t.total_time,group:t.group}:t),s&&await this._focusSuggestion(`c:${n}`)):s&&await this._focusSuggestion(`n:${e}`)}async _focusSuggestion(e){await this.updateComplete;const t=this.renderRoot.querySelector(`.sugg-card[data-sugg="${CSS.escape(e)}"]`);if(!t)return;const i=this.renderRoot;i.activeElement&&t.contains(i.activeElement)||(t.querySelector(".sugg-btn")??t.querySelector("a.card-link"))?.focus()}_submitLink(e){const t=e.trim();ct(t)?(this._linkInvalid=!1,this._dialog=void 0,this._navigate({name:"recipe",url:t},!1,!0)):this._linkInvalid=!0}_armAutoSave(e){this._recipe&&"done"===this._recipeState&&this._recipeFor===`u:${e}`?this._autoSave(this._recipe):this._autoSaveUrl=e}async _loadRecipe(e,t=!1){const i=e.key?`k:${e.key}`:`u:${e.url}`;if(!t&&i===this._recipeFor&&"error"!==this._recipeState)return;this._recipeFor=i;const s=++this._recipeSeq;this._recipe=void 0,this._recipeState="loading";try{const t=e.key?{type:"eatfresh/recipe",key:e.key}:{type:"eatfresh/recipe",url:e.url},i=await this._ws(t);if(s!==this._recipeSeq)return;this._recipe=i,this._favs.delete(i.recipe.key),this._recipeState="done",e.url&&this._autoSaveUrl===e.url&&(this._autoSaveUrl=void 0,this._autoSave(i))}catch(e){if(s!==this._recipeSeq)return;this._recipeError=this._err(e),this._recipeMissing="not_found"===e?.code,this._recipeState="error"}}async _loadKoRecipe(e,t=!1,i){if(!t&&e===this._koFor&&"error"!==this._koState)return;this._koFor=e;const s=++this._koSeq;this._cancelKoServings(),this._ko=void 0,this._koServings=void 0,this._koState="loading";try{const t=await this._ws({type:"eatfresh/collection/recipe",kitchenowl_id:e,...null!=i?{servings:Ht(i)}:{}});if(s!==this._koSeq)return;this._ko=t,this._koServings=this._shownServings(t),this._koState="done"}catch(e){if(s!==this._koSeq)return;this._koError=this._err(e),this._koState="error"}}async _restoreMissing(e){if(this._koMissingBusy)return;this._koMissingBusy=!0;const t=this._viewEpoch;try{const i=await this._ws({type:"eatfresh/collection/restore",kitchenowl_id:e});if(!this._koStillShown(e,t))return;if(!await this._reloadAfter(e,t))return;const s=Array.isArray(i?.missing)&&i.missing.length>0;this._showToast(this._t(s?"miss_restore_partial":"miss_restored"),s?"error":"ok")}catch(e){this._showToast(this._t("miss_restore_failed",{message:this._err(e)}),"error")}finally{t===this._viewEpoch&&(this._koMissingBusy=!1)}}async _reloadAfter(e,t){try{return await this._refreshKo(e,t)}catch(i){return this._koStillShown(e,t)&&this._showToast(this._t("miss_reload_failed",{message:this._err(i)}),"error"),!1}}async _forgetMissing(e){if(this._koMissingBusy)return;this._koMissingBusy=!0;const t=this._viewEpoch;try{if(await this._ws({type:"eatfresh/collection/forget",kitchenowl_id:e}),!this._koStillShown(e,t))return;if(!await this._reloadAfter(e,t))return;this._showToast(this._t("miss_forgotten"),"ok")}catch(e){this._showToast(this._t("miss_forget_failed",{message:this._err(e)}),"error")}finally{t===this._viewEpoch&&(this._koMissingBusy=!1)}}async _refreshKo(e,t){const i=this._koSeq,s=this._ko?.kitchenowl_id===e&&this._ko.portions?.scalable?this._koServings:void 0,n=await this._ws({type:"eatfresh/collection/recipe",kitchenowl_id:e,...null!=s?{servings:s}:{}});if(i!==this._koSeq||!this._koStillShown(e,t))return!1;this._ko=n,this._koServings=this._shownServings(n),this._koFor=e,this._koState="done";const a=n.missing?.length;return null!=a&&this._patchRecipe(e,{missing:a}),!0}_shownServings(e){const t=e?.portions;if(t?.scalable)return t.servings??t.start??void 0}_cancelKoServings(){window.clearTimeout(this._koServingsTimer),this._koServingsTimer=void 0,this._koServingsBusy=!1}_stepKoServings(e){const t=this._ko,i=this._koServings;if(!t?.portions?.scalable||null==i||"done"!==this._koState)return;const s=Ht(i+e);if(s===i)return;this._koServings=s,this._koServingsBusy=!0,this._koSeq++,window.clearTimeout(this._koServingsTimer);const n=t.kitchenowl_id,a=this._viewEpoch;this._koServingsTimer=window.setTimeout(()=>{this._fetchKoServings(n,s,a)},250)}async _fetchKoServings(e,t,i){if(this._koServingsTimer=void 0,!this._koStillShown(e,i))return;const s=++this._koSeq;try{const n=await this._ws({type:"eatfresh/collection/recipe",kitchenowl_id:e,servings:t});if(s!==this._koSeq||!this._koStillShown(e,i))return;this._ko=n,this._koServings=this._shownServings(n),this._koServingsBusy=!1;const a=n.missing?.length;null!=a&&this._patchRecipe(e,{missing:a})}catch(t){if(s!==this._koSeq||!this._koStillShown(e,i))return;this._koServings=this._shownServings(this._ko),this._koServingsBusy=!1,this._showToast(this._t("portions_failed",{message:this._err(t)}),"error")}}_planKey(e,t){return`${e}|${t}`}_entryServings(e,t){return t?this._planServings.get(this._planKey(e.kitchenowl_id,t))??e.servings??null:null}_setPlanPending(e,t){const i=new Map(this._planServings);null==t?i.delete(e):i.set(e,t),this._planServings=i}_stepPlanServings(e,t,i){const s=this._entryServings(e,t);if(null==s)return;const n=Ht(s+i);if(n===s)return;const a=this._planKey(e.kitchenowl_id,t);this._setPlanPending(a,n),window.clearTimeout(this._planTimers.get(a)),this._planTimers.set(a,window.setTimeout(()=>{this._savePlanServings(e.kitchenowl_id,t)},400))}async _savePlanServings(e,t){const i=this._planKey(e,t);if(this._planTimers.delete(i),this._planInflight.has(i))return;const s=this._planServings.get(i);if(null==s)return;this._planInflight.add(i);let n=!1;try{await this._ws({type:"eatfresh/planner/set_servings",kitchenowl_id:e,date:t,servings:s}),n=!0,this._plannerPatch(i=>({...i,days:i.days.map(i=>i.date===t?{...i,entries:i.entries.map(t=>t.kitchenowl_id===e?{...t,servings:s}:t)}:i)})),this._planServings.get(i)===s&&this._setPlanPending(i,void 0);const a=this._planner?.days.some(e=>e.date===t)&&!!this._planner.shopping_list_at;a&&this._showToast(this._t("plan_servings_listed"),"ok",{ms:Pt})}catch(e){window.clearTimeout(this._planTimers.get(i)),this._planTimers.delete(i),this._setPlanPending(i,void 0);const t=pt(e);this._showToast(t?this._err(e):this._t("plan_servings_failed",{message:this._err(e)}),"error"),"plan_entry_lost"===t&&(this._plannerStale=!0,"planner"===this._view.name&&this._loadPlanner())}finally{this._planInflight.delete(i)}this._planServings.has(i)?this._planTimers.has(i)||this._savePlanServings(e,t):n&&(this._plannerStale=!0,"planner"===this._view.name&&this._loadPlanner())}async _loadCollection(){const e=++this._collectionSeq,t=this._showHidden;this._collection.length&&"error"!==this._collectionState||(this._collectionState="loading"),this._collectionStale=!1;try{const i={type:"eatfresh/collection"};t&&(i.include_hidden=!0);const[s]=await Promise.all([this._ws(i),this._ensureTags()]);if(e!==this._collectionSeq)return;this._collection=(s.recipes??[]).map(e=>({...e,tags:e.tags??[],hidden:!!e.hidden})),this._collectionHidden=t;const n=new Set(this._collection.map(e=>e.kitchenowl_id));this._selected=new Set([...this._selected].filter(e=>n.has(e))),this._collectionState="done"}catch(t){if(e!==this._collectionSeq)return;this._collectionError=this._err(t),this._collectionState="error",this._collectionStale=!0}}async _ensureTags(e=!1){if(!this._tags||e)try{this._tags=await this._ws({type:"eatfresh/tags"})}catch{}}async _loadPlanner(){const e=++this._plannerSeq,t=this._weekStart;this._planner&&this._planner.week_start===t&&"error"!==this._plannerState||(this._plannerState="loading"),this._plannerStale=!1;const i=!this._todayKnown&&!this._weekChosen;try{const s=await this._ws(i?{type:"eatfresh/planner"}:{type:"eatfresh/planner",week_start:t});if(this._setToday(s),e!==this._plannerSeq)return;i&&(this._weekStart=s.week_start),this._planner=s,this._plannerState="done"}catch(t){if(e!==this._plannerSeq)return;this._plannerError=this._err(t),this._plannerState="error",this._plannerStale=!0}}_setToday(e){e.today&&(this._todayKnown=!0,e.today!==this._today&&(this._today=e.today))}async _ensureToday(){if(!this._todayKnown)try{this._setToday(await this._ws({type:"eatfresh/planner"}))}catch{}}_goWeek(e){this._weekChosen=!0,this._weekStart=e,this._loadPlanner()}_isFav(e,t){return this._favs.get(e)??t}_setBusy(e,t){const i=new Set(this._busy);t?i.add(e):i.delete(e),this._busy=i}async _toggleFav(e,t,i){if(this._favBusy.has(e))return;let s;const n=!t;this._favs=new Map(this._favs).set(e,n),this._favBusy=new Set(this._favBusy).add(e);try{if(n){const t=await this._ws({type:"eatfresh/favorite",key:e});s=t.kitchenowl_id,this._recipe?.recipe.key===e&&(this._recipe={...this._recipe,favorite:!0,kitchenowl_id:t.kitchenowl_id});const n=t.tags??[];this._showToast(n.length?this._t("favorite_saved_tags",{tags:n.join(", ")}):this._t("favorite_saved"),"ok",{action:{label:n.length?this._t("change"):this._t("categories"),run:()=>this._openCategories(t.kitchenowl_id,i,n)},ms:Pt})}else await this._ws({type:"eatfresh/unfavorite",key:e}),this._recipe?.recipe.key===e&&(this._recipe={...this._recipe,favorite:!1});this._collectionStale=!0}catch(i){this._favs=new Map(this._favs).set(e,t),this._showToast(this._t(n?"favorite_failed":"unfavorite_failed",{message:this._err(i)}),"error")}finally{const t=new Set(this._favBusy);t.delete(e),this._favBusy=t}return s}async _autoSave(e){const{key:t,title:i}=e.recipe;if(!this._favBusy.has(t))if(this._isFav(t,e.favorite)&&null!=e.kitchenowl_id)this._showSavedToast(e.kitchenowl_id,i,[],!1,void 0);else{this._favs=new Map(this._favs).set(t,!0),this._favBusy=new Set(this._favBusy).add(t);try{const e=await this._ws({type:"eatfresh/favorite",key:t});this._recipe?.recipe.key===t&&(this._recipe={...this._recipe,favorite:!0,kitchenowl_id:e.kitchenowl_id}),this._collectionStale=!0,this._showSavedToast(e.kitchenowl_id,i,e.tags??[],e.created,t)}catch(i){this._favs=new Map(this._favs).set(t,!1),this._showToast(this._t("auto_failed",{message:this._err(i)}),"error",{actions:[{label:this._t("again"),run:()=>this._autoSave(e)}],ms:Pt})}finally{const e=new Set(this._favBusy);e.delete(t),this._favBusy=e}}}_showSavedToast(e,t,i,s,n){const a=[{label:i.length?this._t("change"):this._t("categories"),run:()=>this._openCategories(e,t,i.length||s?i:void 0)}];s&&n&&a.push({label:this._t("undo"),run:()=>this._undoAutoSave(n,e)});const o=s?i.length?this._t("auto_saved_tags",{tags:i.join(", ")}):this._t("auto_saved"):this._t("auto_existing");this._showToast(o,"ok",{actions:a,ms:1e4})}async _undoAutoSave(e,t){if(this._favBusy.has(e))return;this._favs=new Map(this._favs).set(e,!1),this._favBusy=new Set(this._favBusy).add(e);let i=!1;try{await this._ws({type:"eatfresh/unfavorite",key:e}),i=!0,await this._ws({type:"eatfresh/collection/hide",kitchenowl_id:t}),this._recipe?.recipe.key===e&&(this._recipe={...this._recipe,favorite:!1}),this._patchRecipe(t,{hidden:!0}),this._showToast(this._t("auto_undone"),"ok")}catch(t){i?this._recipe?.recipe.key===e&&(this._recipe={...this._recipe,favorite:!1}):this._favs=new Map(this._favs).set(e,!0),this._showToast(this._t("auto_undo_failed",{message:this._err(t)}),"error")}finally{this._collectionStale=!0;const t=new Set(this._favBusy);t.delete(e),this._favBusy=t}}_partialDone(e){const t=e??{};return"shopping_list_partial"!==t.translation_key?0:Number(t.translation_placeholders?.added_recipes??0)}async _addToShopping(e,t){if(e.length&&!this._shoppingBusy){this._shoppingBusy=!0;try{const i=(await this._ws({type:"eatfresh/shopping_list/add",kitchenowl_ids:e,...null!=t?{servings:Ht(t)}:{}})).added??0;this._showToast(0===i?this._t("added_none"):1===i?this._t("added_items_one"):this._t("added_items",{n:i}),"ok"),"collection"===this._view.name&&(this._selected=new Set),this._shopStale=!0}catch(t){const i=this._partialDone(t);if(i>0){if("collection"===this._view.name){const t=new Set(e.slice(0,i));this._selected=new Set([...this._selected].filter(e=>!t.has(e)))}this._showToast(this._t("shopping_partial",{done:i,total:e.length,message:this._err(t)}),"error")}else this._showToast(this._t("shopping_failed",{message:this._err(t)}),"error")}finally{this._shoppingBusy=!1}}}async _weekToShopping(e=!1){if(this._weekBusy)return;const t=this._weekStart,i=this._planner?.week_start===t?this._planner.shopping_list_at:null;if(e||!i){this._weekBusy=!0;try{const i=await this._ws({type:"eatfresh/planner/shopping_list",week_start:t,...e?{confirm:!0}:{}});if(i.already_added_at)return this._setWeekListTime(t,i.already_added_at),void(this._dialog={kind:"week_again",week:t,at:i.already_added_at});i.at&&this._setWeekListTime(t,i.at),this._shopStale=!0;const s=i.added??0,n=i.recipes??0;this._showToast(0===n?this._t("week_nothing"):0===s?this._t("added_none"):this._t("week_added",{n:s,r:n}),"ok")}catch(e){const i=this._partialDone(e);i>0&&this._setWeekListTime(t,(new Date).toISOString());const s=Number(e?.translation_placeholders?.total??0);this._showToast(i>0?this._t("shopping_partial",{done:i,total:s,message:this._err(e)}):this._t("shopping_failed",{message:this._err(e)}),"error")}finally{this._weekBusy=!1}}else this._dialog={kind:"week_again",week:t,at:i}}_setWeekListTime(e,t){this._planner?.week_start===e&&(this._planner={...this._planner,shopping_list_at:t})}_formatWhen(e){const t=new Date(e);if(Number.isNaN(t.getTime()))return e;const i={weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"},s=this._hass?.config?.time_zone;try{return t.toLocaleString(this._lang,s?{...i,timeZone:s}:i)}catch{return t.toLocaleString(this._lang,i)}}_patchRecipe(e,t){if(this._collection=this._collection.map(i=>i.kitchenowl_id===e?{...i,...t}:i),this._ko?.kitchenowl_id===e){const{tags:e,hidden:i}=t;this._ko={...this._ko,...e?{tags:e}:{},...null!=i?{hidden:i}:{}}}}async _setHidden(e,t,i,s=!0){if(!this._busy.has(e)){if(this._setBusy(e,!0),this._patchRecipe(e,{hidden:i}),i){const t=new Set(this._selected);t.delete(e),this._selected=t}try{await this._ws({type:i?"eatfresh/collection/hide":"eatfresh/collection/unhide",kitchenowl_id:e}),this._recipe?.kitchenowl_id===e&&(this._recipe={...this._recipe,favorite:!i&&this._recipe.favorite},this._favs.delete(this._recipe.recipe.key)),this._showToast(this._t(i?"hidden_done":"unhidden_done",{name:t}),"ok",{action:s?{label:this._t("undo"),run:()=>this._setHidden(e,t,!i,!1)}:void 0,ms:s?Pt:Ct})}catch(t){this._patchRecipe(e,{hidden:!i}),this._showToast(this._t(i?"hide_failed":"unhide_failed",{message:this._err(t)}),"error")}finally{this._setBusy(e,!1)}}}_knownTags(e){return this._ko?.kitchenowl_id===e?this._ko.tags:this._collection.find(t=>t.kitchenowl_id===e)?.tags}async _openCategories(e,t,i){const s=i??this._knownTags(e);this._customTag="",this._dialog={kind:"categories",id:e,name:t,tags:[...s??[]],original:[...s??[]],loading:!s,busy:!1,error:""};const n=this._ensureTags();if(!s)try{const t=await this._ws({type:"eatfresh/collection/recipe",kitchenowl_id:e});await n;const i=this._dialog;"categories"===i?.kind&&i.id===e&&(this._dialog={...i,tags:[...t.tags],original:[...t.tags],loading:!1})}catch(t){const i=this._dialog;"categories"===i?.kind&&i.id===e&&(this._dialog={...i,loading:!1,error:this._t("categories_load_failed",{message:this._err(t)})})}}_toggleDialogTag(e){const t=this._dialog;if("categories"!==t?.kind)return;const i=t.tags.some(t=>zt(t)===zt(e));this._dialog={...t,tags:i?t.tags.filter(t=>zt(t)!==zt(e)):[...t.tags,e]}}_addCustomTag(){const e=this._dialog,t=this._customTag.trim().replace(/\s+/g," ");"categories"===e?.kind&&t&&(this._dialog={...e,tags:Dt(e.tags,[t])},this._customTag="")}async _saveTags(e,t,i,s,n=!0){const a=this._dialog;"categories"===a?.kind&&(this._dialog={...a,busy:!0,error:""});try{const a=await this._ws({type:"eatfresh/collection/set_tags",kitchenowl_id:e,tags:i});this._patchRecipe(e,{tags:a.tags??i}),this._tags=this._tags?{...this._tags,tags:Dt(this._tags.tags,a.tags??i)}:this._tags,"categories"===this._dialog?.kind&&(this._dialog=void 0),this._showToast(this._t("categories_saved"),"ok",{action:n?{label:this._t("undo"),run:()=>this._saveTags(e,t,s,i,!1)}:void 0,ms:n?Pt:Ct})}catch(e){const t=this._t("categories_failed",{message:this._err(e)}),i=this._dialog;"categories"===i?.kind?this._dialog={...i,busy:!1,error:t}:this._showToast(t,"error")}}_openPlan(e,t,i,s){this._dialog={kind:"plan",id:e,name:t,image:i,...null!=s?{servings:s}:{}},this._ensureToday()}_plannerPatch(e){this._planner&&(this._planner=e(this._planner))}_insertEntry(e,t){this._plannerPatch(i=>({...i,days:i.days.map(i=>i.date!==e||i.entries.some(e=>e.kitchenowl_id===t.kitchenowl_id)?i:{...i,entries:[...i.entries,t]})}))}_dropEntry(e,t){this._plannerPatch(i=>e?{...i,days:i.days.map(i=>i.date===e?{...i,entries:i.entries.filter(e=>e.kitchenowl_id!==t)}:i)}:{...i,unscheduled:i.unscheduled.filter(e=>e.kitchenowl_id!==t)})}async _plan(e,t,i=!0){this._dialog=void 0,this._insertEntry(t,e);try{await this._ws({type:"eatfresh/planner/add",kitchenowl_id:e.kitchenowl_id,date:t,...null!=e.servings?{servings:Ht(e.servings)}:{}}),this._dropEntry(null,e.kitchenowl_id),this._plannerStale=!0,"planner"===this._view.name&&null==e.servings&&this._loadPlanner(),i&&this._showToast(this._t("planned",{name:e.name,day:wt(this._lang,t)}),"ok",{action:{label:this._t("undo"),run:()=>this._unplan(e,t,!1)},ms:Pt})}catch(i){this._dropEntry(t,e.kitchenowl_id),this._showToast(this._t("plan_failed",{message:this._err(i)}),"error")}}async _unplan(e,t,i=!0){this._dropEntry(t,e.kitchenowl_id);const s=this._t("removed",{name:e.name});if(!t){const t=()=>this._plannerPatch(t=>({...t,unscheduled:[...t.unscheduled,e]}));let i=!1;return void this._showToast(s,"ok",{action:{label:this._t("undo"),run:()=>{i=!0,t()}},ms:Pt,onExpire:()=>{i||this._ws({type:"eatfresh/planner/remove",kitchenowl_id:e.kitchenowl_id}).then(()=>this._plannerStale=!0).catch(e=>{t(),this._showToast(this._t("remove_failed",{message:this._err(e)}),"error")})}})}try{await this._ws({type:"eatfresh/planner/remove",kitchenowl_id:e.kitchenowl_id,date:t}),this._plannerStale=!0,i&&this._showToast(s,"ok",{action:{label:this._t("undo"),run:()=>this._plan(e,t,!1)},ms:Pt})}catch(i){this._insertEntry(t,e),this._showToast(this._t("remove_failed",{message:this._err(i)}),"error")}}_openNote(e){const t=this._planner?.notes?.[e]??null;this._dialog={kind:"note",date:e,text:t??"",original:t,busy:!1,error:""}}_setNoteLocal(e,t){const i=this._planner;if(i&&i.days.some(t=>t.date===e)){const s={...i.notes??{}};t?s[e]=t:delete s[e],this._planner={...i,notes:s}}this._plannerSeq++,this._plannerStale=!0,"planner"===this._view.name&&this._loadPlanner()}_noteDialog(e){const t=this._dialog;return"note"===t?.kind&&t.date===e?t:void 0}async _saveNote(e){if(e.busy)return;const t=Lt(e.text);if(t)if(t!==e.original){if(!(Mt(t)>Et)){this._dialog={...e,busy:!0,error:""};try{await this._ws({type:"eatfresh/planner/note",date:e.date,text:t}),this._setNoteLocal(e.date,t),this._noteDialog(e.date)&&(this._dialog=void 0),this._showToast(this._t("note_saved"),"ok"),await this._focusNote(e.date)}catch(t){this._noteFailed(e.date,t)}}}else this._dialog=void 0;else e.original?this._deleteNote(e):this._dialog=void 0}async _deleteNote(e){const t=e.original;if(!e.busy&&t){this._dialog={...e,busy:!0,error:""};try{await this._ws({type:"eatfresh/planner/note",date:e.date,text:""}),this._setNoteLocal(e.date,null),this._noteDialog(e.date)&&(this._dialog=void 0),this._showToast(this._t("note_deleted"),"ok",{action:{label:this._t("undo"),run:()=>{this._restoreNote(e.date,t)}},ms:Pt}),await this._focusNote(e.date,!0)}catch(t){this._noteFailed(e.date,t)}}}async _restoreNote(e,t){try{await this._ws({type:"eatfresh/planner/note",date:e,text:t}),this._setNoteLocal(e,t),this._showToast(this._t("note_restored"),"ok"),await this._focusNote(e)}catch(e){this._showToast(this._t("note_failed",{message:this._err(e)}),"error")}}_noteFailed(e,t){const i=this._t("note_failed",{message:this._err(t)}),s=this._noteDialog(e);s?this._dialog={...s,busy:!1,error:i}:this._showToast(i,"error")}async _focusNote(e,t=!1){await this.updateComplete;const i=this.shadowRoot;if(!i||this._dialog)return;const s=[`.day-note[data-date="${e}"]`,`.note-btn[data-date="${e}"]`],n=t?[".toast .toast-action",...s]:[...s,".toast .toast-action"];for(const e of n){const t=i.querySelector(e);if(t)return void t.focus()}}_dayShort(e){return`${$t(this._lang,e,"short").replace(/\.$/,"")}, ${wt(this._lang,e,"short").replace(/^[^\d]+/,"")}`}_openMove(e,t){this._dialog={kind:"move",entry:e,date:t,week:this._weekStart},this._ensureToday()}async _move(e,t,i,s=!1){if(this._moveBusy)return void(s&&(this._moveQueued=()=>{this._move(e,t,i,!0)},this._showToast(this._t("move_undo_wait"),"ok")));if(t===i)return void(this._dialog=void 0);const n=e.kitchenowl_id,a=this._planKey(n,t);if(this._planTimers.has(a)||this._planInflight.has(a))return this._dialog=void 0,void this._showToast(this._t("move_wait"),"error");this._moveBusy=!0,this._moving={id:e.kitchenowl_id,from:t,to:i},this._dialog=void 0;const o={...e,servings:this._entryServings(e,t)??e.servings??null},r=!!this._planner?.days.find(e=>e.date===i)?.entries.some(e=>e.kitchenowl_id===n),l=!!this._planner?.days.find(e=>e.date===t)?.entries.some(e=>e.kitchenowl_id===n);r||(this._dropEntry(t,n),this._insertEntry(i,o));try{await this._ws({type:"eatfresh/planner/move",kitchenowl_id:n,from_date:t,to_date:i}),this._plannerStale=!0;const e=this._dayShort(i);s?this._showToast(this._t("moved_back",{day:e}),"ok"):this._showToast(this._t("moved",{day:e}),"ok",{action:{label:this._t("undo"),run:()=>{this._move(o,i,t,!0)}},ms:Pt}),"planner"===this._view.name&&await this._loadPlanner(),await this._focusAfterMove(n,i)}catch(s){const a=s??{},h=[a.code,a.translation_key].find(e=>"already_planned"===e||"unscheduled_entry"===e||"plan_entry_lost"===e||"not_found"===e);switch(r||(this._dropEntry(i,n),l&&"plan_entry_lost"!==h&&"not_found"!==h&&this._insertEntry(t,e)),h){case"already_planned":this._showToast(this._t("move_already_planned"),"error");break;case"unscheduled_entry":this._showToast(this._t("move_unscheduled_entry"),"error");break;case"plan_entry_lost":this._showToast(this._t("move_entry_lost"),"error",{action:{label:this._t("move_plan_again"),run:()=>this._openPlan(n,e.name,e.image,o.servings??void 0)},ms:21e3});break;case"not_found":this._showToast(this._t("move_not_found"),"error");break;default:this._showToast(this._t("move_failed",{message:this._err(s)}),"error")}this._plannerStale=!0,"planner"===this._view.name&&await this._loadPlanner(),await this._focusAfterMove(n,t)}finally{this._moveBusy=!1,this._moving=void 0}const h=this._moveQueued;this._moveQueued=void 0,h?.()}async _focusAfterMove(e,t){await this.updateComplete;const i=this.shadowRoot;if(!i||this._dialog)return;const s=i.querySelector(`.entry-menu[data-id="${e}"][data-date="${t}"]`)??i.querySelector(".toast .toast-action")??i.querySelector(".toast .close");s?.focus()}_submitMoveDate(e,t){const i=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t),s=i?Number(i[1]):0;!!i&&s>=2e3&&s<=2100&&vt(t,0)===t?t!==e.date?this._move(e.entry,e.date,t):this._dialog={...e,invalid:"same"}:this._dialog={...e,invalid:"invalid"}}_openPick(e){this._pickQuery="",this._dialog={kind:"pick",date:e},(this._collectionStale||"done"!==this._collectionState)&&this._loadCollection()}async _loadShopping(e=!1){const t=++this._shopSeq;this._shopLoading=!0,e&&this._shop||(this._shopState="loading");try{const e=await this._ws({type:"eatfresh/shopping"});if(t!==this._shopSeq)return;const i=e.items.map(e=>{const t=zt(e.name),i=this._pendingAmounts.get(t);let s=null!=i&&e.product?{...e,amount:i}:e;const n=this._smallAmounts.get(t);return null!=n&&s.small&&!s.sent_at&&(s={...s,small_amount:n}),s.product&&!s.sent_at&&s.amount<1&&this._smallCount(s)<1&&(s={...s,amount:1}),s});this._shop={...e,items:i},this._prunePending(t),this._shopState="done",this._shopStale=!1;const s=new Set(i.filter(e=>!e.sent_at&&!e.skip).map(e=>e.item_id));this._itemErrors=new Map([...this._itemErrors].filter(([e])=>s.has(e)))}catch(i){if(t!==this._shopSeq)return;this._shopError=this._err(i),e&&this._shop?this._showToast(`${this._t("shop_failed")} ${this._shopError}`,"error"):this._shopState="error"}finally{t===this._shopSeq&&(this._shopLoading=!1)}}_isPicked(e){return!!e.product&&!e.skip&&!e.sent_at&&!this._unpicked.has(e.item_id)&&(!e.cart_hint||this._hintPicked.has(e.item_id))&&!this._pendingDone.has(e.item_id)&&e.amount+this._smallCount(e)>=1}_smallCount(e){return e.small?Math.max(0,e.small_amount??0):0}get _pickedItems(){return(this._shop?.items??[]).filter(e=>this._isPicked(e))}_item(e){return this._shop?.items.find(t=>t.item_id===e)}_patchByName(e,t){if(!this._shop)return;const i=zt(e);this._shop={...this._shop,items:this._shop.items.map(e=>{if(zt(e.name)!==i)return e;if(e.sent_at&&("amount"in t||"small_amount"in t)){const{amount:i,small_amount:s,...n}=t;return{...e,...n}}return{...e,...t}})}}_patchItem(e,t){this._shop&&(this._shop={...this._shop,items:this._shop.items.map(i=>i.item_id===e?{...i,...t}:i)})}_setPicked(e,t){const i=new Set(this._unpicked);t?i.delete(e):i.add(e),this._unpicked=i;const s=new Set(this._hintPicked);t?s.add(e):s.delete(e),this._hintPicked=s}_setItemBusy(e,t){const i=new Set(this._itemBusy);t?i.add(e):i.delete(e),this._itemBusy=i}_clearItemError(e){if(!this._itemErrors.has(e))return;const t=new Map(this._itemErrors);t.delete(e),this._itemErrors=t}_openProduct(e,t=!1){this._productSeq++,this._dialog={kind:"product",item_id:e.item_id,name:e.name,query:e.name.slice(0,60),state:"idle",products:[],error:"",...t?{small:{rest:e.rest??null,main:e.product?.unit_quantity??null}}:{}}}async _productSearch(){const e=this._dialog;if("product"!==e?.kind||!this._shop?.picnic.search)return;const t=e.query.trim().slice(0,60);if(!t)return;const i=++this._productSeq;this._dialog={...e,state:"loading",error:""};const s=e.small?.rest?.trim().slice(0,30),n=e.small?.main?.trim().slice(0,30);try{const a=await this._ws({type:"eatfresh/picnic/search",query:t,...e.small&&s?{rest:s}:{},...e.small&&n?{main_unit_quantity:n}:{}}),o=this._dialog;if(i!==this._productSeq||"product"!==o?.kind)return;let r=a.products??[];o.small&&(r=[...r.filter(e=>e.fits_rest),...r.filter(e=>!e.fits_rest)]),this._dialog={...o,state:"done",products:r}}catch(e){const t=this._dialog;if(i!==this._productSeq||"product"!==t?.kind)return;this._dialog={...t,state:"error",error:this._err(e)}}}async _mapProduct(e,t,i=!0,s){const n=this._item(e.item_id)??e,a={product:n.product,amount:n.amount};"product"===this._dialog?.kind&&(this._dialog=void 0),this._pendingAmounts.delete(zt(e.name)),this._patchByName(e.name,{product:t,amount:s??1,skip:!1}),this._setPicked(e.item_id,!0),this._clearItemError(e.item_id);try{await this._ws({type:"eatfresh/picnic/map",name:e.name,product:t,...null!=s?{amount:s}:{}}),null==s&&this._loadShopping(!0),i&&this._showToast(this._t("mapped",{name:e.name,product:t.name}),"ok",{ms:Pt,action:{label:this._t("undo"),run:()=>{const i={...e,product:t};a.product?this._mapProduct(i,a.product,!1,a.amount):this._unmap(i,!1)}}})}catch(t){this._patchByName(e.name,a),this._showToast(this._t("map_failed",{message:this._err(t)}),"error")}}async _unmap(e,t=!0){const i=this._item(e.item_id)??e,s={product:i.product,amount:i.amount};if(s.product){this._pendingAmounts.delete(zt(e.name)),this._patchByName(e.name,{product:null,amount:1}),this._clearItemError(e.item_id);try{await this._ws({type:"eatfresh/picnic/unmap",name:e.name}),t&&this._showToast(this._t("forgot",{name:e.name}),"ok",{ms:Pt,action:{label:this._t("undo"),run:()=>{this._mapProduct({...e,product:null},s.product,!1,s.amount)}}})}catch(t){this._patchByName(e.name,s),this._showToast(this._t("forget_failed",{message:this._err(t)}),"error")}}}async _setSkip(e,t,i=!0){this._patchByName(e.name,{skip:t}),this._clearItemError(e.item_id);try{await this._ws({type:"eatfresh/picnic/skip",name:e.name,skip:t}),i&&this._showToast(this._t(t?"skipped_done":"unskipped_done",{name:e.name}),"ok",{ms:Pt,action:{label:this._t("undo"),run:()=>{this._setSkip({...e,skip:t},!t,!1)}}})}catch(i){this._patchByName(e.name,{skip:!t}),this._showToast(this._t("skip_failed",{message:this._err(i)}),"error")}}_setAmount(e,t){if(!e.product)return;const i=this._smallCount(e)>=1?0:1,s=Math.min(20,Math.max(i,Math.round(t))),n=zt(e.name);this._patchByName(e.name,{amount:s}),this._pendingAmounts.set(n,s),window.clearTimeout(this._amountTimers.get(n)),this._amountTimers.set(n,window.setTimeout(()=>{this._saveAmount(e.name)},700))}async _saveAmount(e){const t=zt(e);this._amountTimers.delete(t);const i=this._pendingAmounts.get(t),s=this._shop?.items.find(e=>zt(e.name)===t)?.product;if(null!=i&&s&&!(i<1))try{await this._ws({type:"eatfresh/picnic/map",name:e,product:s,amount:i})}catch(e){this._showToast(this._t("amount_failed",{message:this._err(e)}),"error")}finally{this._pendingAmounts.get(t)===i&&this._pendingAmounts.delete(t)}}_setSmallAmount(e,t){if(!e.small||e.sent_at)return;const i=e.amount>=1?0:1,s=Math.min(20,Math.max(i,Math.round(t)));this._smallAmounts.set(zt(e.name),s),this._patchByName(e.name,{small_amount:s})}async _mapSmall(e,t){"product"===this._dialog?.kind&&(this._dialog=void 0);const i=zt(e.name),s=this._item(e.item_id)??e,n={small:s.small??null,small_amount:s.small_amount??0,amount:s.amount},a=this._smallAmounts.get(i);this._smallAmounts.delete(i);const o=t?{id:t.id,name:t.name,unit_quantity:t.unit_quantity,price:t.price}:null;!o&&s.amount<1&&this._pendingAmounts.delete(i),this._patchByName(e.name,{small:o,small_amount:o?s.small_amount??0:0,...!o&&s.amount<1?{amount:1}:{}}),this._clearItemError(e.item_id);try{await this._ws({type:"eatfresh/picnic/map_small",name:e.name,product:o}),this._showToast(o?this._t("small_mapped",{name:e.name,product:o.name}):this._t("small_removed",{name:e.name}),"ok"),this._loadShopping(!0)}catch(t){this._patchByName(e.name,n),null!=a&&this._smallAmounts.set(i,a),this._showToast(this._t(o?"small_failed":"small_remove_failed",{message:this._err(t)}),"error")}}_askSend(){const e=this._pickedItems.length;e&&!this._sending&&(this._dialog={kind:"send",n:e})}async _send(){const e=this._pickedItems;if(this._dialog=void 0,!e.length||this._sending)return;this._sending=!0,this._sendNotice=void 0,this._clearToast();const t=[],i=[];let s,n=!1;for(let a=0;a<e.length;a+=60){const o=e.slice(a,a+60);if(s)i.push(...o.map(e=>({item_id:e.item_id,message:this._err(s)})));else if(n)i.push(...o.map(e=>({item_id:e.item_id,code:"not_tried",message:dt(this._lang,"not_tried")})));else try{const e=await this._ws({type:"eatfresh/picnic/send",items:o.map(e=>{const t=this._smallCount(e);return{item_id:e.item_id,product_id:e.product.id,amount:e.amount,...t?{small_amount:t}:{}}})});t.push(...e.sent??[]),i.push(...e.failed??[]),(e.failed??[]).some(e=>!e.code||!Tt.has(e.code))&&(n=!0)}catch(e){s=e,i.push(...o.map(t=>({item_id:t.item_id,message:this._err(e)})))}}const a=(new Date).toISOString(),o=new Set(t.map(e=>e.item_id)),r=new Map(t.map(e=>[e.item_id,e.small_amount])),l=i.filter(e=>"maybe_sent"===e.code),h=new Set(l.map(e=>e.item_id)),c=i.filter(e=>o.has(e.item_id)&&!h.has(e.item_id)),d=i.filter(e=>!h.has(e.item_id)&&!o.has(e.item_id));for(const e of c)this._smallAmounts.delete(zt(this._item(e.item_id)?.name??""));(o.size||h.size)&&(this._hintPicked=new Set([...this._hintPicked].filter(e=>!o.has(e)&&!h.has(e))));for(const e of[...o,...h]){const t=zt(this._item(e)?.name??"");this._smallAmounts.delete(t);const i=this._pendingAmounts.get(t);null!=i&&i<1&&(this._pendingAmounts.delete(t),window.clearTimeout(this._amountTimers.get(t)),this._amountTimers.delete(t))}this._shop&&(this._shop={...this._shop,items:this._shop.items.map(e=>o.has(e.item_id)?{...e,sent_at:a,sent_uncertain:!1,...null!=r.get(e.item_id)?{small_amount:r.get(e.item_id)}:{}}:h.has(e.item_id)?{...e,sent_at:a,sent_uncertain:!0}:e)}),this._itemErrors=new Map([...d,...c].map(e=>[e.item_id,e.code?dt(this._lang,e.code):e.message])),this._sending=!1;const p=e.length;if(t.length&&!i.length){const e=[...o];this._showToast(1===t.length?this._t("send_done_one"):this._t("send_done",{n:t.length}),"ok",{ms:Pt,action:{label:this._t("undo"),run:()=>{this._undoAll(e)}}})}else if(t.length||l.length){const e=[],s=t.length-c.length;e.push(this._t(d.length||c.length?"send_partial_lead":"send_partial_lead_maybe")),s>0&&e.push(1===s?this._t("send_partial_head_one",{total:p}):this._t("send_partial_head",{done:s,total:p})),l.length&&e.push(1===l.length?this._t("send_maybe_one"):this._t("send_maybe",{n:l.length})),d.length&&e.push(1===d.length?this._t("send_partial_rest_one"):this._t("send_partial_rest",{failed:d.length})),c.length&&e.push(1===c.length?this._t("send_small_failed_one"):this._t("send_small_failed",{n:c.length})),i.some(e=>"not_tried"===e.code)&&e.push(this._t("send_stopped")),this._sendNotice={kind:"partial",text:e.join(" ")}}else{const e=d[0],t=s?this._err(s):e?e.code?dt(this._lang,e.code):e.message:this._t("err_unknown");this._sendNotice={kind:"error",text:this._t("send_failed",{message:t})}}!s&&t.length+i.length<p&&this._loadShopping(!0)}async _undo(e,t=!1,i=!0){const s=e.item_id;if(this._itemBusy.has(s))return!1;this._setItemBusy(s,!0);try{return await this._ws(i?{type:"eatfresh/picnic/undo",item_id:s}:{type:"eatfresh/picnic/undo",item_id:s,remove:!1}),this._patchItem(s,{sent_at:null,sent_uncertain:!1}),this._setPicked(s,!1),t||this._showToast(this._t(i?"undo_done":"not_in_cart_done",{name:e.name}),"ok"),!0}catch(e){return this._showToast(this._t("auto_undo_failed",{message:this._err(e)}),"error"),i&&this._loadShopping(!0),!1}finally{this._setItemBusy(s,!1)}}async _undoAll(e){for(const t of e){const e=this._item(t);if(e?.sent_at&&!await this._undo(e,!0))return}this._showToast(this._t("undo_all_done"),"ok")}get _shopV5(){return Array.isArray(this._shop?.departments)}_deptOf(e){const t=this._shop?.departments??[],i=e.department;return i&&t.some(e=>e.key===i)?i:t.at(-1)?.key??""}_prunePending(e){const t=t=>{const i=new Map([...t].filter(([,t])=>null==t.seq||e<=t.seq));return i.size===t.size?t:i};this._pendingDone=t(this._pendingDone),this._pendingBack=t(this._pendingBack)}_shopOpStart(){this._shopOps++,window.clearTimeout(this._shopReloadTimer),this._shopReloadTimer=void 0}_shopOpEnd(){this._shopOps=Math.max(0,this._shopOps-1),this._shopOps||(window.clearTimeout(this._shopReloadTimer),this._shopReloadTimer=window.setTimeout(()=>{this._shopReloadTimer=void 0,!this._shopOps&&this.isConnected&&this._loadShopping(!0)},600))}_withoutKey(e,t){const i=new Map(e);return i.delete(t),i}_keepFocus(e){const t=this.renderRoot,i=[...t.querySelectorAll(".done-btn")],s=i.findIndex(t=>t.closest("[data-item]")?.getAttribute("data-item")===String(e));return s<0||t.activeElement!==i[s]?async()=>{}:async()=>{await this.updateComplete;const e=[...t.querySelectorAll(".done-btn:not([disabled])")];(e[Math.min(s,e.length-1)]??t.querySelector(".done-toggle"))?.focus()}}async _check(e){const t=e.item_id;if(this._pendingDone.has(t)||this._itemBusy.has(t))return;const i=this._pendingBack.get(t);if(i&&null==i.seq)return;const s={item_id:t,name:e.name,description:e.description,department:this._deptOf(e),at:(new Date).toISOString()},n=this._keepFocus(t);this._pendingDone=new Map(this._pendingDone).set(t,{entry:s}),i&&(this._pendingBack=this._withoutKey(this._pendingBack,t)),this._clearItemError(t),this._shopAnnounce=this._t("shop_checked",{name:e.name}),n(),this._setItemBusy(t,!0),this._shopOpStart();try{await this._ws({type:"eatfresh/shopping/check",item_id:t});const e=this._pendingDone.get(t);e&&(this._pendingDone=new Map(this._pendingDone).set(t,{...e,seq:this._shopSeq}))}catch(s){this._pendingDone=this._withoutKey(this._pendingDone,t),i&&(this._pendingBack=new Map(this._pendingBack).set(t,i)),this._shopAnnounce="",this._showToast(this._t("shop_check_failed",{name:e.name,message:this._err(s)}),"error")}finally{this._setItemBusy(t,!1),this._shopOpEnd()}}async _uncheck(e){const t=e.item_id;if(this._itemBusy.has(t)||this._pendingBack.has(t))return;const i=this._pendingDone.get(t);if(!i||null!=i.seq){this._pendingBack=new Map(this._pendingBack).set(t,{entry:e}),i&&(this._pendingDone=this._withoutKey(this._pendingDone,t)),this._shopAnnounce=this._t("shop_unchecked",{name:e.name}),this._setItemBusy(t,!0),this._shopOpStart();try{await this._ws({type:"eatfresh/shopping/uncheck",item_id:t});const e=this._pendingBack.get(t);e&&(this._pendingBack=new Map(this._pendingBack).set(t,{...e,seq:this._shopSeq}))}catch(s){this._pendingBack=this._withoutKey(this._pendingBack,t),i&&(this._pendingDone=new Map(this._pendingDone).set(t,i)),this._shopAnnounce="",this._showToast(this._t("shop_uncheck_failed",{name:e.name,message:this._err(s)}),"error")}finally{this._setItemBusy(t,!1),this._shopOpEnd()}}}async _setDepartment(e,t){if(this._dialog=void 0,t===this._deptOf(e))return;const i=e.department;this._patchByName(e.name,{department:t}),this._shopOpStart();try{await this._ws({type:"eatfresh/shopping/set_department",item_id:e.item_id,name:e.name,department:t});const i=this._shop?.departments?.find(e=>e.key===t)?.name??t;this._showToast(this._t("dept_changed",{name:e.name,dept:i}),"ok")}catch(t){this._patchByName(e.name,{department:i}),this._showToast(this._t("dept_failed",{message:this._err(t)}),"error")}finally{this._shopOpEnd()}}_doneEntries(){const e=[...this._pendingDone.values()].map(e=>e.entry),t=new Set(e.map(e=>e.item_id)),i=[...e,...(this._shop?.done??[]).filter(e=>!t.has(e.item_id))],s=new Set;return i.filter(e=>!this._pendingBack.has(e.item_id)&&!s.has(e.item_id)&&s.add(e.item_id)).sort((e,t)=>(Date.parse(t.at)||0)-(Date.parse(e.at)||0))}_showToast(e,t,i={}){this._clearToast();const s=i.actions??(i.action?[i.action]:[]);this._toast={text:e,kind:t,id:Date.now(),actions:s,onExpire:i.onExpire},this._toastTimer=window.setTimeout(()=>this._clearToast(),i.ms??Ct)}_clearToast(){window.clearTimeout(this._toastTimer);const e=this._toast;this._toast=void 0,e?.onExpire?.()}_runToastAction(e){const t=this._toast,i=t?.actions[e];i&&(window.clearTimeout(this._toastTimer),this._toast=void 0,i.run())}render(){const e=this._view.name,t=[["search",f,"nav_search"],["collection","M19 1L14 6V17L19 12.5V1M21 5V18.5C19.9 18.15 18.7 18 17.5 18C15.8 18 13.35 18.65 12 19.5V6C10.55 4.9 8.45 4.5 6.5 4.5C4.55 4.5 2.45 4.9 1 6V20.65C1 20.9 1.25 21.15 1.5 21.15C1.6 21.15 1.65 21.1 1.75 21.1C3.1 20.45 5.05 20 6.5 20C8.45 20 10.55 20.4 12 21.5C13.35 20.65 15.8 20 17.5 20C19.15 20 20.85 20.3 22.25 21.05C22.35 21.1 22.4 21.1 22.5 21.1C22.75 21.1 23 20.85 23 20.6V6C22.4 5.55 21.75 5.25 21 5M10 18.41C8.75 18.09 7.5 18 6.5 18C5.44 18 4.18 18.19 3 18.5V7.13C3.91 6.73 5.14 6.5 6.5 6.5C7.86 6.5 9.09 6.73 10 7.13V18.41Z","nav_collection"],["planner","M6 1H8V3H16V1H18V3H19C20.11 3 21 3.9 21 5V19C21 20.11 20.11 21 19 21H5C3.89 21 3 20.1 3 19V5C3 3.89 3.89 3 5 3H6V1M5 8V19H19V8H5M7 10H17V12H7V10Z","nav_planner"],["shopping",o,"nav_shopping"]].map(([e,t,i])=>_e`<button
-        class="nav-btn"
-        aria-current=${this._tab===e?"page":"false"}
-        @click=${()=>this._navigate({name:e})}
-      >
-        ${Vt(t)}<span>${this._t(i)}</span>
-      </button>`);return _e`
-      <div class="shell ${this._wide?"wide":"narrow"} ${this._wide&&!this._roomy?"mid":""}">
-        <header class="top">
-          ${this.narrow?_e`<button class="icon-btn" aria-label=${this._t("menu")} @click=${this._toggleMenu}>
-                ${Vt("M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z")}
-              </button>`:me}
-          <h1>${this._t("title")}</h1>
-          ${this._wide?_e`<nav class="top-nav" aria-label=${this._t("nav_label")}>${t}</nav>`:me}
-          <button
-            class="link-btn ${this._roomy?"btn":"icon-btn"}"
-            aria-label=${this._t("link_title")}
-            title=${this._t("link_title")}
-            aria-haspopup="dialog"
-            @click=${()=>{this._linkInvalid=!1,this._dialog={kind:"link"}}}
-          >
-            ${Vt(m)}${this._roomy?_e`<span>${this._t("link_open")}</span>`:me}
-          </button>
-        </header>
-        <div class="body">
-          <main>
-            <div class="content ${this._toast?"with-toast":""}">
-              ${"search"===e?this._renderSearch():"recipe"===e?this._renderRecipe():"korecipe"===e?this._renderKoRecipe():"planner"===e?this._renderPlanner():"shopping"===e?this._renderShopping():this._renderCollection()}
-            </div>
-          </main>
-          ${this._renderToast()}
-        </div>
-        ${this._wide?me:_e`<nav class="bottom-nav" aria-label=${this._t("nav_label")}>${t}</nav>`}
-        <dialog
-          class="dlg"
-          aria-label=${this._dialogTitle()}
-          @close=${e=>this._onDialogClose(e)}
-          @click=${e=>{e.target===e.currentTarget&&(this._dialog=void 0)}}
-        >
-          ${this._dialog?this._renderDialog():me}
-        </dialog>
+      .panel > section:first-child > .sec-head,
+      .panel > .hint,
+      .panel > .backrow,
+      .panel > .msg,
+      .panel > .said {
+        margin-top: 20px;
+      }
+      .desk .panel > section:first-child > .sec-head,
+      .desk .panel > .hint,
+      .desk .panel > .backrow {
+        margin-top: 28px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .tablet .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .desk .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .desk .cats {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .cat {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        text-align: left;
+        transition: background-color 0.15s;
+      }
+      .cat efa-photo {
+        width: 100%;
+      }
+      .ct {
+        display: grid;
+        gap: 2px;
+        padding: 10px 14px 14px;
+      }
+      .ct .t3 {
+        overflow-wrap: anywhere;
+        hyphens: auto;
+      }
+      
+      .shelf-tabs {
+        display: block;
+        margin-top: 10px;
+      }
+      .desk .shelf-tabs {
+        margin-top: 16px;
+      }
+      .shelf {
+        border-top: var(--ef-edge, 4px) solid var(--ef-red);
+        padding-top: 12px;
+      }
+      .desk .shelf {
+        padding-top: 20px;
+      }
+      .shelf > .hint {
+        margin: 4px 0 14px;
+      }
+      
+      .ghost {
+        display: grid;
+        gap: 10px;
+        padding-bottom: 16px;
+      }
+      .ghost .skel {
+        height: 14px;
+        margin: 0 14px;
+      }
+      .ghost .skel.photo {
+        height: auto;
+        margin: 0;
+        aspect-ratio: 4 / 3;
+      }
+      .ghost .skel.short {
+        width: 40%;
+      }
+      .backrow {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin-left: -12px;
+      }
+      .backrow + .sec-head {
+        margin-top: 4px;
+      }
+      
+      h2[tabindex="-1"]:focus-visible {
+        outline: none;
+      }
+      .sec-head .meta {
+        flex: none;
+      }
+      .said {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 18px;
+      }
+      .sites {
+        margin-top: 14px;
+      }
+    `]}onInput(e){this.q=e.target.value,this.tag="",this.search(700)}search(e){this.web=null,this.webFailure=null,window.clearTimeout(this.timer);const t=++this.seq,i=this.q.trim();i.length<3||!hi.canSearch||(this.timer=window.setTimeout(async()=>{try{const e=await hi.api.search(i);if(t!==this.seq)return;hi.noteHits(e.hits??[]),Ps={q:i,res:e},this.web=e}catch(e){t===this.seq&&(this.webFailure=tt(e))}},e))}clear(){this.q="",this.search(0),this.updateComplete.then(()=>this.renderRoot.querySelector("#recipe-search")?.focus())}grid(e,t={}){return j`<div class="grid">
+      ${e.map((e,i)=>j`<efa-recipe-card .dish=${e} ratio="4 / 3" sizes=${"(min-width: 1100px) 24vw, (min-width: 700px) 31vw, 46vw"} ?kept=${!!t.kept} where=${t.where?.(i)??""}></efa-recipe-card>`)}
+    </div>`}ghosts(e,t=!1){return j`${ji()}
+      <div class="grid ${t?"cats":""}" aria-hidden="true">
+        ${Array.from({length:e},()=>j`<div class="card ghost"><div class="skel photo"></div><div class="skel"></div><div class="skel short"></div></div>`)}
+      </div>`}cookbookState(e,t=!1){const i=hi.cookbookState;return"error"===i?Wi(hi.cookbookFailure,"pick_cookbook_failed",()=>hi.wantCookbook()):"ready"!==i||t&&!hi.tagsSettled?j`<div aria-busy="true">${this.ghosts(e,t)}</div>`:null}results(e){const t=hi.find(e),i=new Set(hi.saved.map(e=>e.source).filter(Boolean));let n;if(hi.canSearch)if(e.length<3)n=j`<p class="hint">${Be("web_short")}</p>`;else if(this.webFailure)n=j`<div class="said" role="alert">
+        <p class="hint">${Be("pick_web_failed")}</p>
+        <button class="btn secondary small" @click=${()=>this.search(0)}>${Be("retry")}</button>
+      </div>`;else if(this.web){const e=(this.web.hits??[]).filter(e=>!i.has(e.url)),t=Si(this.web.errors??[],e=>hi.sourceName(e));n=j`${e.length?this.grid(e.map(oi)):t?Z:j`<p class="hint">${Be("pick_web_none")}</p>`}
+        ${t?j`<p class="meta sites" role="status">${t}</p>`:Z}`}else n=j`<div aria-busy="true" aria-label=${Be("searching")}>${this.ghosts(2)}</div>`;else n=j`<p class="hint">${Be("pick_no_sites")}</p>`;const s=this.cookbookState(2);return j`
+      <section>
+        <header class="sec-head"><h2 class="t2">${Be("pick_in_cookbook")}</h2></header>
+        ${s??(t.length?this.grid(t.map(Ts)):j`<p class="hint">${Be("pick_none")}</p>`)}
+      </section>
+      <section>
+        <header class="sec-head"><h2 class="t2">${Be("pick_web")}</h2></header>
+        ${n}
+      </section>
+    `}discover(){const e=hi.shelves(),t=e.map(e=>({tag:e.tag,list:hi.saved.filter(t=>t.tags.includes(e.tag))})),i=new Set(hi.ideas.slice(0,"desk"===ui.layout?4:6).flatMap(e=>e.photo?[e.photo.small]:[])),n=function(e,t){const i=e=>e.photo?.small??"",n=e.map(e=>e.list.filter(e=>e.photo&&!t.has(i(e)))),s=new Map,a=(e,t)=>{for(const o of n[e]){const n=i(o);if(t.has(n))continue;t.add(n);const r=s.get(n);if(!r||a(r.cat,t))return s.set(n,{cat:e,recipe:o}),!0}return!1};e.forEach((e,t)=>a(t,new Set));const o=new Map(e.map(e=>[e.tag,null]));for(const{cat:t,recipe:i}of s.values())o.set(e[t].tag,i.photo);return e.forEach((e,t)=>{if(o.get(e.tag))return;const i=n[t][0]??e.list.find(e=>e.photo);i?.photo&&o.set(e.tag,i.photo)}),o}(t,i),s=this.cookbookState("desk"===ui.layout?6:4,!0)??(e.length?j`<div class="grid cats">${e.map(e=>this.tile(e,n.get(e.tag)??null))}</div>`:j`<p class="hint">${hi.saved.length?Be("cravings_empty"):Be("cookbook_empty")}</p>`);return j`
+      ${$s()}
+      <section>
+        <header class="sec-head"><h2 class="t2">${Be("cravings")}</h2></header>
+        ${s}
+      </section>
+    `}tile(e,t){return j`<button class="card cat" @click=${()=>this.openTag(e.tag)}>
+      <efa-photo .photo=${t} ratio="4 / 3" sizes="(min-width: 1100px) 16vw, (min-width: 700px) 31vw, 46vw" label=${e.tag}></efa-photo>
+      <span class="ct"><b class="t3">${e.tag}</b> <span class="meta">${We("count_recipes",e.count)}</span></span>
+    </button>`}openTag(e){this.tag=e,this.updateComplete.then(()=>{const e=this.renderRoot.querySelector(".backrow + .sec-head h2");e&&(e.tabIndex=-1,e.focus({preventScroll:!0}))})}category(){const e=hi.saved.filter(e=>e.tags.includes(this.tag)).sort(Es);return j`
+      <div class="backrow">
+        <button class="btn quiet small" @click=${()=>this.tag=""}>${Ee("back","s")} ${Be("all_recipes")}</button>
       </div>
-    `}_renderToast(){const e=this._toast;return _e`<div class="sr" role="status" aria-live="polite">${e?.text??""}</div>
-      ${e?_e`<div class="toast ${e.kind} ${e.actions.length>1?"multi":""}">
-            <span class="lead">${Vt("ok"===e.kind?"M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z":t)}</span>
-            <span class="msg">${e.text}</span>
-            ${e.actions.length?_e`<span class="acts"
-                  >${e.actions.map((e,t)=>_e`<button class="toast-action" @click=${()=>this._runToastAction(t)}>${e.label}</button>`)}</span
-                >`:me}
-            <button class="icon-btn close" aria-label=${this._t("close")} @click=${()=>this._clearToast()}>
-              ${Vt(c)}
-            </button>
-          </div>`:me}`}_photo(e,t=""){return _e`<div class="photo ${t}">
-      ${Vt(w)}
-      ${e?_e`<img
-            src=${e}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            @error=${e=>e.target.hidden=!0}
-          />`:me}
-    </div>`}_heart(e,t,i,s="heart"){const n=this._favBusy.has(e);return _e`<button
-      class="${s} ${n?"busy":""}"
-      aria-busy=${n?"true":"false"}
-      aria-pressed=${t?"true":"false"}
-      aria-label=${this._t(t?"favorite_remove":"favorite_add")}
-      title=${this._t(t?"favorite_remove":"favorite_add")}
-      @click=${s=>{s.preventDefault(),s.stopPropagation(),this._toggleFav(e,t,i)}}
-    >
-      ${Vt(t?"M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z":u)}${s.includes("btn")?_e`<span>${this._t(t?"favorite_remove":"favorite_add")}</span>`:me}
-    </button>`}_skeletonCards(e=6){return _e`<div class="grid" aria-busy="true" aria-label=${this._t("loading")}>
-      ${Array.from({length:e},()=>_e`<div class="card">
-          <div class="photo skel" style="border-radius:0"></div>
-          <div class="card-body"><div class="skel line"></div><div class="skel line short"></div></div>
-        </div>`)}
-    </div>`}_note(e,t=w,i){return _e`<div class="note">
-      ${Vt(t)}
-      <div>${e}</div>
-      ${i?_e`<button class="btn" @click=${i}>${this._t("retry")}</button>`:me}
-    </div>`}_searchField(e,t,i,s){return _e`<label class="field">
-      ${Vt(f)}
-      <span class="sr">${t}</span>
+      <header class="sec-head">
+        <h2 class="t2">${this.tag}</h2>
+        ${e.length?j`<span class="meta">${We("count_recipes",e.length)}</span>`:Z}
+      </header>
+      ${this.cookbookState(4)??(e.length?this.grid(e.map(Ts),{where:t=>e[t].tags.find(e=>e!==this.tag)??(Et(e[t].source)||Be("cookbook"))}):j`<p class="hint">${Be("category_empty")}</p>`)}
+    `}cookbook(){const e=this.cookbookState(4);if(e)return e;const t=[...hi.saved].sort(Es),i=[...hi.hiddenRecipes].sort(Es);if(!t.length&&!i.length)return j`<p class="hint">${Be("cookbook_empty")}</p>`;const n=hi.shelves(t),s=new Set(["",...n.map(e=>e.tag),...i.length?[zs]:[]]),a=s.has(this.shelf)?this.shelf:"",o=[{value:"",label:Be("shelf_all"),sub:String(t.length)},...n.map(e=>({value:e.tag,label:e.tag,sub:String(e.count)})),...i.length?[{value:zs,label:Be("shelf_hidden"),sub:String(i.length)}]:[]],r=o.find(e=>e.value===a)?.label??"";let l;if(a===zs)l=j`<p class="hint">${Be("hidden_hint")}</p>
+        ${this.grid(i.map(Ts),{where:e=>i[e].tags[0]??(Et(i[e].source)||Be("cookbook"))})}`;else{const e=a?t.filter(e=>e.tags.includes(a)):t;l=e.length?this.grid(e.map(Ts),{kept:!0,where:t=>e[t].tags.find(e=>e!==a)??(Et(e[t].source)||Be("cookbook"))}):j`<p class="hint">${Be("pick_cookbook_empty")}</p>`}return j`
+      <h2 class="sr">${We("cookbook_count",a===zs?i.length:a?n.find(e=>e.tag===a)?.count??0:t.length)}</h2>
+      <efa-tabs class="shelf-tabs" scrolling ground label=${Be("shelves_label")} .options=${o} .value=${a} @change=${e=>this.shelf=e.detail}></efa-tabs>
+      <div class="shelf" role="tabpanel" aria-label=${r}>${l}</div>
+    `}choose(e){"suche"!==e&&(this.q="",this.search(0),this.tag="",this.tab=e)}render(){const e=this.q.trim(),t="phone"!==ui.layout,i=[...e?[{value:"suche",label:Be("tab_search")}]:[],{value:"entdecken",label:Be("tab_discover")},{value:"kochbuch",label:Be("cookbook")}],n=e?"suche":this.tab,s=j`<label class="input search">
+      ${Ee("search")}
       <input
         type="search"
+        id="recipe-search"
+        placeholder=${Be("recipes_search")}
+        aria-label=${Be("recipes_search_label")}
         enterkeyhint="search"
         autocomplete="off"
-        .value=${Je(e)}
-        placeholder=${i}
-        @input=${e=>s(e.target.value)}
+        .value=${this.q}
+        @input=${this.onInput}
+        @keydown=${e=>{"Enter"!==e.key||this.web||this.search(0)}}
       />
-      ${e?_e`<button
-            type="button"
-            class="icon-btn clear"
-            aria-label=${this._t("filter_clear")}
-            @click=${()=>s("")}
-          >
-            ${Vt(c)}
-          </button>`:me}
-    </label>`}_renderSearch(){const e=this._searchable;return _e`
-      <form
-        class="search-form"
-        role="search"
-        @submit=${e=>{e.preventDefault(),this._search()}}
-      >
-        ${this._searchField(this._query,this._t("search_label"),this._t("search_placeholder"),e=>{this._query=e})}
-        <button class="btn primary" type="submit" aria-label=${this._t("search_button")}>
-          ${this._wide?this._t("search_button"):Vt(f)}
-        </button>
-      </form>
-      ${"error"===this._sourcesState?_e`<div class="banner">
-            ${Vt(t)}<span>${this._sourcesError}</span>
-          </div>`:me}
-      ${e.length>1?_e`<fieldset class="chips">
-            <legend>${this._t("sources_label")}</legend>
-            ${e.map(e=>{const t=this._selectedSources.has(e.id);return _e`<button
-                type="button"
-                class="chip"
-                aria-pressed=${t?"true":"false"}
-                @click=${()=>{const i=new Set(this._selectedSources);t?i.delete(e.id):i.add(e.id),this._selectedSources=i}}
-              >
-                ${t?Vt(l):me}${e.name}
-              </button>`})}
-          </fieldset>`:me}
-      ${this._renderSuggestions()}
-      ${this._renderResults()}
-    `}_renderSuggestions(){const e=this._suggState;if("off"===e||"idle"===e)return me;const i="loading"===e;let s;if(i)s=_e`<div class="sugg-loading" role="status" aria-live="polite">
-        <span class="sr">${this._t("loading")}</span>
-        <div class="sugg-list" aria-busy="true" aria-hidden="true">
-        ${Array.from({length:5},()=>_e`<div class="card sugg-card skel-card">
-            <div class="photo skel" style="border-radius:0"></div>
-            <div class="card-body">
-              <div class="skel line"></div>
-              <div class="skel line short"></div>
-              <div class="skel sugg-skel-btn"></div>
-            </div>
-          </div>`)}
+      ${this.q?j`<button class="icon-btn" aria-label=${Be("search_clear")} @click=${this.clear}>${Ee("x")}</button>`:Z}
+    </label>`,a=e?this.results(e):"kochbuch"===this.tab?this.cookbook():this.tag?this.category():this.discover();return j`<div class="page ${ui.layout} ${ui.navTop?"top":""}">
+      <header class="field">
+        <div class="field-in">
+          <div class="word-row">
+            <h1 class="word">${Be("recipes_word")}</h1>
+            ${t?s:Z}
+          </div>
+          ${t?Z:s}
+          <efa-tabs label=${Be("recipes_view")} .options=${i} .value=${n} @change=${e=>this.choose(e.detail)}>
+            <button class="tab open add" aria-label=${Be("recipe_add")} @click=${()=>ui.openSheet({kind:"link"})}>${Ee("plus","s")}<span>${Be("recipe_add_short")}</span></button>
+          </efa-tabs>
         </div>
-      </div>`;else if("error"===e)s=_e`<div class="sugg-note" role="status">
-        ${Vt(t)}<span>${this._t("sugg_failed")}</span>
-        <button class="btn small" @click=${()=>this._loadSuggestions()}>${this._t("again")}</button>
-      </div>`;else{const e=this._suggSourcesOk?me:_e`<p class="sugg-down">${Vt("M19.8 22.6L17.15 20H6.5Q4.2 20 2.6 18.4T1 14.5Q1 12.58 2.19 11.08 3.38 9.57 5.25 9.15 5.33 8.95 5.4 8.76 5.5 8.57 5.55 8.35L1.4 4.2L2.8 2.8L21.2 21.2M6.5 18H15.15L7.1 9.95Q7.05 10.23 7.03 10.5 7 10.73 7 11H6.5Q5.05 11 4.03 12.03 3 13.05 3 14.5 3 15.95 4.03 17 5.05 18 6.5 18M11.13 14M21.6 18.75L20.15 17.35Q20.58 17 20.79 16.54 21 16.08 21 15.5 21 14.45 20.27 13.73 19.55 13 18.5 13H17V11Q17 8.93 15.54 7.46 14.08 6 12 6 11.33 6 10.7 6.16 10.07 6.33 9.5 6.68L8.05 5.23Q8.93 4.63 9.91 4.31 10.9 4 12 4 14.93 4 16.96 6.04 19 8.07 19 11 20.73 11.2 21.86 12.5 23 13.78 23 15.5 23 16.5 22.63 17.31 22.25 18.15 21.6 18.75M14.83 12.03Z")}<span>${this._t("sugg_sources_down")}</span></p>`;s=this._sugg.length?_e`${e}
-            <ul class="sugg-list" role="list">
-              ${et(this._sugg,e=>"collection"===e.kind?`c:${e.recipe_id}`:`n:${e.key}`,e=>_e`<li class="sugg-item">${this._renderSuggestion(e)}</li>`)}
-            </ul>`:_e`${e}
-            <div class="sugg-note">${Vt(w)}<span>${this._t("sugg_empty")}</span></div>`}const n=_e`<button
-      class="btn small sugg-more"
-      aria-disabled=${i?"true":"false"}
-      aria-busy=${i?"true":"false"}
-      @click=${()=>{"loading"!==this._suggState&&this._loadSuggestions()}}
-    >
-      ${Vt(k)}<span>${this._t("sugg_more")}</span>
-    </button>`,a="error"!==e;return _e`<section class="sugg" aria-labelledby="sugg-title">
-      <div class="sugg-head">
-        <h2 id="sugg-title">${this._t("sugg_title")}</h2>
-        ${this._wide&&a?n:me}
+      </header>
+      <div class="body">
+        <div class="panel" role="tabpanel" aria-label=${i.find(e=>e.value===n)?.label??""}>${a}</div>
       </div>
-      ${s}
-      ${!this._wide&&a?_e`<div class="sugg-foot">${n}</div>`:me}
-    </section>`}_renderSuggestion(e){const t=at(this._lang,e.total_time);let i,n,a;if("collection"===e.kind){const t=this._suggSaved.has(e.recipe_id);i=this._viewLink({name:"korecipe",id:e.recipe_id}),n=t?_e`<span class="src sugg-saved">${Vt(l)}${this._t("sugg_in_collection")}</span>`:_e`<span class="src">${this._t("sugg_from_collection")}</span>`,a=_e`<button
-        class="btn small sugg-btn"
-        aria-label=${this._t("sugg_plan_label",{name:e.title})}
-        aria-haspopup="dialog"
-        @click=${()=>this._openPlan(e.recipe_id,e.title,e.image,e.servings??void 0)}
+    </div>`}};e([ze()],Rs.prototype,"q",void 0),e([ze()],Rs.prototype,"tab",void 0),e([ze()],Rs.prototype,"tag",void 0),e([ze()],Rs.prototype,"shelf",void 0),e([ze()],Rs.prototype,"web",void 0),e([ze()],Rs.prototype,"webFailure",void 0),Rs=e([Ve("efa-view-recipes")],Rs);const Cs={mode:"laden",done:!1},Ms=e=>e.trim().toLocaleLowerCase(),Ds=o`
+  .rows > li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-top: 1px solid var(--ef-rule);
+  }
+  .item {
+    flex: 1;
+    min-width: 0;
+    min-height: 56px;
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .txt {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .name {
+    overflow-wrap: anywhere;
+  }
+  .sub {
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--ef-ink-2);
+    overflow-wrap: anywhere;
+  }
+  .qty {
+    color: var(--ef-ink-2);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .from {
+    display: flex;
+    flex: none;
+  }
+  .from efa-photo {
+    width: 28px;
+    box-shadow: 0 0 0 2px var(--ef-card);
+  }
+  .from efa-photo + efa-photo {
+    margin-left: -8px;
+  }
+  .item.on .name,
+  .item.on .qty {
+    color: var(--ef-ink-2);
+    text-decoration: line-through;
+  }
+  .rows .icon-btn {
+    margin-right: -10px;
+    color: var(--ef-ink-2);
+  }
+  @media (hover: hover) {
+    .rows .icon-btn:hover {
+      color: var(--ef-ink);
+    }
+  }
+  .item[aria-disabled="true"] {
+    cursor: progress;
+  }
+`;let Fs=class extends ce{constructor(){super(),this.mode=Cs.mode,this.text="",this.adding=!1,this.sending=!1,this.fieldError="",this.showDone=Cs.done,this.leaving=new Set,this.pull=0,this.reloading=!1,this.blurTimer=0,this.pullFrom=null,this.panelEl=null,this.onTouchStart=e=>{this.pullFrom=Pe.scrollY()<=0&&1===e.touches.length&&!ui.sheet?e.touches[0].clientY:null},this.onTouchMove=e=>{if(null===this.pullFrom)return;const t=e.touches[0].clientY-this.pullFrom;Pe.scrollY()>0||t<=0?this.pull&&(this.pull=0):this.pull=Math.min(96,Math.round(.6*t))},this.onTouchEnd=()=>{const e=this.pull>=72;this.pullFrom=null,this.pull=0,e&&this.reload()},this.onFocusIn=()=>{window.clearTimeout(this.blurTimer),this.adding=!0},this.onFocusOut=e=>{const t=e.relatedTarget;t&&e.currentTarget.contains(t)||(this.blurTimer=window.setTimeout(()=>this.adding=!1,250))},new pi(this,hi,ui)}connectedCallback(){super.connectedCallback(),this.stopWatch=hi.watchShop(),this.addEventListener("touchstart",this.onTouchStart,{passive:!0}),this.addEventListener("touchmove",this.onTouchMove,{passive:!0}),this.addEventListener("touchend",this.onTouchEnd),this.addEventListener("touchcancel",this.onTouchEnd)}disconnectedCallback(){super.disconnectedCallback(),this.stopWatch?.(),window.clearTimeout(this.blurTimer),this.removeEventListener("touchstart",this.onTouchStart),this.removeEventListener("touchmove",this.onTouchMove),this.removeEventListener("touchend",this.onTouchEnd),this.removeEventListener("touchcancel",this.onTouchEnd)}updated(){const e=this.renderRoot.querySelector(".panel");if(e!==this.panelEl){this.panelEl=e;const t=this.renderRoot.querySelector("efa-tabs");t&&(t.panel=e)}}async reload(){if(this.reloading)return;this.reloading=!0;const e=await hi.loadShop(!0);this.reloading=!1,!e.ok&&hi.shop&&ui.fail(Be("shop_reload_failed"))}get input(){return this.renderRoot.querySelector("#shop-add")}submit(e,t=!1){const i=e.replace(/\s+/g," ").trim();i&&!this.sending&&(t&&this.input?.focus(),this.send(i,"function"==typeof crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),e=>e.toString(16).padStart(2,"0")).join(""),t))}async send(e,t,i){if(this.sending)return;this.sending=!0,this.fieldError="";const n=await _n(e,t,()=>{this.send(e,t,i)});this.sending=!1,n.ok?i||this.text.replace(/\s+/g," ").trim()!==e||(this.text=""):"invalid_text"===n.failure.code&&(this.fieldError=Be("shop_invalid_add"),i&&(this.text=e))}keepFocus(e,t,i){const n=[...this.renderRoot.querySelectorAll(t)],s=n.findIndex(t=>t.dataset.id===String(e));return s<0||this.renderRoot.activeElement!==n[s]?()=>{}:()=>{this.updateComplete.then(()=>{const e=[...this.renderRoot.querySelectorAll(t)];(e[Math.min(s,e.length-1)]??this.renderRoot.querySelector(i))?.focus()})}}check(e){if(this.leaving.has(e.item_id)||hi.shopPending(e.item_id))return;const t=this.keepFocus(e.item_id,".cols [role=checkbox]","#shop-add");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return bn(e),void t();this.leaving=new Set(this.leaving).add(e.item_id),window.setTimeout(()=>{bn(e);const i=new Set(this.leaving);i.delete(e.item_id),this.leaving=i,t()},320)}uncheck(e){const t=this.keepFocus(e.item_id,".done [role=checkbox]",".fold");kn(e),t()}static{this.styles=[Re,Ce,Me,Ds,o`
+      .word-row {
+        justify-content: flex-start;
+        gap: 12px;
+      }
+      .word-row .word {
+        margin-right: auto;
+      }
+      .desk .word-row .word {
+        margin-right: 0;
+      }
+      .desk .status {
+        margin-bottom: 14px;
+      }
+      .word-row .icon-btn {
+        margin-bottom: -2px;
+        color: var(--ef-on-linen);
+      }
+      .desk .word-row .icon-btn {
+        margin-bottom: 8px;
+      }
+      @media (hover: hover) {
+        .word-row .icon-btn:hover:not([disabled]) {
+          background: var(--ef-linen-2);
+        }
+      }
+      .spin .ic {
+        animation: spin 0.9s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      
+      .pull {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 8px;
+        overflow: hidden;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ef-on-linen-2);
+      }
+      .pull.go {
+        color: var(--ef-on-linen);
+      }
+
+      
+      .field .input {
+        border-color: transparent;
+      }
+      .adder {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .tablet .adder {
+        grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+        align-items: start;
+        gap: 14px;
+      }
+      .desk .adder {
+        flex: 0 1 780px;
+        min-width: 0;
+        grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+        align-items: start;
+        gap: 14px;
+        margin: 0 0 14px auto;
+      }
+      .input.bad {
+        border-color: var(--ef-danger);
+        border-radius: 10px 10px 0 0;
+      }
+      
+      .field .error {
+        margin: 0;
+        padding: 10px 14px 12px;
+        border: 2px solid var(--ef-danger);
+        border-top: 0;
+        border-radius: 0 0 10px 10px;
+        background: var(--ef-card);
+      }
+      .input[aria-busy="true"] .ic {
+        opacity: 0.45;
+      }
+      .sugg {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        margin: 0 calc(-1 * var(--ef-gr)) 0 calc(-1 * var(--ef-gl));
+        padding: 4px var(--ef-gr) 4px var(--ef-gl);
+        scrollbar-width: none;
+      }
+      .tablet .sugg,
+      .desk .sugg {
+        flex-wrap: wrap;
+        overflow: visible;
+        margin: 0;
+        padding: 4px;
+      }
+      .sugg::-webkit-scrollbar {
+        display: none;
+      }
+      .sugg button {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px 0 10px;
+        border-radius: 10px;
+        border: 2px dashed color-mix(in srgb, var(--ef-on-linen) 60%, transparent);
+        font-size: 15px;
+        font-weight: 650;
+        white-space: nowrap;
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+      @media (hover: hover) {
+        .sugg button:hover {
+          background: var(--ef-linen-2);
+          border-color: var(--ef-on-linen);
+        }
+      }
+      efa-tabs {
+        display: block;
+        margin-top: 14px;
+      }
+      .tablet efa-tabs {
+        margin-top: 24px;
+      }
+      .desk efa-tabs {
+        margin-top: 22px;
+      }
+
+      
+      .list {
+        border-top: 0;
+        padding: 10px 16px 16px;
+      }
+      .tablet .list,
+      .desk .list {
+        padding: 8px 24px 24px;
+      }
+      .list-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 24px;
+        padding: 12px 0 16px;
+        border-bottom: 1px solid var(--ef-rule);
+      }
+      .phone .list-top {
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding: 4px 0 10px;
+      }
+      .phone .list-top .btn {
+        min-height: 44px;
+        padding: 0 14px;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      .tablet .cols {
+        columns: 2;
+        column-gap: 40px;
+        column-rule: 1px solid var(--ef-rule);
+      }
+      .desk .cols {
+        columns: 3;
+        column-gap: 44px;
+        column-rule: 1px solid var(--ef-rule);
+      }
+      .desk .cols.by,
+      .tablet .cols.by {
+        columns: 2;
+      }
+      .group {
+        break-inside: avoid;
+        padding-top: 14px;
+      }
+      .phone .group {
+        padding-top: 6px;
+      }
+      .ghead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+      }
+      .phone .ghead:not(.by) {
+        min-height: 30px;
+      }
+      .ghead h2 {
+        flex: 1;
+        min-width: 0;
+      }
+      .ghead .n {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ef-ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .group.by {
+        padding-top: 18px;
+      }
+      .group.by + .group.by {
+        margin-top: 6px;
+      }
+      .ghead.by {
+        flex-wrap: wrap;
+        row-gap: 10px;
+        min-height: 56px;
+        padding-bottom: 12px;
+      }
+      .gthumb {
+        width: 48px;
+        flex: none;
+      }
+      .gmark {
+        width: 48px;
+        height: 48px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        background: var(--ef-ground-2);
+        color: var(--ef-ink-2);
+      }
+      .gtxt {
+        flex: 1 1 150px;
+        min-width: 0;
+      }
+      .gtxt .meta {
+        margin-top: 2px;
+      }
+      .buyer {
+        width: 188px;
+        flex: none;
+      }
+      .phone .ghead.by .gtxt {
+        flex: 1 1 calc(100% - 60px);
+      }
+      .phone .buyer {
+        width: 100%;
+      }
+      .quiet .item {
+        color: var(--ef-ink-2);
+      }
+      .group.quiet .ghead h2 {
+        color: var(--ef-ink-2);
+      }
+      .after {
+        margin-top: 16px;
+        padding: 6px 16px 12px;
+      }
+      .tablet .after,
+      .desk .after {
+        padding: 8px 24px 16px;
+      }
+      .after .ghead {
+        min-height: 44px;
+      }
+      .cart .rows > li {
+        min-height: 56px;
+        padding: 6px 0;
+        gap: 12px;
+      }
+      .cart .txt {
+        font-size: 17px;
+        line-height: 1.3;
+      }
+      .cart .btn {
+        flex: none;
+        margin-right: -12px;
+      }
+      .cart .note {
+        margin: 6px 0 4px;
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .fold {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 52px;
+        margin-top: 12px;
+      }
+      .fold .ic {
+        transition: transform 0.16s;
+      }
+      .fold[aria-expanded="true"] .ic {
+        transform: rotate(180deg);
+      }
+      .fold + .after {
+        margin-top: 0;
+      }
+      .done .hint {
+        padding: 8px 0 10px;
+        font-size: 15px;
+      }
+      .none {
+        display: grid;
+        gap: 14px;
+        justify-items: start;
+        padding: 28px 16px 30px;
+      }
+      .tablet .none,
+      .desk .none {
+        padding: 44px 24px 48px;
+      }
+      .none .hint {
+        margin-bottom: 4px;
+      }
+      .stale {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 12px 0 0;
+        font-size: 15px;
+        line-height: 1.4;
+        font-weight: 600;
+        color: var(--ef-danger);
+      }
+      .skel.line {
+        height: 22px;
+        margin: 17px 0;
+      }
+      .skel.line:nth-child(3n) {
+        width: 64%;
+      }
+      .skel.line:nth-child(3n + 1) {
+        width: 82%;
+      }
+    `]}recipesOf(e){const t=new Set,i=[];for(const n of e.from)t.has(n.kitchenowl_id)||(t.add(n.kitchenowl_id),i.push({id:n.kitchenowl_id,name:At(hi.cook(n.kitchenowl_id)?.name??n.name??"").title}));return i}alsoFor(e){const t=e.group.startsWith("recipe:")?Number(e.group.slice(7)):null,i=this.recipesOf(e).filter(e=>e.id!==t&&e.name);if(!i.length)return"";const n=i.slice(0,2).map(e=>e.name).join(", ");return Be("shop_also_for",{names:i.length>2?`${n} +${i.length-2}`:n})}row(e,t){const i=this.leaving.has(e.item_id),n=hi.shopPending(e.item_id),s=t?[]:this.recipesOf(e).map(e=>hi.cook(e.id)).filter(e=>!!e?.photo).slice(0,2),a=[e.sent_uncertain?Be("shop_maybe_short"):"",e.cart_hint?Be("shop_cart_hint",{qty:e.cart_hint}):"",t?this.alsoFor(e):""].filter(Boolean),o=e.description?`${e.name}, ${e.description}`:e.name;return j`<li>
+      <button class="item ${i?"on":""}" role="checkbox" data-id=${e.item_id} aria-checked=${i?"true":"false"} aria-label=${o} aria-disabled=${n?"true":"false"} @click=${()=>this.check(e)}>
+        <span class="box">${i?Ee("check","s"):Z}</span>
+        <span class="txt"><span class="name">${e.name}</span>${a.map(e=>j`<span class="sub">${e}</span>`)}</span>
+        ${e.description?j`<span class="qty">${e.description}</span>`:Z}
+        ${s.length?j`<span class="from" aria-hidden="true">${s.map(e=>j`<efa-photo .photo=${e.photo} ratio="1 / 1" sizes="28px" label=${e.name}></efa-photo>`)}</span>`:Z}
+      </button>
+      <button class="icon-btn" aria-label=${Be("shop_more_about",{name:e.name})} aria-haspopup="dialog" @click=${()=>ui.openSheet({kind:"shop-item",id:e.item_id})}>${Ee("kebab")}</button>
+    </li>`}byAisle(e,t){const i=hi.picnicSetUp,n=t.filter(e=>!i||"picnic"!==e.buyer),s=i?t.filter(e=>"picnic"===e.buyer):[],a=e.departments.map(e=>e.key),o=a[a.length-1]??"other";return j`<div class="cols">
+      ${e.departments.map(e=>{const t=n.filter(t=>(e=>a.includes(e.department)?e.department:o)(t)===e.key);return t.length?j`<section class="group">
+          <header class="ghead"><h2 class="label">${Vt(e.name)}</h2><span class="n">${t.length}</span></header>
+          <ul class="rows">${t.map(e=>this.row(e,!1))}</ul>
+        </section>`:Z})}
+      ${s.length?j`<section class="group quiet">
+            <header class="ghead"><h2 class="label">${Be("shop_comes_picnic")}</h2><span class="n">${s.length}</span></header>
+            <ul class="rows">${s.map(e=>this.row(e,!1))}</ul>
+          </section>`:Z}
+    </div>`}byRecipe(e,t){const i=hi.picnicSetUp,n=e.groups.filter(e=>"free"!==e.key),s=new Set(n.map(e=>e.key)),a=e.groups.find(e=>"free"===e.key)??{key:"free",kitchenowl_id:null,name:null,dates:[],buyer:"self",count:0};return j`<div class="cols by">
+      ${[...n,a].map(e=>{const n=(e=>t.filter(t=>"free"===e.key?!s.has(t.group):t.group===e.key))(e);if(!n.length)return Z;const a=null!==e.kitchenowl_id?hi.cook(e.kitchenowl_id):void 0,o="free"===e.key?Be("shop_without_recipe"):At(a?.name??e.name??"").title||Be("shop_without_recipe"),r=e.dates.length?e.dates.map(e=>bi(e)).join(", "):We("shop_things",n.length);return j`<section class="group by" aria-label=${o}>
+          <header class="ghead by">
+            ${"free"===e.key?j`<span class="gmark">${Ee("list")}</span>`:j`<efa-photo class="gthumb" .photo=${a?.photo??null} ratio="1 / 1" sizes="48px" label=${o}></efa-photo>`}
+            <div class="gtxt">
+              <h2 class="t3"><efa-clamp .lines=${2} .text=${o}></efa-clamp></h2>
+              <p class="meta">${r}</p>
+            </div>
+            ${i?j`<efa-segmented
+                  class="buyer"
+                  label=${Be("shop_buyer_label",{name:o})}
+                  .options=${[{value:"self",label:Be("shop_buyer_self")},{value:"picnic",label:Be("shop_buyer_picnic")}]}
+                  .value=${e.buyer}
+                  @change=${t=>{return i=e.key,n="picnic"===t.detail?"picnic":"self",void hi.setBuyer(i,n).then(e=>{e.ok||ui.fail(_i("shop_buyer_failed",e.failure))});var i,n}}
+                ></efa-segmented>`:Z}
+          </header>
+          <ul class="rows">${n.map(e=>this.row(e,!0))}</ul>
+        </section>`})}
+    </div>`}cart(e){const t=e.filter(Zt),i=e.filter(e=>e.sent_uncertain);return t.length||i.length?j`<section class="card after cart" aria-label=${Be("shop_cart")}>
+      <header class="ghead"><h2 class="label">${Be("shop_cart")}</h2><span class="n">${t.length+i.length}</span></header>
+      <ul class="rows">
+        ${t.map(e=>j`<li>
+            <span class="txt"><span class="name">${e.name}</span></span>
+            ${e.description?j`<span class="qty">${e.description}</span>`:Z}
+            <button class="btn quiet small" aria-label=${Be("shop_cart_undo",{name:e.name})} ?disabled=${hi.shopPending(e.item_id)} @click=${()=>function(e){const t=hi.picnicUndo(e,!0);t&&t.then(t=>{t.ok?ui.say(Be("shop_cart_undone",{name:e.name})):ui.fail(_i("shop_cart_undo_failed",t.failure))})}(e)}>${Be("undo")}</button>
+          </li>`)}
+        ${i.map(e=>j`<li>
+            <span class="txt"><span class="name">${e.name}</span><span class="sub">${Be("shop_maybe_short")}</span></span>
+            <button class="btn quiet small" aria-label=${Be("shop_not_in_cart_for",{name:e.name})} ?disabled=${hi.shopPending(e.item_id)} @click=${()=>xn(e)}>${Be("shop_not_in_cart")}</button>
+          </li>`)}
+      </ul>
+      ${i.length?j`<p class="note hint">${Be("shop_maybe")}</p>`:Z}
+    </section>`:Z}done(e){if(!e.done.length)return Z;return j`<button class="fold t3" aria-expanded=${this.showDone?"true":"false"} aria-controls="shop-done" @click=${()=>{this.showDone=Cs.done=!this.showDone}}>${Be("shop_done_fold",{n:e.done.length})} ${Ee("down","s")}</button>
+      ${this.showDone?j`<section class="card after done" id="shop-done" aria-label=${Be("shop_done_fold",{n:e.done.length})}>
+            <p class="hint">${We("shop_done_hint",e.done_days)}</p>
+            <ul class="rows">
+              ${e.done.map(e=>j`<li>
+                  <button class="item on" role="checkbox" data-id=${e.item_id} aria-checked="true" aria-label=${Be("shop_back_on_list",{name:e.name})} ?disabled=${hi.shopPending(e.item_id)} @click=${()=>this.uncheck(e)}>
+                    <span class="box">${Ee("check","s")}</span>
+                    <span class="txt"><span class="name">${e.name}</span></span>
+                    ${e.description?j`<span class="qty">${e.description}</span>`:Z}
+                  </button>
+                </li>`)}
+            </ul>
+          </section>`:Z}`}listTop(e){if(!hi.picnicSetUp)return Z;const t=e.filter(e=>"picnic"===e.buyer).length,i="phone"===ui.layout,n=Wt({name:"picnic"});return t?j`<div class="list-top">
+      <p class="meta">${We(i?"shop_for_picnic":"shop_for_picnic_long",t)}</p>
+      <a class="btn primary" href=${n} aria-label=${We("shop_to_picnic_n",t)}>${i?Be("shop_to_picnic"):We("shop_to_picnic_n",t)}</a>
+    </div>`:j`<div class="list-top">
+        <p class="meta">${Be("shop_picnic_none")}</p>
+        <a class="btn secondary small" href=${n}>${Be("shop_picnic_open")}</a>
+      </div>`}suggestions(e){const t=Ms(this.text),i=new Set((e?.items??[]).filter(e=>!Zt(e)).map(e=>Ms(e.name))),n=new Set,s=[],a=[...(e?.done??[]).map(e=>e.name),...hi.saved.flatMap(e=>e.items)];for(const e of a){const a=Ms(e);if(!(!a||n.has(a)||i.has(a)||t&&!a.includes(t)||a===t)&&(n.add(a),s.push(e.trim()),6===s.length))break}return s}adder(e){const t=this.adding||this.text.trim()?this.suggestions(e):[],i=!!this.fieldError;return j`<div class="adder" @focusin=${this.onFocusIn} @focusout=${this.onFocusOut}>
+      <form
+        @submit=${e=>{e.preventDefault(),this.submit(this.text)}}
       >
-        ${Vt(s)}<span>${this._t("sugg_plan")}</span>
-      </button>`}else{const t=this._favBusy.has(e.key),s=this._isFav(e.key,!1);i=this._viewLink({name:"recipe",key:e.key}),n=_e`<span class="src">${this._sourceName(e.source)}</span>`,a=s&&!t?_e`<span class="sugg-btn sugg-done" tabindex="-1" role="status">${Vt(l)}<span
-                >${this._t("sugg_in_collection")}</span
-              ></span>`:_e`<button
-              class="btn small sugg-btn ${t?"busy":""}"
-              aria-label=${this._t("sugg_save_label",{name:e.title})}
-              aria-busy=${t?"true":"false"}
-              aria-disabled=${t?"true":"false"}
-              @click=${()=>{t||this._saveSuggestion(e.key,e.title)}}
-            >
-              ${Vt(t?k:u)}<span>${this._t(t?"sugg_saving":"sugg_save")}</span>
-            </button>`}const o="collection"===e.kind?`c:${e.recipe_id}`:`n:${e.key}`;return _e`<article class="card sugg-card" data-sugg=${o}>
-      <a class="card-link" href=${i.href} @click=${i.click}>
-        ${this._photo(e.image)}
-        <div class="card-body">
-          <h3 class="card-title">${e.title}</h3>
-          <div class="meta">
-            ${t?_e`<span>${Vt(h)}${t}</span>`:me}
-            ${n}
+        <label class="input ${i?"bad":""}" aria-busy=${this.sending?"true":"false"}>
+          ${Ee("plus")}
+          <input
+            id="shop-add"
+            type="text"
+            placeholder=${Be("shop_add_placeholder")}
+            aria-label=${Be("shop_add_label")}
+            aria-invalid=${i?"true":"false"}
+            aria-describedby=${i?"shop-add-error":Z}
+            enterkeyhint="done"
+            autocomplete="off"
+            maxlength="200"
+            .value=${this.text}
+            @input=${e=>{this.text=e.target.value,this.fieldError&&(this.fieldError="")}}
+          />
+          ${this.sending?j`<span class="sr" role="status">${Be("shop_adding")}</span>`:Z}
+        </label>
+        ${i?j`<p class="error" id="shop-add-error" role="alert">${Ee("x","s")}<span>${this.fieldError}</span></p>`:Z}
+      </form>
+      ${t.length?j`<div class="sugg" role="group" aria-label=${Be("shop_suggest_label")}>
+            ${t.map(e=>j`<button type="button" aria-label=${Be("shop_suggest_add",{name:e})} @click=${()=>this.submit(e,!0)}>${Ee("plus","s")} ${e}</button>`)}
+          </div>`:Z}
+    </div>`}skeleton(){return j`<div class="card list" aria-busy="true">
+      ${ji()}
+      <div aria-hidden="true">${Array.from({length:7},()=>j`<div class="skel line"></div>`)}</div>
+    </div>`}render(){const e=hi.shopState,t="ready"===e?hi.shop:null,i=t?t.items.filter(e=>!Zt(e)):[],n="desk"===ui.layout,s=this.adder(t),a=this.pull>=72,o=this.reloading||hi.shopBusyReading&&"ready"!==e;return j`<div class="page ${ui.layout} ${ui.navTop?"top":""}">
+      <header class="field">
+        <div class="field-in">
+          ${this.pull?j`<div class="pull ${a?"go":""}" style="height: ${this.pull}px" role="status">${Ee("refresh","s")} ${a?Be("shop_pull"):""}</div>`:Z}
+          <div class="word-row">
+            <h1 class="word">${Be("shop_word")}</h1>
+            ${t?j`<p class="status">${We("shop_open",i.length)}</p>`:Z}
+            <button class="icon-btn ${o?"spin":""}" aria-label=${Be("shop_reload")} ?disabled=${this.reloading} @click=${()=>this.reload()}>${Ee("refresh")}</button>
+            ${n?s:Z}
           </div>
+          ${n?Z:s}
+          <efa-tabs
+            label=${Be("shop_tabs_label")}
+            .options=${[{value:"laden",label:Be("shop_by_aisle")},{value:"rezept",label:Be("shop_by_recipe")}]}
+            .value=${this.mode}
+            @change=${e=>{this.mode=Cs.mode="rezept"===e.detail?"rezept":"laden"}}
+          ></efa-tabs>
         </div>
+      </header>
+      <div class="body">
+        <div class="panel" role="tabpanel" aria-label=${"laden"===this.mode?Be("shop_by_aisle"):Be("shop_by_recipe")}>
+          ${"error"===e?Wi(hi.shopFailure,"shop_failed",()=>hi.retryShop()):t?i.length?j`<div class="card list">${this.listTop(i)} ${"laden"===this.mode?this.byAisle(t,i):this.byRecipe(t,i)}</div>`:j`<div class="card list none">
+                    <h2 class="t1">${Be("shop_all_done")}</h2>
+                    <p class="hint">${Be("shop_empty_hint")}</p>
+                    <a class="btn secondary" href=${Wt({name:"woche"})}>${Be("shop_to_week")}</a>
+                  </div>`:this.skeleton()}
+        </div>
+        ${t&&hi.shopFailure?j`<p class="stale" role="status">${Ee("x","s")}<span>${Be("shop_reload_failed")}</span></p>`:Z}
+        ${t?this.cart(t.items):Z} ${t?this.done(t):Z}
+      </div>
+    </div>`}};e([ze()],Fs.prototype,"mode",void 0),e([ze()],Fs.prototype,"text",void 0),e([ze()],Fs.prototype,"adding",void 0),e([ze()],Fs.prototype,"sending",void 0),e([ze()],Fs.prototype,"fieldError",void 0),e([ze()],Fs.prototype,"showDone",void 0),e([ze()],Fs.prototype,"leaving",void 0),e([ze()],Fs.prototype,"pull",void 0),e([ze()],Fs.prototype,"reloading",void 0),Fs=e([Ve("efa-view-shopping")],Fs);let qs=class extends ce{constructor(){super(),new pi(this,hi,ui)}static{this.styles=[Re,Ce,Me,Ss,o`
+      
+      .days {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        margin-top: 42px;
+      }
+      .tablet .days {
+        margin-top: 30px;
+      }
+      .desk .days {
+        margin-top: 22px;
+      }
+      
+      .days .tab.on {
+        animation: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+      }
+      @keyframes rise {
+        from {
+          height: var(--tab-h);
+        }
+      }
+      .desk .days .tab {
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 0 12px;
+      }
+      .tab b {
+        font-weight: 700;
+      }
+      .desk .tab b {
+        font-size: 17px;
+      }
+      .tt {
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+        line-height: 1.2;
+        font-weight: 450;
+        font-stretch: 92%;
+        white-space: normal;
+        text-align: left;
+      }
+      .done .tt {
+        text-decoration: line-through;
+      }
+
+      .lead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .tablet .lead {
+        gap: 16px;
+      }
+      
+      .desk .lead {
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 28px;
+        align-items: stretch;
+      }
+
+      
+      .today {
+        min-width: 0;
+      }
+      .photo {
+        display: block;
+      }
+      .in {
+        padding: 14px 16px 18px;
+      }
+      .txt {
+        display: block;
+      }
+      @media (hover: hover) {
+        .txt:hover .t1,
+        a.nx:hover .nt,
+        .listc a:hover .t3 {
+          text-decoration: underline;
+          text-decoration-thickness: 2px;
+          text-underline-offset: 3px;
+        }
+      }
+      .sub {
+        margin-top: 4px;
+        color: var(--ef-ink-2);
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        margin-top: 10px;
+      }
+      .txt .label {
+        margin-top: 6px;
+      }
+      .actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .also {
+        margin-top: 12px;
+      }
+      .tablet .today.has,
+      .desk .today.has {
+        display: grid;
+        grid-template-columns: minmax(0, 54%) minmax(0, 1fr);
+      }
+      .tablet .photo,
+      .desk .photo {
+        position: relative;
+      }
+      .tablet .photo::before,
+      .desk .photo::before {
+        content: "";
+        display: block;
+        aspect-ratio: 430 / 372;
+      }
+      .tablet .photo efa-photo,
+      .desk .photo efa-photo,
+      .tablet .photo .skel,
+      .desk .photo .skel {
+        position: absolute;
+        inset: 0;
+      }
+      .tablet .in,
+      .desk .in {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .tablet .in {
+        padding: 22px 24px 24px;
+      }
+      .desk .in {
+        padding: 26px 30px 28px;
+      }
+      .tablet .sub,
+      .desk .sub {
+        margin-top: 8px;
+        font-size: 19px;
+      }
+      .tablet .facts,
+      .desk .facts {
+        gap: 2px 18px;
+        margin-top: 16px;
+        font-size: 17px;
+      }
+      .tablet .txt .label,
+      .desk .txt .label {
+        margin-top: 8px;
+      }
+      .tablet .actions,
+      .desk .actions {
+        margin-top: 26px;
+      }
+      .desk .actions .primary {
+        min-height: 58px;
+        font-size: 19px;
+      }
+      
+      .today.none .in {
+        display: grid;
+        gap: 18px;
+        justify-content: stretch;
+        justify-items: start;
+        align-content: start;
+      }
+      .today.none .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      
+      .photo .skel {
+        background: var(--ef-ground-2);
+      }
+      .phone .photo .skel {
+        aspect-ratio: 179 / 113;
+      }
+      .plate {
+        height: 30px;
+        width: 72%;
+      }
+      .plate.short {
+        width: 44%;
+        height: 20px;
+        margin-top: 14px;
+      }
+      .plate.button {
+        width: 100%;
+        height: 56px;
+        margin-top: 22px;
+      }
+
+      
+      .side {
+        display: grid;
+        gap: 12px;
+        align-content: start;
+        min-width: 0;
+        margin-top: 2px;
+      }
+      .tablet .side {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      
+      .desk .side {
+        display: flex;
+        flex-direction: column;
+        margin-top: 14px;
+      }
+      .desk .side .nx {
+        flex: none;
+      }
+      .desk .side .nx ~ .listc {
+        margin-top: auto;
+      }
+      .nx {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .next {
+        flex: 1;
+        display: grid;
+        align-content: start;
+        gap: 2px;
+        padding: 12px 16px 16px;
+      }
+      .tablet .next {
+        padding: 12px 18px 18px;
+      }
+      .desk .next {
+        padding: 12px 18px 14px;
+      }
+      .nt {
+        font-size: 19px;
+        line-height: 1.25;
+        font-weight: 650;
+      }
+      
+      .tablet .nx ~ .listc {
+        margin-top: 30px;
+      }
+      .listc {
+        display: grid;
+        gap: 14px;
+        padding: 14px 16px 16px;
+      }
+      .desk .listc,
+      .tablet .listc {
+        padding: 14px 18px 18px;
+      }
+      .listc a {
+        display: grid;
+        gap: 2px;
+        min-height: 44px;
+        align-content: center;
+      }
+      .listc .t3 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .listc .btn {
+        justify-self: start;
+      }
+
+    `]}tab(e,t,i){const n=e.entries[0],s=ht(e.date),a=e.date===t,o=a?"on":`${e.date<t?"done":""} ${n?"":e.note?"note":"open"}`,r=j`<b>${pt(e.date)}</b>`,l=e=>i?j`<efa-clamp class="tt" drop .lines=${1} .text=${e}></efa-clamp>`:Z;if(n){const{title:e}=At(n.name);return j`<a class="tab ${o}" href=${n.id>0?Wt({name:"rezept",ref:Rt(n.id)}):Z} aria-label=${Be("day_is",{day:s,what:e})} aria-current=${a?"date":Z}>
+        ${r}${l(Pt(n.name))}
+      </a>`}return e.note?j`<button class="tab ${o}" aria-label=${Be("day_is",{day:s,what:e.note})} aria-current=${a?"date":Z} @click=${()=>ui.openSheet({kind:"note",date:e.date})}>
+        ${r}${l(e.note)}
+      </button>`:j`<button class="tab ${o}" aria-label=${Be("day_free",{day:s})} aria-current=${a?"date":Z} @click=${()=>ui.openSheet({kind:"pick",date:e.date})}>
+      ${r}${l(Be("open_lc"))}
+    </button>`}today(e,t){const i=e.date,n=e.entries[0];if(!n)return j`<article class="card red today none">
+        <div class="in">
+          ${e.note?j`<div>
+                  <h2 class="t1">${e.note}</h2>
+                  <p class="sub">${Be("today_note")}</p>
+                </div>
+                <div class="acts">
+                  <button class="btn secondary" @click=${()=>ui.openSheet({kind:"pick",date:i})}>${Be("pick_anyway")}</button>
+                  <button class="btn quiet" @click=${()=>ui.openSheet({kind:"note",date:i})}>${Be("note_change")}</button>
+                </div>`:j`<h2 class="t1">${Be("today_none")}</h2>
+                <button class="btn primary" @click=${()=>ui.openSheet({kind:"pick",date:i})}>${Be("pick_dish")}</button>`}
+        </div>
+      </article>`;const s=hi.cook(n.id),{title:a,sub:o}=At(n.name),r=[Et(s?.source)||Be("cookbook"),...(s?.tags??[]).slice(0,2)].join(" · "),l=[_t(s?.minutes),n.servings?bt(n.servings):""].filter(Boolean),c=Rt(n.id),d=n.id>0?Wt({name:"rezept",ref:c}):Z;return j`<article class="card red today has">
+      <a class="photo" href=${d} tabindex="-1" aria-hidden="true">
+        <efa-photo .photo=${n.photo} ratio=${t?"fill":"179 / 113"} sizes=${"desk"===ui.layout?"40vw":t?"54vw":"100vw"} eager label=${n.name}></efa-photo>
       </a>
-      <div class="sugg-act">${a}</div>
-    </article>`}_renderResults(){const e=this._searchErrors.map(e=>_e`<div class="banner">
-        ${Vt(t)}
-        <span>${this._t("source_failed",{source:this._sourceName(e.source),message:e.message})}</span>
-      </div>`);if(this._searchable.length>1&&!this._selectedSources.size)return _e`<div class="banner info">${Vt(t)}<span>${this._t("search_no_sources")}</span></div>`;switch(this._searchState){case"idle":return"off"===this._suggState||"error"===this._suggState?this._note(this._t("search_start"),f):_e``;case"loading":return this._skeletonCards();case"error":return this._note(this._searchError,t,()=>this._search());default:return _e`${e}
-          ${this._hits.length?_e`<div class="grid">${this._hits.map(e=>this._renderHit(e))}</div>`:this._note(this._t("search_empty"))}`}}_renderHit(e){const t=this._isFav(e.key,e.favorite),i=at(this._lang,e.total_time),s=this._viewLink({name:"recipe",key:e.key});return _e`<article class="card">
-      <a class="card-link" href=${s.href} @click=${s.click}>
-        ${this._photo(e.image)}
-        <div class="card-body">
-          <h3 class="card-title">${e.title}</h3>
-          <div class="meta">
-            ${i?_e`<span>${Vt(h)}${i}</span>`:me}
-            <span class="src">${this._sourceName(e.source)}</span>
+      <div class="in">
+        <a class="txt" href=${d}>
+          <h2 class="t1"><efa-clamp .lines=${3} .text=${a}></efa-clamp></h2>
+          ${o?j`<p class="sub"><efa-clamp .lines=${2} .text=${o}></efa-clamp></p>`:Z}
+          ${l.length?j`<p class="facts">${l.map(e=>j`<span>${e}</span>`)}</p>`:Z}
+          <p class="label">${r}</p>
+        </a>
+        <div class="actions">
+          <a class="btn primary" href=${n.id>0?Wt({name:"kochen",ref:c}):Z}>${Be("cook_now")}</a>
+          ${t?j`<a class="btn secondary" href=${d}>${Be("recipe_view")}</a>`:Z}
+        </div>
+        ${e.entries.length>1?j`<p class="meta also">${We("today_more",e.entries.length-1)}</p>`:Z}
+      </div>
+    </article>`}lead(e,t){const i="phone"!==ui.layout,n=hi.pending(t),s=hi.listOpen;return j`<div class="lead">
+      ${this.today(hi.day(e),i)}
+      <div class="side">
+        ${hi.upcoming(2).map(e=>{const{title:t}=At(e.name),i=[_t(hi.cook(e.id)?.minutes),e.servings?bt(e.servings):""].filter(Boolean).join(" · ");return j`<a class="nx" href=${e.id>0?Wt({name:"rezept",ref:Rt(e.id)}):Z}>
+            <span class="dtab"><b>${ht(e.date)}</b> ${ut(e.date)}</span>
+            <span class="card next">
+              <span class="nt"><efa-clamp .lines=${2} .text=${t}></efa-clamp></span>
+              ${i?j`<span class="meta">${i}</span>`:Z}
+            </span>
+          </a>`})}
+        <section class="card listc">
+          <a href=${Wt({name:"einkauf"})}>
+            <h2 class="t3">${null===s?Be("list_plain"):s?We("list_open",s):Be("list_empty")} ${Ee("right","s")}</h2>
+            ${n.length?j`<p class="meta">${We("list_missing",n.length)}</p>`:Z}
+          </a>
+          ${n.length?j`<button class="btn secondary small" @click=${()=>yi(n)}>${Be("list_put")}</button>`:Z}
+        </section>
+      </div>
+    </div>`}skeleton(e){return j`<div class="lead" aria-busy="true">
+      ${ji()}
+      <div class="card red today ${e?"has":""}" aria-hidden="true">
+        <div class="photo"><div class="skel"></div></div>
+        <div class="in">
+          <div class="skel plate"></div>
+          <div class="skel plate short"></div>
+          <div class="skel plate button"></div>
+        </div>
+      </div>
+    </div>`}render(){const e=hi.boardState(),t="ready"===e,i=hi.today,n=hi.thisMonday;return j`<div class="page ${ui.layout} ${ui.navTop?"top":""}">
+      <header class="field">
+        <div class="field-in">
+          <div class="word-row">
+            <h1 class="word">${Be("start_word")}</h1>
+            ${t?j`<a class="status" href=${Wt({name:"woche"})}>${Be("start_planned",{n:hi.plannedDays(n)})} ${Ee("right","s")}</a>`:Z}
           </div>
+          ${t?j`<nav class="tabs days" aria-label=${Be("start_week")}>${hi.week(n).map(e=>this.tab(e,i,"desk"===ui.layout))}</nav>`:j`<div class="tabs days" aria-hidden="true">${"error"===e?Z:Array.from({length:7},()=>j`<span class="tab wait"></span>`)}</div>`}
         </div>
+      </header>
+      <div class="body">
+        ${t?this.lead(i,n):"error"===e?Wi(hi.planFailure,"start_failed",()=>hi.retry()):this.skeleton("phone"!==ui.layout)}
+        ${"error"===e?Z:$s()}
+      </div>
+    </div>`}};qs=e([Ve("efa-view-start")],qs);let Ns=class extends ce{constructor(){super(),this.chosen=null,this.drag=null,this.overDate="",this.refocus=!1,new pi(this,hi,ui)}static{this.styles=[Re,Ce,Me,o`
+      efa-tabs {
+        display: block;
+      }
+      efa-tabs,
+      .tabs.wait {
+        margin-top: 36px;
+      }
+      .tablet efa-tabs,
+      .tablet .tabs.wait {
+        margin-top: 30px;
+      }
+      .desk efa-tabs,
+      .desk .tabs.wait {
+        margin-top: 22px;
+      }
+      
+      .tablet .tabs.wait,
+      .desk .tabs.wait {
+        display: flex;
+      }
+      .tablet .tabs.wait .tab,
+      .desk .tabs.wait .tab {
+        flex: none;
+        width: 160px;
+      }
+      
+      .panel.bare {
+        border-top: 0;
+      }
+      
+      .panel:not(.bare) > .msg {
+        border-top: 0;
+      }
+
+      
+      .state {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        padding: 14px 16px 16px;
+        border-top: 0;
+      }
+      .tablet .state,
+      .desk .state {
+        padding: 16px 24px 18px;
+      }
+      .state .txt {
+        flex: 1 1 280px;
+        display: grid;
+        gap: 2px;
+      }
+      .state .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 8px;
+      }
+      .state .ic {
+        color: var(--ef-ink);
+      }
+      
+      .weeknav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        margin: 0 -12px;
+      }
+      .weeknav .btn {
+        gap: 4px;
+      }
+
+      .days {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        margin-top: 20px;
+      }
+      .tablet .days {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 26px 16px;
+        margin-top: 26px;
+      }
+      
+      .desk .days {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 26px;
+      }
+      .day {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        --day: var(--ef-linen);
+        --on-day: var(--ef-on-linen);
+      }
+      .day.noted {
+        --day: var(--ef-senf);
+        --on-day: var(--ef-on-senf);
+      }
+      .day.past {
+        --day: var(--ef-tab-done);
+        --on-day: var(--ef-on-tab-done);
+      }
+      .day.past.noted {
+        --day: color-mix(in srgb, var(--ef-senf) 45%, var(--ef-ground));
+        --on-day: var(--ef-ink);
+      }
+      .day.now {
+        --day: var(--ef-red);
+        --on-day: var(--ef-on-red);
+      }
+      .day.over {
+        outline: 3px dashed var(--ef-red);
+        outline-offset: 6px;
+      }
+      .desk .day.over {
+        outline-offset: 3px;
+      }
+
+      
+      .dtab {
+        margin-top: 6px;
+      }
+      .desk .dtab {
+        padding: 0 10px;
+      }
+      .day.now .dtab {
+        height: 36px;
+        margin-top: 0;
+        font-size: 16px;
+      }
+      .day.past .dtab {
+        text-decoration: line-through;
+      }
+      .day.free:not(.now) .dtab {
+        background: transparent;
+        color: var(--ef-ink-2);
+        border: 2px dashed var(--ef-ink-2);
+        border-bottom: 0;
+      }
+      .day.now .slot {
+        border-color: var(--ef-red);
+      }
+      .day .entry {
+        border-top-color: var(--day);
+      }
+      .day.past .notec {
+        border-top-color: color-mix(in srgb, var(--ef-senf) 45%, var(--ef-ground));
+      }
+
+      
+      .entry {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .entry + .entry {
+        margin-top: 8px;
+      }
+      .media {
+        display: block;
+      }
+      .entry-row {
+        flex: 1;
+        display: flex;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 10px 4px 12px 14px;
+      }
+      .entry-text {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 4px;
+        padding-top: 2px;
+      }
+      .entry-text .t3 {
+        hyphens: auto;
+        hyphenate-limit-chars: 16 5 5;
+        -webkit-hyphenate-limit-before: 5;
+        -webkit-hyphenate-limit-after: 5;
+      }
+      @media (hover: hover) {
+        a.entry-text:hover .t3 {
+          text-decoration: underline;
+          text-decoration-thickness: 2px;
+          text-underline-offset: 3px;
+        }
+        .pick:hover,
+        .empty .btn:hover {
+          background: var(--ef-ground-2);
+          color: var(--ef-ink);
+        }
+      }
+      .facts span + span::before {
+        content: " · ";
+      }
+      
+      .desk .day .entry-row {
+        position: relative;
+        display: block;
+        padding: 10px 10px 4px;
+      }
+      .desk .day .entry-text {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding-top: 0;
+      }
+      .desk .day .entry-text .t3 {
+        font-size: 17px;
+      }
+      .desk .day .entry-text .facts {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        gap: 0 8px;
+        min-height: 44px;
+        margin-top: auto;
+        padding: 4px 38px 0 0;
+        font-size: 14px;
+      }
+      .desk .day .facts span + span::before {
+        content: none;
+      }
+      .desk .day .entry-row .icon-btn {
+        position: absolute;
+        right: 0;
+        bottom: 4px;
+      }
+      .entry[draggable="true"] {
+        cursor: grab;
+      }
+      .entry.dragging {
+        opacity: 0.4;
+      }
+
+      
+      .phone .past .entry,
+      .loose .entry {
+        flex-direction: row;
+        align-items: center;
+      }
+      .phone .past .media,
+      .loose .media {
+        width: 72px;
+        flex: none;
+        align-self: stretch;
+      }
+      .phone .past .entry-row {
+        align-items: center;
+        padding: 8px 4px 8px 12px;
+      }
+      .past .media {
+        opacity: 0.7;
+      }
+      .past .entry-text .t3 {
+        color: var(--ef-ink-2);
+      }
+
+      
+      .notec {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 4px 4px 14px;
+      }
+      .entry + .notec {
+        margin-top: 8px;
+      }
+      .note-text {
+        flex: 1;
+        min-width: 0;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        font-size: 17px;
+        line-height: 1.3;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .tablet .notec.alone,
+      .desk .notec.alone {
+        flex: 1;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 14px 10px 16px;
+      }
+      .tablet .alone .note-text,
+      .desk .alone .note-text {
+        flex: 1;
+        align-items: flex-start;
+        font-family: var(--ef-font-narrow);
+        font-size: 22px;
+        line-height: 1.2;
+        font-weight: 750;
+        font-stretch: 88%;
+      }
+      .tablet .alone .note-text .ic,
+      .desk .alone .note-text .ic {
+        margin-top: 4px;
+      }
+      .desk .notec.alone {
+        padding: 12px 10px 6px;
+      }
+      .desk .alone .note-text {
+        gap: 8px;
+        font-size: 19px;
+      }
+      .desk .notec .btn {
+        margin-left: -8px;
+        padding: 0 8px;
+      }
+      .notec .btn {
+        align-self: flex-start;
+        margin-left: -12px;
+      }
+
+      
+      .empty {
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        padding: 0;
+      }
+      .pick {
+        flex: 1;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 12px;
+        font-weight: 650;
+        transition: background-color 0.15s, color 0.15s;
+      }
+      .empty .btn {
+        border-left: 2px dashed var(--ef-ink-2);
+        border-radius: 0;
+        padding: 0 16px;
+        color: var(--ef-ink-2);
+      }
+      .tablet .empty,
+      .desk .empty {
+        flex-direction: column;
+        min-height: 220px;
+      }
+      .tablet .pick,
+      .desk .pick {
+        flex-direction: column;
+      }
+      .tablet .empty .btn,
+      .desk .empty .btn {
+        border-left: 0;
+        border-top: 2px dashed var(--ef-ink-2);
+        min-height: 48px;
+      }
+      .desk .pick {
+        padding: 8px 6px;
+        text-align: center;
+      }
+
+      
+      .loose {
+        display: flex;
+        flex-direction: column;
+        margin-top: 30px;
+      }
+      .loose ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        gap: 0 16px;
+        overflow: hidden;
+      }
+      .loose li {
+        display: flex;
+        min-width: 0;
+        margin-top: -1px;
+        border-top: 1px solid var(--ef-rule);
+      }
+      .loose .media efa-photo {
+        height: 100%;
+        min-height: 72px;
+      }
+      
+      .loose-row {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 4px;
+        padding: 8px 4px 8px 12px;
+      }
+      .loose-row .entry-text {
+        flex: 1 1 140px;
+        align-content: center;
+        padding-top: 0;
+      }
+      .loose-acts {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+      }
+      .loose-acts .btn {
+        padding: 0 8px;
+      }
+
+      
+      .days .skel {
+        min-height: 96px;
+      }
+      .tablet .days .skel,
+      .desk .days .skel {
+        min-height: 250px;
+      }
+    `]}updated(){const e=this.renderRoot.querySelector("efa-tabs"),t=this.renderRoot.querySelector("[role=tabpanel]");if(e&&e.panel!==t&&(e.panel=t),this.refocus){this.refocus=!1;const e=this.renderRoot.querySelector(".state .t3");e&&!this.renderRoot.querySelector(".state .primary, .bar .primary")&&(e.tabIndex=-1,e.focus({preventScroll:!0}))}}get monday(){return this.chosen??hi.thisMonday}choose(e){this.chosen=e===hi.thisMonday?null:e,hi.needWeek(e)}drop(e){const t=this.drag;this.drag=null,this.overDate="";const i=t&&hi.entry(t);t&&i&&t.date!==e&&ki(i,t.date,e)}entry(e,t,i,n){const{title:s}=At(e.name),a="desk"===ui.layout,o=e.id>0?Wt({name:"rezept",ref:Rt(e.id)}):Z,r=_t(hi.cook(e.id)?.minutes);return j`<article
+      class="card entry ${this.drag?.id===e.id&&this.drag.date===t?"dragging":""}"
+      draggable=${a&&e.id>0?"true":"false"}
+      @dragstart=${i=>{this.drag={id:e.id,date:t},i.dataTransfer?.setData("text/plain",s),i.dataTransfer&&(i.dataTransfer.effectAllowed="move")}}
+      @dragend=${()=>{this.drag=null,this.overDate=""}}
+    >
+      <a class="media" href=${o} tabindex="-1" aria-hidden="true" draggable="false">
+        <efa-photo .photo=${e.photo} ratio=${i} sizes=${n} label=${e.name}></efa-photo>
       </a>
-      ${this._heart(e.key,t,e.title)}
-    </article>`}_backRow(){return _e`<div class="back-row">
-      <button class="nav-btn" @click=${this._back}>${Vt("M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z")}<span>${this._t("back")}</span></button>
-    </div>`}_recipeSkeleton(){return _e`${this._backRow()}
-      <div class="recipe-head" aria-busy="true" aria-label=${this._t("loading")}>
-        <div class="recipe-top">
-          <div class="skel line" style="height:1.6em"></div>
-          <div class="skel line short"></div>
+      <div class="entry-row">
+        <a class="entry-text" href=${o} draggable="false">
+          <h3 class="t3"><efa-clamp ?reserve=${"tablet"===ui.layout} .lines=${a?3:2} .text=${s}></efa-clamp></h3>
+          <p class="facts">${r?j`<span>${r}</span>`:Z}${e.servings?j`<span>${bt(e.servings)}</span>`:Z}</p>
+        </a>
+        <button class="icon-btn" aria-label=${Be("entry_more",{title:s})} ?disabled=${e.id<=0} @click=${()=>ui.openSheet({kind:"entry",id:e.id,date:t})}>${Ee("more")}</button>
+      </div>
+    </article>`}day(e,t){const i="phone"===ui.layout,n=e.date<t,s=e.date===t,a=ht(e.date),o=e.entries.length>0||!!e.note,r="desk"===ui.layout,l=i?n?"1 / 1":"16 / 9":r?"4 / 5":"4 / 3",c=i?n?"72px":"100vw":r?"14vw":"31vw",d=r?pt(e.date):a,h=()=>ui.openSheet({kind:"pick",date:e.date}),p=()=>ui.openSheet({kind:"note",date:e.date});return j`<section
+      class="day ${n?"past":""} ${s?"now":""} ${o?"":"free"} ${e.note&&!e.entries.length?"noted":""} ${this.overDate===e.date?"over":""}"
+      aria-label="${a}, ${ut(e.date)}"
+      @dragover=${t=>{this.drag&&(t.preventDefault(),this.overDate=e.date)}}
+      @drop=${t=>{t.preventDefault(),this.drop(e.date)}}
+    >
+      <h2 class="dtab">${s?j`<b>${Be("today")}</b> ${d}`:j`<b>${d}</b>`} ${ut(e.date)}</h2>
+      ${e.entries.map(t=>this.entry(t,e.date,l,c))}
+      ${e.note?j`<div class="card senf notec ${e.entries.length?"":"alone"}">
+            <button class="note-text" aria-label=${Be("note_edit",{note:e.note})} @click=${p}>${Ee("note","s")}<span>${e.note}</span></button>
+            ${e.entries.length?Z:i?j`<button class="icon-btn" aria-label=${Be("dish_for",{day:a})} @click=${h}>${Ee("plus")}</button>`:j`<button class="btn quiet small" aria-label=${Be("dish_for",{day:a})} @click=${h}>${Be("pick_dish")}</button>`}
+          </div>`:Z}
+      ${o?Z:j`<div class="slot empty">
+            <button class="pick" aria-label=${Be("dish_for",{day:a})} @click=${h}>${Ee("plus")}<span>${Be("pick_dish")}</span></button>
+            <button class="btn quiet small" aria-label=${Be("note_for",{day:a})} @click=${p}>${Be("note_word")}</button>
+          </div>`}
+    </section>`}loose(e){return j`<section class="loose" aria-label=${Be("loose_title")}>
+      <h2 class="dtab"><b>${Be("loose_title")}</b></h2>
+      <ul class="card">
+        ${e.map(e=>{const{title:t}=At(e.name),i=Wt({name:"rezept",ref:Rt(e.id)});return j`<li>
+            <article class="entry">
+              <a class="media" href=${i} tabindex="-1" aria-hidden="true"><efa-photo .photo=${e.photo} ratio="fill" sizes="72px" label=${e.name}></efa-photo></a>
+              <div class="loose-row">
+                <a class="entry-text" href=${i}><h3 class="t3"><efa-clamp .lines=${2} .text=${t}></efa-clamp></h3></a>
+                <div class="loose-acts">
+                  <button class="btn quiet small" aria-label=${Be("loose_day_for",{title:t})} @click=${()=>ui.openSheet({kind:"plan",dish:{ref:Rt(e.id),title:e.name,photo:e.photo,servings:e.servings}})}>
+                    ${Be("loose_day")}
+                  </button>
+                  <button class="icon-btn" aria-label=${Be("loose_remove",{title:t})} @click=${()=>function(e){const t=hi.holdRemove(e.id,null);ui.say(Be("loose_removed"),fi(t.cancel),()=>{t.commit().then(e=>{e.ok||ui.fail(_i("remove_failed",e.failure))})})}(e)}>${Ee("trash")}</button>
+                </div>
+              </div>
+            </article>
+          </li>`})}
+      </ul>
+    </section>`}render(){const e=hi.today,t=hi.thisMonday,i=ot(t,-7),n=this.monday,s="ready"===hi.boardState()||this.monday!==hi.thisMonday,a=[n<t?n:i,t,ot(t,7),ot(t,14)],o=[a[0]===i?Be("week_last"):Be("week_from",{date:ut(a[0])}),Be("week_this"),Be("week_next"),Be("week_from",{date:ut(a[3])})],r=hi.boardState(n),l="ready"===r?hi.pending(n):[],c=hi.week(n),d=!l.length&&c.some(t=>t.date>=e&&t.entries.length),h=l.length>0&&!ui.navTop,p=hi.unscheduled,u=()=>{this.refocus=!0,yi(l)},f="ready"===r?j`<div class="card state">
+              <div class="txt">
+                <p class="t3">${Be("week_days_planned",{n:hi.plannedDays(n)})}</p>
+                <p class="meta">
+                  <span class="num">${mt(n)}</span>
+                  ${l.length?j`<span>${We("week_missing",l.length)}</span>`:Z}
+                  ${d?j`<span>${Be("week_listed")}</span>${Ee("check","s")}`:Z}
+                </p>
+              </div>
+              ${n<t?j`<div class="weeknav">
+                    <button class="btn quiet small" @click=${()=>this.choose(ot(n,-7))}>${Ee("back","s")} ${Be("week_before")}</button>
+                    ${n<i?j`<button class="btn quiet small" @click=${()=>this.choose(ot(n,7))}>${Be("week_after")} ${Ee("right","s")}</button>`:Z}
+                  </div>`:l.length&&ui.navTop?j`<button class="btn primary" @click=${u}>${Be("to_list")}</button>`:Z}
+            </div>
+            <div class="days">${c.map(t=>this.day(t,e))}</div>
+            ${p.length?this.loose(p):Z}`:"error"===r?Wi(hi.weekFailure(n),"week_failed",()=>n===t?hi.retry():hi.retryWeek(n)):j`${ji()}
+              <div class="days" aria-hidden="true">${Array.from({length:7},()=>j`<div class="skel"></div>`)}</div>`;return j`<div class="page ${ui.layout} ${ui.navTop?"top":""}" style=${h?"--ef-bar-h: 81px":""}>
+      <header class="field">
+        <div class="field-in">
+          <div class="word-row"><h1 class="word">${Be("week_word")}</h1></div>
+          ${s?j`<efa-tabs
+                fit
+                label=${Be("week_choose")}
+                .options=${a.map((e,t)=>({value:e,label:o[t],sub:"ready"===hi.weekState(e)?Be("week_count",{n:hi.plannedDays(e)}):""}))}
+                .value=${n}
+                @change=${e=>this.choose(e.detail)}
+              ></efa-tabs>`:j`<div class="tabs wait" aria-hidden="true">${"error"===hi.boardState()?Z:Array.from({length:4},()=>j`<span class="tab wait"></span>`)}</div>`}
         </div>
-        <div class="photo hero skel"></div>
-      </div>`}_sourceLink(e){return ct(e)?_e`<a class="btn" href=${e} target="_blank" rel="noopener noreferrer">
-          ${Vt("M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z")}<span>${this._t("open_source")}</span>
-        </a>`:me}_servingsText(e){return 1===e?this._t("servings_one"):this._t("servings",{n:e})}_counter(e,t,i,s,n,a=!1,o=!1){const r=(e,t,i,s)=>_e`<button
-        type="button"
-        class="icon-btn"
-        aria-label=${t}
-        title=${t}
-        aria-disabled=${s?"true":"false"}
-        @click=${()=>{s||n(e)}}
-      >
-        ${Vt(i)}
-      </button>`;return _e`<div class="stepper counter ${a?"compact":""}" role="group" aria-label=${s.group}>
-      ${r(-1,s.less,v,o||e<=t)}
-      <output aria-live="polite" aria-atomic="true"
-        >${s.text}${s.sr?_e`<span class="sr"> ${s.sr}</span>`:me}</output
-      >
-      ${r(1,s.more,b,o||e>=i)}
-    </div>`}_koPortions(e){const t=e.portions,i=this._koServings;if(t?.scalable&&null!=i)return{busy:this._koServingsBusy,counter:_e`<div class="portions">
-        ${this._counter(i,1,99,{group:this._t("portions_label"),less:this._t("portions_less"),more:this._t("portions_more"),text:this._servingsText(i)},e=>this._stepKoServings(e))}
-        ${null!=t.base&&t.base!==i?_e`<span class="portions-base">${this._t(1===t.base?"portions_in_recipe_one":"portions_in_recipe",{n:t.base})}</span>`:me}
-      </div>`}}_recipeLayout(e,i,s,n=me,a=[],o=me,r){const l=new Set(a.map(zt)),c=[],d=at(this._lang,e.total_time),p=at(this._lang,e.prep_time),_=at(this._lang,e.cook_time);d&&c.push([this._t("total_time"),d]),p&&c.push([this._t("prep_time"),p]),_&&c.push([this._t("cook_time"),_]);const u=r||null==e.servings?"":this._servingsText(e.servings);return _e`${this._backRow()}
-      <div class="recipe-head">
-        <div class="recipe-top">
-          <h2 class="recipe-title">${e.title}</h2>
-          ${i?_e`<div class="meta"><span class="src">${i}</span></div>`:me}
-          <div class="actions">${s}</div>
+      </header>
+      <div class="body">
+        <div class="panel ${s?"":"bare"}" role="tabpanel" aria-label="${o[a.indexOf(n)]}, ${mt(n)}" aria-busy=${"loading"===r||"idle"===r?"true":"false"}>${f}</div>
+      </div>
+      ${h?j`<div class="bar"><button class="btn primary block" @click=${u}>${Be("to_list")}</button></div>`:Z}
+    </div>`}};e([ze()],Ns.prototype,"chosen",void 0),e([ze()],Ns.prototype,"drag",void 0),e([ze()],Ns.prototype,"overDate",void 0),Ns=e([Ve("efa-view-week")],Ns);const Ls=()=>[{name:"start",label:Be("nav_start"),icon:"home",href:Wt({name:"start"})},{name:"woche",label:Be("nav_week"),icon:"calendar",href:Wt({name:"woche"})},{name:"rezepte",label:Be("nav_recipes"),icon:"cards",href:Wt({name:"rezepte"})},{name:"einkauf",label:Be("nav_shopping"),icon:"basket",href:Wt({name:"einkauf"})}],Us=()=>{let e=document.activeElement;for(;e?.shadowRoot?.activeElement;)e=e.shadowRoot.activeElement;return e},Os=(e,t)=>{for(let i=t;i;i=i.parentNode??(i instanceof ShadowRoot?i.host:null))if(i===e)return!0;return!1};let Is=class extends ce{constructor(){super(),this.hadSheet=!1,this.opener=null,this.page=Bt.epoch,this.onReturn=()=>{"visible"===document.visibilityState?hi.visit(Bt.route,!0):"hidden"===document.visibilityState&&this.onLeave()},this.onLeave=()=>{hi.flushPlanServings(),ui.hush()},new pi(this,hi,ui)}connectedCallback(){super.connectedCallback(),this.offRoute=Bt.subscribe(()=>this.onRoute()),document.addEventListener("visibilitychange",this.onReturn),window.addEventListener("pagehide",this.onLeave),hi.visit(Bt.route,!0)}disconnectedCallback(){super.disconnectedCallback(),this.offRoute?.(),document.removeEventListener("visibilitychange",this.onReturn),window.removeEventListener("pagehide",this.onLeave),this.onLeave()}onRoute(){const e=Bt.restore;ui.closeSheet(),hi.visit(Bt.route),this.requestUpdate();const t=Bt.epoch!==this.page;this.page=Bt.epoch,this.updateComplete.then(()=>setTimeout(()=>{Pe.scrollTo(e??0),t&&this.focusView()},0))}async focusView(){const e=Us();if(e&&e!==document.body&&!Os(this,e)&&!Os(e,this))return;const t=this.renderRoot.querySelector("main")?.firstElementChild;await(t?.updateComplete);const i=t?.shadowRoot?.querySelector("h1");i&&(i.tabIndex=-1,i.focus({preventScroll:!0}))}static{this.styles=[Re,Ce,o`
+      
+      .head {
+        background: var(--ef-linen);
+        color: var(--ef-on-linen);
+        --ef-focus: var(--ef-on-linen);
+      }
+      .head-in {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        max-width: var(--ef-max);
+        min-height: calc(52px + var(--ef-safe-top));
+        margin: 0 auto;
+        padding: calc(8px + var(--ef-safe-top)) var(--ef-gr) 0 var(--ef-gl);
+      }
+      .head-in > .icon-btn:first-child {
+        margin-left: -10px;
+      }
+      
+      .band {
+        height: var(--ef-safe-top);
+        background: var(--ef-linen);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .date {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ef-on-linen-2);
+        white-space: nowrap;
+      }
+      .head.top {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .head.top .head-in {
+        gap: 0;
+        min-height: calc(64px + var(--ef-safe-top));
+        padding-top: calc(10px + var(--ef-safe-top));
+        padding-bottom: 10px;
+      }
+      .head.top .icon-btn:first-child {
+        margin-right: 6px;
+      }
+      .head.top .brand {
+        margin-right: 34px;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .head nav {
+        display: flex;
+        gap: 26px;
+      }
+      .head nav a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .head nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 5px;
+        height: 3px;
+        background: transparent;
+        transition: background-color 0.15s;
+      }
+      @media (hover: hover) {
+        .head nav a:hover::after {
+          background: var(--ef-linen-2);
+        }
+      }
+      .head nav a[aria-current="page"]::after {
+        background: var(--ef-red);
+      }
+      .head.top .date {
+        font-size: 16px;
+      }
+
+      .tabbar {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 20;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 0 var(--ef-safe-right) 0 var(--ef-safe-left);
+        background: var(--ef-card);
+        border-top: 1px solid var(--ef-rule);
+      }
+      .tabbar a {
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        gap: 6px;
+        margin-top: -1px;
+        padding: 14px 0 max(12px, var(--ef-safe-bottom));
+        border-top: 4px solid transparent;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        color: var(--ef-ink-2);
+        transition: color 0.15s, border-color 0.15s;
+      }
+      .tabbar a[aria-current="page"] {
+        color: var(--ef-ink);
+        border-top-color: var(--ef-red);
+      }
+      .tabbar a:focus-visible {
+        outline-offset: -4px;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: max-content;
+        max-width: min(560px, calc(100% - 24px));
+        min-height: 52px;
+        padding: 4px 4px 4px 16px;
+        border-radius: 10px;
+        background: var(--ef-primary);
+        color: var(--ef-on-primary);
+        --ef-focus: var(--ef-on-primary);
+        box-shadow: var(--ef-shadow-pop);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.3;
+        animation: pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .toast span {
+        padding: 8px 12px 8px 0;
+      }
+      .toast .acts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-left: auto;
+      }
+      
+      .toast.two {
+        flex-wrap: wrap;
+        max-width: min(760px, calc(100% - 24px));
+        padding-bottom: 4px;
+      }
+      .toast button {
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 2px solid color-mix(in srgb, var(--ef-on-primary) 55%, transparent);
+        font-weight: 700;
+        white-space: nowrap;
+        transition: border-color 0.15s;
+      }
+      @media (hover: hover) {
+        .toast button:hover {
+          border-color: var(--ef-on-primary);
+        }
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 10px);
+        }
+      }
+    `]}willUpdate(){ui.sheet&&!this.hadSheet&&(this.opener=Us())}updated(){const e=!!ui.sheet;if(!e&&this.hadSheet){const e=this.opener?.isConnected?this.opener:this.renderRoot.querySelector(".toast button");e?.focus({preventScroll:!0})}this.hadSheet=e}view(e){switch(e.name){case"woche":return j`<efa-view-week></efa-view-week>`;case"rezepte":return j`<efa-view-recipes></efa-view-recipes>`;case"einkauf":return j`<efa-view-shopping></efa-view-shopping>`;case"picnic":return j`<efa-picnic></efa-picnic>`;case"rezept":return j`${we(Bt.epoch,j`<efa-view-recipe .ref=${e.ref}></efa-view-recipe>`)}`;case"kochen":return j`${we(Bt.epoch,j`<efa-view-cook .ref=${e.ref}></efa-view-cook>`)}`;case"aendern":return j`${we(Bt.epoch,j`<efa-view-edit .recipe=${e.id}></efa-view-edit>`)}`;case"neu":return j`${we(Bt.epoch,j`<efa-view-edit .recipe=${null}></efa-view-edit>`)}`;default:return j`<efa-view-start></efa-view-start>`}}sheet(e){let t,i="",n="",s="";switch(e.kind){case"pick":i=ft(e.date),n=Be("pick_sub"),t=j`<efa-sheet-pick .date=${e.date}></efa-sheet-pick>`;break;case"plan":i=e.move?Be("move_title"):Be("plan_title"),n=At(e.dish.title).title,t=j`<efa-sheet-plan .dish=${e.dish} .from=${e.move??null}></efa-sheet-plan>`;break;case"entry":i=At(hi.entry(e)?.name??"").title,n=ft(e.date),t=j`<efa-sheet-entry .recipe=${e.id} .date=${e.date}></efa-sheet-entry>`;break;case"note":i=Be("note_word"),n=ft(e.date),s="senf",t=j`<efa-sheet-note .date=${e.date}></efa-sheet-note>`;break;case"ingredients":{const s=hi.recipe(e.ref).servings;i=Be("ingredients"),n=null!==s?We("for_servings",s):"",t=j`<efa-sheet-ingredients .ref=${e.ref}></efa-sheet-ingredients>`;break}case"link":i=Be("recipe_add"),t=j`<efa-sheet-link></efa-sheet-link>`;break;case"tags":i=Be("tags_title"),n=At(e.title).title,t=j`<efa-sheet-tags .recipe=${e.id}></efa-sheet-tags>`;break;case"recipe":i=At(e.title).title,t=j`<efa-sheet-recipe .recipe=${e.id} heading=${e.title}></efa-sheet-recipe>`;break;case"leave":i=Be("leave_title"),n=Be("leave_sub"),t=j`<efa-sheet-leave .leave=${e.leave}></efa-sheet-leave>`;break;case"shop-item":{const s=hi.shop?.items.find(t=>t.item_id===e.id);i=s?.name??"",n=s?.description||Be("shop_no_amount"),t=j`<efa-sheet-shop-item .item=${e.id}></efa-sheet-shop-item>`;break}case"shop-aisle":i=Be("shop_department_title"),n=hi.shop?.items.find(t=>t.item_id===e.id)?.name??"",t=j`<efa-sheet-shop-aisle .item=${e.id}></efa-sheet-shop-aisle>`;break;case"picnic-product":{const s=hi.shop?.items.find(t=>t.item_id===e.id);i=Be(e.small?"picnic_small_title":"picnic_product_title",{name:s?.name??""}),n=e.small?s?.rest?Be("picnic_small_sub",{rest:s.rest}):"":s?.description?Be("picnic_product_sub",{amount:s.description}):Be("shop_no_amount"),t=j`<efa-sheet-picnic-product .item=${e.id} .small=${e.small}></efa-sheet-picnic-product>`;break}case"picnic-send":i=Be("picnic_confirm_title"),t=j`<efa-sheet-picnic-send></efa-sheet-picnic-send>`}return j`${we(e.kind,j`<efa-sheet heading=${i} sub=${n} edge=${s} ?wide=${"phone"!==ui.layout} @closed=${()=>ui.closeSheet()}>${t}</efa-sheet>`)}`}toast(e,t,i){const n=ui.sheet?"top: calc(12px + var(--ef-safe-top))":`bottom: calc(var(--ef-nav-h, 0px) + ${t}px${i?"":" + var(--ef-safe-bottom)"})`,s=!!e.more&&!!e.action;return j`<div class="toast ${s?"two":""}" role=${e.alert?"alert":"status"} style=${n}>
+      <span>${e.text}</span>
+      ${e.more||e.action?j`<div class="acts">
+            ${e.more?j`<button @click=${()=>ui.act("more")}>${e.more.label}</button>`:Z}
+            ${e.action?j`<button @click=${()=>ui.act()}>${e.action.label}</button>`:Z}
+          </div>`:Z}
+    </div>`}head(e,t,i){const n=j`<span class="date">${s=hi.today,dt({weekday:"long",day:"numeric",month:"long"}).format(at(s))}</span>`;var s;const a=ui.menu?j`<button class="icon-btn" aria-label=${Be("menu")} @click=${()=>Pe.toggleMenu()}>${Ee("menu")}</button>`:Z;return ui.navTop?j`<header class="head top" ?inert=${i}>
+        <div class="head-in">
+          ${a}
+          <a class="brand" href=${Wt({name:"start"})}>${Be("app_name")}</a>
+          <nav aria-label=${Be("nav_label")}>${Ls().map(e=>j`<a href=${e.href} aria-current=${t===e.name?"page":Z}>${e.label}</a>`)}</nav>
+          <span class="grow"></span>
           ${n}
         </div>
-        ${this._photo(e.image,"hero")}
-        <div class="recipe-rest">
-          ${e.description?_e`<p class="recipe-desc">${e.description}</p>`:me}
-          ${c.length||u?_e`<ul class="facts">
-                ${c.map(([e,t])=>_e`<li>${Vt(h)}${e}: ${t}</li>`)}
-                ${u?_e`<li>${Vt(w)}${u}</li>`:me}
-              </ul>`:me}
-          ${r?.counter??me}
-        </div>
+      </header>`:e?j`<header class="head" ?inert=${i}>
+      <div class="head-in">
+        ${a}
+        <span class="brand">${Be("app_name")}</span>
+        <span class="grow"></span>
+        ${n}
       </div>
-      <div class="recipe-body">
-        ${e.ingredients.length?_e`<section class="panel-box">
-              <h2>${this._t("ingredients")}</h2>
-              ${o}
-              <ul class="ingredients ${r?.busy?"pending":""}" aria-busy=${r?.busy?"true":"false"}>
-                ${e.ingredients.map(e=>{const i=function(e,t){const i=[ot(e,t.amount),t.unit??""].filter(Boolean).join(" ");if(i)return i;const s=(t.raw??"").trim(),n=(t.name??"").trim();return n&&s.length>n.length&&s.toLowerCase().endsWith(n.toLowerCase())?rt(e,s.slice(0,s.length-n.length).trim()):""}(this._lang,e),s=l.size>0&&l.has(zt(e.name||e.raw)),n=e.portion?.rounded_from;return _e`<li class=${s?"missing":""}>
-                    <span class="qty"
-                      >${i}${n?_e`<span class="calc">${this._t("portions_calc",{n:lt(this._lang,n)})}</span>`:me}</span
-                    >
-                    <span
-                      >${e.name||e.raw}${e.note?_e` <span class="note">(${e.note})</span>`:me}${s?_e`<span class="miss-mark" title=${this._t("miss_item")}>${Vt(t)}</span
-                            ><span class="sr"> – ${this._t("miss_item")}</span>`:me}</span
-                    >
-                  </li>`})}
-              </ul>
-            </section>`:me}
-        ${e.steps.length?_e`<section class="panel-box">
-              <h2>${this._t("steps")}</h2>
-              <ol class="steps">
-                ${e.steps.map(e=>_e`<li>${e}</li>`)}
-              </ol>
-            </section>`:me}
-      </div>`}_renderRecipe(){const e=this._view;if("error"===this._recipeState){if(this._recipeMissing){const t=e.url??this._hits.find(t=>t.key===e.key)?.url;return _e`${this._backRow()}
-          <div class="note">
-            ${Vt(w)}
-            <div>${this._t("recipe_missing")}</div>
-            ${t?this._sourceLink(t):me}
-          </div>`}return _e`${this._backRow()}${this._note(`${this._t("recipe_failed")} ${this._recipeError}`,t,()=>this._loadRecipe(e,!0))}`}const i=this._recipe;if(!i||"loading"===this._recipeState)return this._recipeSkeleton();const n=i.recipe,a=this._isFav(n.key,i.favorite),o=i.kitchenowl_id,l=null!=o,h=_e`
-      ${l?_e`<button class="btn primary" ?disabled=${this._shoppingBusy} @click=${()=>this._addToShopping([o])}>
-            ${Vt(r)}<span>${this._t("to_shopping_list")}</span>
-          </button>`:me}
-      ${this._heart(n.key,a,n.title,"btn fav")}
-      ${l?_e`<button class="btn" @click=${()=>this._openPlan(o,n.title,n.image)}>
-              ${Vt(s)}<span>${this._t("plan")}</span>
-            </button>
-            <button class="btn" @click=${()=>this._openCategories(o,n.title)}>
-              ${Vt($)}<span>${this._t("categories")}</span>
-            </button>`:me}
-      ${this._sourceLink(n.url)}
-    `,c="jsonld"===n.source?ht(n.url):this._sourceName(n.source);return this._recipeLayout(n,c,h,l?me:_e`<p class="hint">${this._t("shopping_hint")}</p>`)}_renderKoRecipe(){const e=this._view;if("error"===this._koState)return _e`${this._backRow()}${this._note(`${this._t("recipe_failed")} ${this._koError}`,t,()=>this._loadKoRecipe(e.id,!0))}`;const i=this._ko;if(!i||"loading"===this._koState)return this._recipeSkeleton();const n=i.recipe,a=i.kitchenowl_id,o=this._busy.has(a),l=i.portions?.scalable?this._koServings:void 0,h=_e`
-      <button class="btn primary" ?disabled=${this._shoppingBusy} @click=${()=>this._addToShopping([a],l)}>
-        ${Vt(r)}<span>${this._t("to_shopping_list")}</span>
-      </button>
-      <button class="btn" @click=${()=>this._openPlan(a,n.title,n.image,l)}>
-        ${Vt(s)}<span>${this._t("plan")}</span>
-      </button>
-      <button class="btn" @click=${()=>this._openCategories(a,n.title,i.tags)}>
-        ${Vt($)}<span>${this._t("categories")}</span>
-      </button>
-      <button class="btn" ?disabled=${o} @click=${()=>this._setHidden(a,n.title,!i.hidden)}>
-        ${Vt(i.hidden?_:p)}<span>${this._t(i.hidden?"unhide":"hide")}</span>
-      </button>
-      ${this._sourceLink(n.url)}
-    `,d=_e`${i.hidden||i.tags.length?_e`<ul class="tag-list">
-          ${i.hidden?_e`<li class="badge">${Vt(p)}${this._t("hidden_badge")}</li>`:me}
-          ${i.tags.map(e=>_e`<li>${e}</li>`)}
-        </ul>`:me}`,u=Array.isArray(i.missing)?i.missing:[],m=this._koMissingBusy,f=u.length?_e`<div class="banner info miss-notice" role="status">
-          ${Vt(g)}
-          <div class="miss-body">
-            <span>${1===u.length?this._t("miss_one"):this._t("miss_many",{n:u.length})}</span>
-            <div class="miss-actions">
-              <button class="btn small primary" ?disabled=${m} @click=${()=>{this._restoreMissing(a)}}>
-                ${Vt(k)}<span>${this._t("miss_restore")}</span>
-              </button>
-              <button
-                class="btn small"
-                ?disabled=${m}
-                @click=${()=>this._dialog={kind:"forget_missing",id:a}}
-              >
-                ${Vt(c)}<span>${this._t("miss_forget")}</span>
-              </button>
-            </div>
-          </div>
-        </div>`:me;return this._recipeLayout(n,ct(n.url)?ht(n.url):"KitchenOwl",h,d,u,f,this._koPortions(i))}get _filterTags(){const e=Dt(...this._collection.filter(e=>this._showHidden||!e.hidden).map(e=>e.tags)),t=new Set(e.map(zt)),i=(this._tags?.categories??[]).filter(e=>t.has(zt(e))),s=new Set(i.map(zt)),n=e.filter(e=>!s.has(zt(e))).sort((e,t)=>e.localeCompare(t,this._lang));return Dt(i,n,[...this._filter])}get _visibleCollection(){const e=zt(this._collectionQuery),t=[...this._filter].map(zt);return this._collection.filter(i=>{if(i.hidden&&!this._showHidden)return!1;if(e&&!zt(i.name).includes(e))return!1;const s=new Set(i.tags.map(zt));return t.every(e=>s.has(e))})}_toggleFilter(e){const t=new Set(this._filter),i=[...t].find(t=>zt(t)===zt(e));i?t.delete(i):t.add(e),this._filter=t}_toggleShowHidden(){this._showHidden=!this._showHidden,this._showHidden&&!this._collectionHidden&&this._loadCollection()}_renderCollection(){if("loading"===this._collectionState||"idle"===this._collectionState)return _e`<p class="intro">${this._t("collection_intro")}</p>${this._skeletonCards()}`;if("error"===this._collectionState)return this._note(`${this._t("collection_failed")} ${this._collectionError}`,t,()=>this._loadCollection());if(!this._collection.length&&!this._showHidden)return this._note(this._t("collection_empty"),u);const e=this._selected.size,i=this._visibleCollection,s=this._filterTags,n=this._filter.size>0||!!this._collectionQuery.trim();return _e`
-      ${e?_e`<div class="action-bar">
-            <button class="icon-btn" aria-label=${this._t("clear_selection")} @click=${()=>this._selected=new Set}>
-              ${Vt(c)}
-            </button>
-            <span class="count">${this._t("selected",{n:e})}</span>
-            <button
-              class="btn primary"
-              ?disabled=${this._shoppingBusy}
-              @click=${()=>this._addToShopping([...this._selected])}
-            >
-              ${Vt(r)}<span>${this._t("to_shopping_list")}</span>
-            </button>
-          </div>`:me}
-      <div class="search-form" role="search">
-        ${this._searchField(this._collectionQuery,this._t("collection_search_label"),this._t("collection_search_placeholder"),e=>this._collectionQuery=e)}
-      </div>
-      <fieldset class="chips ${this._wide?"":"scroll"}">
-        <legend>${this._t("filter_label")}</legend>
-        ${s.map(e=>{const t=[...this._filter].some(t=>zt(t)===zt(e));return _e`<button type="button" class="chip" aria-pressed=${t?"true":"false"} @click=${()=>this._toggleFilter(e)}>
-            ${t?Vt(l):me}${e}
-          </button>`})}
-        <button
-          type="button"
-          class="chip toggle"
-          aria-pressed=${this._showHidden?"true":"false"}
-          @click=${this._toggleShowHidden}
-        >
-          ${Vt(this._showHidden?_:p)}${this._t("show_hidden")}
-        </button>
-      </fieldset>
-      <p class="intro">${this._t("collection_intro")}</p>
-      ${i.length?_e`<div class="grid">${i.map(e=>this._renderCollectionCard(e))}</div>`:_e`<div class="note">
-            ${Vt(f)}
-            <div>${n?this._t("filter_empty"):this._t("collection_empty")}</div>
-            ${n?_e`<button
-                  class="btn"
-                  @click=${()=>{this._filter=new Set,this._collectionQuery=""}}
-                >
-                  ${this._t("filter_clear")}
-                </button>`:me}
-          </div>`}
-    `}_renderCollectionCard(e){const t=e.kitchenowl_id,i=this._selected.has(t),n=this._busy.has(t),a=at(this._lang,e.time),o=e.source&&ct(e.source)?ht(e.source):"",r=this._viewLink({name:"korecipe",id:t});return _e`<article class="card ${i?"selected":""} ${e.hidden?"is-hidden":""}">
-      <a class="card-link" href=${r.href} @click=${r.click}>
-        ${this._photo(e.image)}
-        <div class="card-body">
-          <h3 class="card-title">${e.name}</h3>
-          <div class="meta">
-            ${a?_e`<span>${Vt(h)}${a}</span>`:me}
-            ${o?_e`<span class="src">${o}</span>`:me}
-          </div>
-          ${e.hidden||e.tags.length?_e`<ul class="tag-list small">
-                ${e.hidden?_e`<li class="badge">${this._t("hidden_badge")}</li>`:me}
-                ${e.tags.slice(0,3).map(e=>_e`<li>${e}</li>`)}
-                ${e.tags.length>3?_e`<li>+${e.tags.length-3}</li>`:me}
-              </ul>`:me}
-        </div>
-      </a>
-      <button
-        class="check-btn"
-        role="checkbox"
-        aria-checked=${i?"true":"false"}
-        aria-label=${`${this._t("select_for_list")}: ${e.name}`}
-        title=${this._t("select_for_list")}
-        @click=${()=>{const e=new Set(this._selected);i?e.delete(t):e.add(t),this._selected=e}}
-      >
-        <span class="check" aria-hidden="true">${i?Vt(l):me}</span>
-      </button>
-      <div class="card-actions">
-        <button
-          class="icon-btn"
-          aria-label=${`${this._t("categories")}: ${e.name}`}
-          title=${this._t("categories")}
-          @click=${()=>this._openCategories(t,e.name,e.tags)}
-        >
-          ${Vt($)}
-        </button>
-        <button
-          class="icon-btn"
-          aria-label=${`${this._t("plan")}: ${e.name}`}
-          title=${this._t("plan")}
-          @click=${()=>this._openPlan(t,e.name,e.image)}
-        >
-          ${Vt(s)}
-        </button>
-        <button
-          class="icon-btn ${e.hidden?"unhide":""}"
-          aria-label=${`${this._t(e.hidden?"unhide":"hide")}: ${e.name}`}
-          title=${this._t(e.hidden?"unhide":"hide")}
-          ?disabled=${n}
-          @click=${()=>this._setHidden(t,e.name,!e.hidden)}
-        >
-          ${Vt(e.hidden?_:p)}
-        </button>
-      </div>
-    </article>`}_renderPlanner(){const e=this._weekStart,i=bt(this._today),s=this._planner?.week_start===e?this._planner:void 0,n=s?s.days.reduce((e,t)=>e+t.entries.length,0):0,a=_e`<div class="week-head">
-      <div class="week-nav">
-        <button class="icon-btn" aria-label=${this._t("planner_prev")} title=${this._t("planner_prev")} @click=${()=>this._goWeek(vt(e,-7))}>
-          ${Vt("M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z")}
-        </button>
-        <h2 class="week-label">${xt(this._lang,e)}</h2>
-        <button class="icon-btn" aria-label=${this._t("planner_next")} title=${this._t("planner_next")} @click=${()=>this._goWeek(vt(e,7))}>
-          ${Vt("M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z")}
-        </button>
-      </div>
-      <div class="week-actions">
-        ${e!==i?_e`<button class="btn" @click=${()=>this._goWeek(i)}>${this._t("planner_this")}</button>`:me}
-        <button
-          class="btn primary grow"
-          ?disabled=${this._weekBusy||!s||0===n}
-          aria-label=${this._t("week_to_shopping")}
-          @click=${()=>this._weekToShopping()}
-        >
-          ${Vt(r)}<span>${this._wide?this._t("week_to_shopping"):this._t("week_to_shopping_short")}</span>
-        </button>
-      </div>
-    </div>`;if("error"===this._plannerState&&!s)return _e`${a}${this._note(`${this._t("planner_failed")} ${this._plannerError}`,t,()=>this._loadPlanner())}`;if(!s)return _e`${a}<div class="days" aria-busy="true" aria-label=${this._t("loading")}>
-          ${Array.from({length:7},()=>_e`<section class="day"><div class="skel line short"></div><div class="skel line"></div></section>`)}
-        </div>`;const o=this._today;return _e`${a}
-      <div class="days">
-        ${s.days.map(e=>{const t=e.date===o,i=s.notes?.[e.date],n=wt(this._lang,e.date);return _e`<section class="day ${t?"today":""}" aria-current=${t?"date":"false"}>
-            <header class="day-head">
-              <h3>
-                <span class="wd">${$t(this._lang,e.date)}</span>
-                <span class="dt">${wt(this._lang,e.date,"short").replace(/^[^\d]+/,"")}</span>
-                ${t?_e`<span class="today-badge">${this._t("planner_today")}</span>`:me}
-                ${e.entries.length||i?me:_e`<span class="empty-inline">${this._t("planner_empty_day")}</span>`}
-              </h3>
-              <button
-                class="icon-btn note-btn"
-                data-date=${e.date}
-                aria-label=${this._t(i?"note_edit_day":"note_add_day",{day:n})}
-                title=${this._t(i?"note_edit_day":"note_add_day",{day:n})}
-                aria-haspopup="dialog"
-                @click=${()=>this._openNote(e.date)}
-              >
-                ${Vt(i?"M18.13 12L19.39 10.74C19.83 10.3 20.39 10.06 21 10V9L15 3H5C3.89 3 3 3.89 3 5V19C3 20.1 3.89 21 5 21H11V19.13L11.13 19H5V5H12V12H18.13M14 4.5L19.5 10H14V4.5M19.13 13.83L21.17 15.87L15.04 22H13V19.96L19.13 13.83M22.85 14.19L21.87 15.17L19.83 13.13L20.81 12.15C21 11.95 21.33 11.95 21.53 12.15L22.85 13.47C23.05 13.67 23.05 14 22.85 14.19Z":"M5 19V5H12V12H19V13C19.7 13 20.37 13.13 21 13.35V9L15 3H5C3.89 3 3 3.89 3 5V19C3 20.1 3.89 21 5 21H13.35C13.13 20.37 13 19.7 13 19H5M14 4.5L19.5 10H14V4.5M23 18V20H20V23H18V20H15V18H18V15H20V18H23Z")}
-              </button>
-              <button
-                class="icon-btn add"
-                aria-label=${this._t("planner_add",{day:wt(this._lang,e.date)})}
-                title=${this._t("planner_add",{day:wt(this._lang,e.date)})}
-                @click=${()=>this._openPick(e.date)}
-              >
-                ${Vt(b)}
-              </button>
-            </header>
-            ${i?_e`<button
-                  class="day-note"
-                  data-date=${e.date}
-                  title=${this._t("note_edit_day",{day:n})}
-                  aria-haspopup="dialog"
-                  @click=${()=>this._openNote(e.date)}
-                >
-                  ${Vt(y,"i s")}<span class="sr">${this._t("note_label")}: </span
-                  ><span class="day-note-text">${i}</span>
-                </button>`:me}
-            ${e.entries.length?_e`<ul class="entries">${e.entries.map(t=>this._renderEntry(t,e.date))}</ul>`:me}
-          </section>`})}
-      </div>
-      ${s.unscheduled.length?_e`<section class="day unscheduled">
-            <header class="day-head"><h3>${this._t("planner_unscheduled")}</h3></header>
-            <p class="empty-day">${this._t("planner_unscheduled_hint")}</p>
-            <ul class="entries">${s.unscheduled.map(e=>this._renderEntry(e,null))}</ul>
-          </section>`:me}`}_renderEntry(e,t){const i=this._entryServings(e,t),s=this._moving,n=!(!s||!t||s.id!==e.kitchenowl_id||t!==s.from&&t!==s.to),a=this._viewLink(null!=i?{name:"korecipe",id:e.kitchenowl_id,servings:i}:{name:"korecipe",id:e.kitchenowl_id}),o=null!=i&&t?_e`<div class="entry-servings">
-            ${this._counter(i,1,99,{group:this._t("plan_servings_label",{name:e.name}),less:this._t("portions_less"),more:this._t("portions_more"),text:String(i),sr:this._t(1===i?"portions_word_one":"portions_word")},i=>this._stepPlanServings(e,t,i),!0,n)}
-            <span class="entry-servings-label" aria-hidden="true">${this._t(1===i?"portions_word_one":"portions_word")}</span>
-          </div>`:me;return _e`<li class="entry ${o===me?"":"has-servings"}" aria-busy=${n?"true":"false"}>
-      <a class="entry-link" href=${a.href} @click=${a.click}>
-        ${this._photo(e.image,"thumb")}
-        <span class="entry-name">${e.name}</span>
-      </a>
-      ${t?_e`<button
-            class="icon-btn entry-menu"
-            data-id=${String(e.kitchenowl_id)}
-            data-date=${t}
-            aria-label=${this._t("entry_menu",{name:e.name})}
-            title=${this._t("entry_menu",{name:e.name})}
-            aria-haspopup="dialog"
-            aria-disabled=${n?"true":"false"}
-            @click=${()=>{n||(this._dialog={kind:"entry_menu",entry:{...e,servings:this._entryServings(e,t)},date:t})}}
-          >
-            ${Vt(d)}
-          </button>`:me}
-      <button
-        class="icon-btn"
-        aria-label=${this._t("planner_remove",{name:e.name})}
-        title=${this._t("planner_remove",{name:e.name})}
-        aria-disabled=${n?"true":"false"}
-        @click=${()=>{n||this._unplan(e,t)}}
-      >
-        ${Vt(c)}
-      </button>
-      ${o}
-    </li>`}_formatSent(e){const t=new Date(e);if(Number.isNaN(t.getTime()))return e;const i={weekday:"short",hour:"2-digit",minute:"2-digit"},s=this._hass?.config?.time_zone;try{return t.toLocaleString(this._lang,s?{...i,timeZone:s}:i)}catch{return t.toLocaleString(this._lang,i)}}_productMeta(e){const t=null==e.price?this._t("shop_price_unknown"):(i=this._lang,null!=(s=e.price)&&Number.isFinite(s)?new Intl.NumberFormat(kt(i),{style:"currency",currency:"EUR"}).format(s/100):"");var i,s;return[e.unit_quantity,t].filter(Boolean).join(" · ")}_shopSkeleton(){return _e`<ul class="shop-list" aria-busy="true" aria-label=${this._t("loading")}>
-      ${Array.from({length:5},()=>_e`<li class="shop-item"><span></span><div class="shop-body"><div class="skel line"></div><div class="skel line short"></div></div></li>`)}
-    </ul>`}_renderShopping(){const e=this._shop;if(!e&&"error"===this._shopState)return this._note(`${this._t("shop_failed")} ${this._shopError}`,t,()=>this._loadShopping());if(!e)return _e`<p class="intro">${this._t("shop_intro")}</p>${this._shopSkeleton()}`;const i=this._shopV5;if(!e.picnic.available&&!i){const t="not_loaded"===e.picnic.reason_code;return _e`<div class="shop"><section class="explain" role="note">
-        ${Vt("M5.06 3C4.63 3 4.22 3.14 3.84 3.42S3.24 4.06 3.14 4.5L2.11 8.91C1.86 10 2.06 10.95 2.72 11.77L3 12.05V19C3 19.5 3.2 20 3.61 20.39S4.5 21 5 21H19C19.5 21 20 20.8 20.39 20.39S21 19.5 21 19V12.05L21.28 11.77C21.94 10.95 22.14 10 21.89 8.91L20.86 4.5C20.73 4.06 20.5 3.7 20.13 3.42C19.77 3.14 19.38 3 18.94 3H5.06M18.89 4.97L19.97 9.38C20.06 9.81 19.97 10.2 19.69 10.55C19.44 10.86 19.13 11 18.75 11C18.44 11 18.17 10.9 17.95 10.66C17.73 10.43 17.61 10.16 17.58 9.84L16.97 5L18.89 4.97M5.06 5H7.03L6.42 9.84C6.3 10.63 5.91 11 5.25 11C4.84 11 4.53 10.86 4.31 10.55C4.03 10.2 3.94 9.81 4.03 9.38L5.06 5M9.05 5H11V9.7C11 10.05 10.89 10.35 10.64 10.62C10.39 10.88 10.08 11 9.7 11C9.36 11 9.07 10.88 8.84 10.59S8.5 10 8.5 9.66V9.5L9.05 5M13 5H14.95L15.5 9.5C15.58 9.92 15.5 10.27 15.21 10.57C14.95 10.87 14.61 11 14.2 11C13.89 11 13.61 10.88 13.36 10.62C13.11 10.35 13 10.05 13 9.7V5M7.45 12.05C8.08 12.67 8.86 13 9.8 13C10.64 13 11.38 12.67 12 12.05C12.69 12.67 13.45 13 14.3 13C15.17 13 15.92 12.67 16.55 12.05C17.11 12.67 17.86 13 18.8 13H19.03V19H5V13H5.25C6.16 13 6.89 12.67 7.45 12.05Z")}
-        <h2>${this._t(t?"shop_picnic_off_title":"shop_no_picnic_title")}</h2>
-        <p>${this._t(t?"shop_picnic_off":"shop_no_picnic")}</p>
-        ${e.picnic.reason_code&&"not_set_up"!==e.picnic.reason_code&&!t?_e`<p class="reason">${this._t("shop_reason",{reason:dt(this._lang,e.picnic.reason_code)})}</p>`:me}
-      </section></div>`}const s=e.picnic.available,l=e.items,h=i?this._doneEntries():[],d=_e`<button
-      class="icon-btn"
-      aria-label=${this._t("shop_refresh")}
-      title=${this._t("shop_refresh")}
-      ?disabled=${this._shopLoading||this._sending}
-      @click=${()=>this._loadShopping(!0)}
-    >
-      ${Vt(k)}
-    </button>`;if(!l.length&&!h.length&&!this._pendingBack.size)return _e`<div class="shop">
-        <div class="note">
-          ${Vt(o)}
-          <div>${this._t("shop_empty")}</div>
-          <button class="btn" ?disabled=${this._shopLoading} @click=${()=>this._loadShopping(!0)}>
-            ${Vt(k)}<span>${this._t("shop_refresh")}</span>
-          </button>
-        </div>
-      </div>`;const u=this._pendingDone,m=l.filter(e=>!(e.sent_at||e.skip&&s||u.has(e.item_id))),f=new Set;if(i)for(const{entry:e}of this._pendingBack.values())l.some(t=>t.item_id===e.item_id)||(f.add(e.item_id),m.push({item_id:e.item_id,name:e.name,description:e.description,product:null,amount:1,skip:!1,sent_at:null,department:e.department}));const v=l.filter(e=>!!e.sent_at),y=i?v.filter(e=>e.sent_uncertain):[],b=i?v.filter(e=>!e.sent_uncertain):[],w=s?l.filter(e=>!e.sent_at&&e.skip&&!u.has(e.item_id)):[],$=m.filter(e=>!e.product&&!f.has(e.item_id)).length,x=this._pickedItems.length,S=m.length>0&&$===m.length&&0===v.length,A=this._sendNotice,C=_e`<div class="note">${Vt(a)}<div>${this._t(s?"shop_all_done":"shop_all_checked")}</div></div>`;return _e`<div class="shop ${i?"v5":""}">
-      ${s?_e`<div class="action-bar shop-bar">
-            <button
-              class="btn primary grow send"
-              ?disabled=${0===x||this._sending}
-              aria-label=${`${this._t("shop_send")} (${x})`}
-              @click=${()=>this._askSend()}
-            >
-              ${Vt(r)}<span>${this._sending?this._t("sending"):this._t("shop_send")}</span>
-              ${this._sending?me:_e`<span class="count-badge" aria-hidden="true">${x}</span>`}
-            </button>
-            ${d}
-          </div>`:_e`<div class="action-bar shop-bar plain"><p class="plain-hint">${this._t("shop_plain_hint")}</p>${d}</div>`}
-      ${s?_e`<p class="shop-status" role="status">
-            ${m.length?$?1===$?this._t(i?"shop_open_one_v5":"shop_open_one"):this._t(i?"shop_open_v5":"shop_open",{n:$}):this._t("shop_all_mapped"):me}
-            ${m.length&&!x?_e`<span class="sub">${this._t("shop_none_picked")}</span>`:me}
-          </p>`:me}
-      ${i?_e`<p class="sr" role="status">${this._shopAnnounce}</p>`:me}
-      ${s&&S?_e`<p class="intro">${this._t("shop_intro")}</p>`:me}
-      ${!s||e.picnic.search?me:_e`<div class="banner info">
-            ${Vt(g)}<span
-              >${this._t("shop_no_search")}${e.picnic.reason_code?_e` ${this._t("shop_reason",{reason:dt(this._lang,e.picnic.reason_code)})}`:me}</span
-            >
-          </div>`}
-      ${A?_e`<div class="banner ${A.kind}" role="alert">
-            ${Vt(t)}<span>${A.text}</span>
-            <button class="icon-btn" aria-label=${this._t("close")} @click=${()=>this._sendNotice=void 0}>
-              ${Vt(c)}
-            </button>
-          </div>`:me}
-      ${i?m.length?this._renderGroups(m,f):C:m.length?_e`<ul class="shop-list">${m.map(e=>this._renderShopItem(e))}</ul>`:C}
-      ${y.length?_e`<ul class="shop-list maybe-list">${y.map(e=>this._renderShopItem(e))}</ul>`:me}
-      ${!i&&v.length?_e`<h2 class="shop-sub">${Vt(a)}${this._t("shop_in_cart_title")}</h2>
-            <ul class="shop-list">${v.map(e=>this._renderShopItem(e))}</ul>`:me}
-      ${w.length?_e`<div class="chips">
-            <button
-              type="button"
-              class="chip toggle"
-              aria-pressed=${this._showSkipped?"true":"false"}
-              @click=${()=>{this._toggleSkipped()}}
-            >
-              ${Vt(this._showSkipped?_:p)}${this._t("shop_show_skipped")} (${w.length})
-            </button>
-          </div>`:me}
-      ${w.length&&this._showSkipped?_e`<h2 class="shop-sub skipped-head">${Vt(n)}${this._t("shop_never")}</h2>
-            <p class="empty-day">${this._t("shop_skipped_hint")}</p>
-            <ul class="shop-list">${w.map(e=>this._renderShopItem(e))}</ul>`:me}
-      ${i?this._renderDone(h,b):me}
-    </div>`}_renderGroups(e,t){const i=e=>this._renderShopItem(e,t.has(e.item_id)),s=this._shop?.departments??[];if(!s.length)return _e`<ul class="shop-list">${et(e,e=>e.item_id,i)}</ul>`;const n=new Map;for(const t of e){const e=this._deptOf(t);n.set(e,[...n.get(e)??[],t])}return _e`${et(s.filter(e=>n.get(e.key)?.length),e=>e.key,e=>{const t=n.get(e.key),s=1===t.length?this._t("dept_count_one"):this._t("dept_count",{n:t.length});return _e`<section class="dept" data-dept=${e.key}>
-          <h2 class="dept-head">
-            <span class="dept-name">${e.name}</span><span class="dept-count" aria-hidden="true">${t.length}</span
-            ><span class="sr">, ${s}</span>
-          </h2>
-          <ul class="shop-list" aria-label=${e.name}>${et(t,e=>e.item_id,i)}</ul>
-        </section>`})}`}_renderDone(e,t){const i=[...e.map(e=>({key:`d${e.item_id}`,at:e.at,tpl:()=>this._renderDoneRow(e)})),...t.map(e=>({key:`c${e.item_id}`,at:e.sent_at??"",tpl:()=>this._renderShopItem(e)}))].sort((e,t)=>(Date.parse(t.at)||0)-(Date.parse(e.at)||0));if(!i.length)return me;const s=this._shop?.done_days??3,n=this._doneOpen;return _e`<section class="done-sec">
-      <button class="done-toggle" aria-expanded=${n?"true":"false"} aria-controls="shop-done" @click=${()=>this._doneOpen=!n}>
-        ${Vt("M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z","i chev")}<span class="done-title">${this._t("shop_done_title",{n:i.length})}</span>
-        <span class="done-hint">${1===s?this._t("shop_done_hint_one"):this._t("shop_done_hint",{n:s})}</span>
-      </button>
-      <ul id="shop-done" class="shop-list done-list" ?hidden=${!n}>${et(i,e=>e.key,e=>e.tpl())}</ul>
-    </section>`}_renderDoneRow(e){const t=e.item_id,i=this._itemBusy.has(t)||this._pendingDone.has(t)&&null==this._pendingDone.get(t).seq,s=At(this._lang,e.at,this._hass?.config?.time_zone);return _e`<li class="shop-item done-item" data-done=${t}>
-      <span class="lead-ico">${Vt(l)}</span>
-      <div class="shop-body">
-        <div class="shop-name v5">
-          <span class="nm">${e.name}</span>${e.description?_e`<span class="qty"><span class="desc">${rt(this._lang,e.description)}</span></span>`:me}
-        </div>
-        ${s?_e`<span class="when">${this._t("shop_done_when",{when:s})}</span>`:me}
-      </div>
-      <button class="btn small back" ?disabled=${i} aria-label=${this._t("shop_uncheck_label",{name:e.name})} @click=${()=>{this._uncheck(e)}}>
-        ${Vt(x,"i s")}<span>${this._wide?this._t("shop_uncheck"):this._t("shop_uncheck_short")}</span>
-      </button>
-    </li>`}_doneBtn(e,t=!1){const i=this._t("shop_check",{name:e.name});return _e`<button
-      class="done-btn"
-      aria-label=${i}
-      title=${i}
-      ?disabled=${t||this._itemBusy.has(e.item_id)}
-      @click=${()=>{this._check(e)}}
-    >
-      <span class="ring" aria-hidden="true">${Vt(l)}</span>
-    </button>`}async _toggleSkipped(){this._showSkipped=!this._showSkipped,this._showSkipped&&(await this.updateComplete,this.renderRoot.querySelector(".skipped-head")?.scrollIntoView({block:"start",behavior:"smooth"}))}_renderShopItem(e,i=!1){const s=e.item_id,r=e.product,h=this._itemBusy.has(s),c=this._shopV5,p=c?_e`<div class="shop-name v5">
-          <span class="nm">${e.name}</span>${e.description||e.exact?_e`<span class="qty">${e.description?_e`<span class="desc">${rt(this._lang,e.description)}</span>`:me}${e.exact?_e`<span class="calc">${this._t("portions_calc",{n:lt(this._lang,e.exact)})}</span>`:me}</span>`:me}
-        </div>`:_e`<div class="shop-name">
-      <span class="nm">${e.name}</span>${e.description?_e`<span class="desc">${rt(this._lang,e.description)}</span>`:me}${e.exact?_e`<span class="calc">${this._t("portions_calc",{n:lt(this._lang,e.exact)})}</span>`:me}
-    </div>`,_=e.small??null,u=this._smallCount(e),g=()=>_e`${r&&(e.amount>=1||!_)?y(!1):me}${_&&u>=1?_e`<div class="product static small-product">
-          <span class="pname"><span class="small-tag">${this._t("shop_small_label")}:</span> ${_.name}</span
-          ><span class="pmeta">${this._productMeta(_)}</span>
-        </div>`:me}`,m=_&&u>=1?`${e.amount}× + ${u}×`:`${e.amount}×`,y=t=>r?t?_e`<button class="product" aria-label=${`${this._t("shop_other_product")}: ${r.name}`} @click=${()=>this._openProduct(e)}>
-              <span class="pname">${r.name}</span><span class="pmeta">${this._productMeta(r)}</span>
-            </button>`:_e`<div class="product static"><span class="pname">${r.name}</span><span class="pmeta">${this._productMeta(r)}</span></div>`:me;if(e.sent_at&&e.sent_uncertain)return _e`<li class="shop-item sent maybe" data-item=${s}>
-        <span class="lead-ico">${Vt(t)}</span>
-        <div class="shop-body">
-          ${p}${g()}
-          <p class="maybe-text" role="note">${this._t("shop_maybe")} · ${m}</p>
-          <div class="maybe-actions">
-            <button class="btn small not-in-cart" ?disabled=${h} @click=${()=>this._undo(e,!1,!1)}>
-              ${Vt(o,"i s")}<span>${this._t("shop_not_in_cart")}</span>
-            </button>
-          </div>
-        </div>
-      </li>`;if(e.sent_at)return _e`<li class="shop-item sent" data-item=${s}>
-        <span class="lead-ico">${Vt(a)}</span>
-        <div class="shop-body">
-          ${p}${g()}
-          <div class="sent-line">
-            <span
-              >${c?this._t("shop_in_cart_when",{when:At(this._lang,e.sent_at,this._hass?.config?.time_zone)}):this._t("shop_in_cart",{when:this._formatSent(e.sent_at)})}
-              · ${m}</span
-            >
-          </div>
-          ${this._itemErrors.get(s)?_e`<p class="error-text item-error">${this._t("send_item_failed",{message:this._itemErrors.get(s)})}</p>`:me}
-        </div>
-        <button class="btn small undo" ?disabled=${h} @click=${()=>this._undo(e)}>
-          ${Vt(x,"i s")}<span>${this._t("undo")}</span>
-        </button>
-      </li>`;if(e.skip)return _e`<li class="shop-item skipped" data-item=${s}>
-        ${c?this._doneBtn(e):_e`<span class="lead-ico">${Vt(n)}</span>`}
-        <div class="shop-body">${p}</div>
-        <button class="btn small take-back" @click=${()=>this._setSkip(e,!1)}>${this._t("shop_take_back")}</button>
-      </li>`;const k=this._isPicked(e),w=this._itemErrors.get(s),$=_e`<div class="stepper" role="group" aria-label=${`${this._t("shop_qty")}: ${e.name}`}>
-      <button class="icon-btn" aria-label=${this._t("shop_less")} ?disabled=${e.amount<=(u>=1?0:1)} @click=${()=>this._setAmount(e,e.amount-1)}>
-        ${Vt(v)}
-      </button>
-      <output aria-live="polite">${e.amount}</output>
-      <button class="icon-btn" aria-label=${this._t("shop_more")} ?disabled=${e.amount>=20} @click=${()=>this._setAmount(e,e.amount+1)}>
-        ${Vt(b)}
-      </button>
-    </div>`,S=_e`<button
-      class="icon-btn item-menu"
-      aria-label=${this._t("shop_menu",{name:e.name})}
-      title=${this._t("shop_menu",{name:e.name})}
-      aria-haspopup="dialog"
-      @click=${()=>this._dialog={kind:"item_menu",item_id:s}}
-    >
-      ${Vt(d)}
-    </button>`;if(c){const t=!!this._shop?.picnic.available&&!i,n=_e`<button
-        class="take-btn"
-        role="checkbox"
-        aria-checked=${k?"true":"false"}
-        aria-label=${this._t("shop_take",{name:e.name})}
-        title=${this._t("shop_take",{name:e.name})}
-        @click=${()=>this._setPicked(s,!k)}
-      >
-        <span class="box" aria-hidden="true">${k?Vt(l):me}</span><span class="take-text">${this._t("shop_take_short")}</span>
-      </button>`,a=t&&!r?_e`<button
-              class="icon-btn pick-product"
-              aria-label=${this._t("shop_pick_for",{name:e.name})}
-              title=${this._t("shop_pick_for",{name:e.name})}
-              aria-haspopup="dialog"
-              @click=${()=>this._openProduct(e)}
-            >
-              ${Vt(f)}<span class="pick-text" aria-hidden="true">${this._t("shop_pick_short")}</span>
-            </button>`:me,h=e.cart_hint?_e`<p class="cart-hint">${Vt(o,"i s")}<span>${this._t("shop_cart_hint",{qty:rt(this._lang,e.cart_hint)})}</span></p>`:me;return _e`<li class="shop-item v5 ${k?"picked":""} ${w?"failed":""} ${i?"pending":""}" data-item=${s}>
-        ${this._doneBtn(e,i)}
-        <div class="shop-body">
-          ${p}${h}
-          ${t&&r?_e`<div class="prod-row">${y(!0)}<div class="take-row">${n}${$}</div></div>${this._smallLines(e)}`:me}
-          ${w?_e`<p class="error-text item-error">${this._t("send_item_failed",{message:w})}</p>`:me}
-        </div>
-        <div class="row-end">${a}${i||!t&&!this._shop?.departments?.length?_e`<span class="menu-gap"></span>`:S}</div>
-      </li>`}return _e`<li class="shop-item ${k?"picked":""} ${w?"failed":""}" data-item=${s}>
-      <button
-        class="check-btn"
-        role="checkbox"
-        aria-checked=${k?"true":"false"}
-        aria-label=${this._t("shop_take",{name:e.name})}
-        title=${r?this._t("shop_take",{name:e.name}):this._t("shop_pick_product")}
-        @click=${()=>r?this._setPicked(s,!k):this._openProduct(e)}
-      >
-        <span class="check" aria-hidden="true">${k?Vt(l):me}</span>
-      </button>
-      <div class="shop-body">
-        ${p}
-        ${r?_e`<div class="prod-row">${y(!0)}
-              ${$}</div>
-              ${this._smallLines(e)}`:_e`<button class="btn pick-product" @click=${()=>this._openProduct(e)}>
-              ${Vt(f)}<span>${this._t("shop_pick_product")}</span>
-            </button>`}
-        ${w?_e`<p class="error-text item-error">${this._t("send_item_failed",{message:w})}</p>`:me}
-      </div>
-      ${S}
-    </li>`}_smallLines(e){const t=e.small??null,i=this._smallCount(e);return t?_e`<div class="prod-row small-row">
-                    <button
-                      class="product small-product"
-                      aria-label=${`${this._t("shop_small_other")}: ${t.name}`}
-                      @click=${()=>this._openProduct(e,!0)}
-                    >
-                      <span class="pname"><span class="small-tag">${this._t("shop_small_label")}:</span> ${t.name}</span
-                      ><span class="pmeta">${this._productMeta(t)}</span>
-                    </button>
-                    <div class="stepper" role="group" aria-label=${`${this._t("shop_qty")}: ${t.name}`}>
-                      <button class="icon-btn" aria-label=${this._t("shop_small_less")} ?disabled=${i<=(e.amount>=1?0:1)} @click=${()=>this._setSmallAmount(e,i-1)}>
-                        ${Vt(v)}
-                      </button>
-                      <output aria-live="polite">${i}</output>
-                      <button class="icon-btn" aria-label=${this._t("shop_small_more")} ?disabled=${i>=20} @click=${()=>this._setSmallAmount(e,i+1)}>
-                        ${Vt(b)}
-                      </button>
-                    </div>
-                  </div>`:e.rest?_e`<div class="rest-line">
-                      <span>${this._t("shop_rest",{rest:rt(this._lang,e.rest)})}</span>
-                      <button class="btn small pick-small" @click=${()=>this._openProduct(e,!0)}>
-                        ${Vt(f,"i s")}<span>${this._t("shop_pick_small")}</span>
-                      </button>
-                    </div>`:me}_renderItemMenu(e){const t=this._item(e.item_id);if(!t)return this._dialogFrame(_e``);const i=e=>()=>{this._dialog=void 0,e()},s=!!this._shop?.picnic.available;return this._dialogFrame(_e`<div class="menu-list">
-      ${this._shopV5&&this._shop?.departments?.length?_e`<button class="menu-item dept-change" @click=${()=>this._dialog={kind:"department",item_id:t.item_id}}>
-            ${Vt("M11,13.5V21.5H3V13.5H11M9,15.5H5V19.5H9V15.5M12,2L17.5,11H6.5L12,2M12,5.86L10.08,9H13.92L12,5.86M17.5,13C20,13 22,15 22,17.5C22,20 20,22 17.5,22C15,22 13,20 13,17.5C13,15 15,13 17.5,13M17.5,15A2.5,2.5 0 0,0 15,17.5A2.5,2.5 0 0,0 17.5,20A2.5,2.5 0 0,0 20,17.5A2.5,2.5 0 0,0 17.5,15Z")}<span>${this._t("shop_dept_change")}</span>
-          </button>`:me}
-      ${s?_e`<button class="menu-item" @click=${()=>this._openProduct(t)}>
-              ${Vt(t.product?"M21,9L17,5V8H10V10H17V13M7,11L3,15L7,19V16H14V14H7V11Z":f)}<span>${this._t(t.product?"shop_other_product":"shop_pick_product")}</span>
-            </button>
-            ${t.product?_e`<button class="menu-item" @click=${i(()=>{this._unmap(t)})}>
-                  ${Vt("M2,5.27L3.28,4L20,20.72L18.73,22L13.9,17.17L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L12.5,15.76L10.88,14.15C10.87,14.39 10.77,14.64 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C8.12,13.77 7.63,12.37 7.72,11L2,5.27M12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.79,8.97L9.38,7.55L12.71,4.22M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.2,10.54 16.61,12.5 16.06,14.23L14.28,12.46C14.23,11.78 13.94,11.11 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z")}<span>${this._t("shop_forget")}</span>
-                </button>`:me}
-            ${t.small&&!t.sent_at?_e`<button class="menu-item" @click=${i(()=>{this._mapSmall(t,null)})}>
-                  ${Vt(c)}<span>${this._t("shop_small_remove")}</span>
-                </button>`:me}
-            <button class="menu-item" @click=${i(()=>{this._setSkip(t,!0)})}>
-              ${Vt(n)}<span>${this._t("shop_never")}</span>
-            </button>`:me}
-    </div>`)}_renderDepartmentDialog(e){const t=this._item(e.item_id);if(!t)return this._dialogFrame(_e``);const i=this._deptOf(t);return this._dialogFrame(_e`<ul class="pick-list depts">
-      ${(this._shop?.departments??[]).map(e=>_e`<li>
-          <button
-            class="pick dept-pick"
-            aria-pressed=${e.key===i?"true":"false"}
-            @click=${()=>{this._setDepartment(t,e.key)}}
-          >
-            <span class="dept-name">${e.name}</span>
-            ${e.key===i?_e`<span class="chosen">${Vt(l,"i s")}${this._t("product_current")}</span>`:me}
-          </button>
-        </li>`)}
-    </ul>`)}_renderProductDialog(e){const t=this._item(e.item_id),i=!!this._shop?.picnic.search,s=!!e.small,n=s?t?.small?.id:t?.product?.id,a=e=>{t&&(s?this._mapSmall(t,e):this._mapProduct(t,e))};let o=me;return"loading"===e.state?o=_e`<div aria-busy="true" aria-label=${this._t("loading")}>
-        <div class="skel line"></div><div class="skel line short"></div><div class="skel line"></div>
-      </div>`:"error"===e.state?o=_e`<p class="error-text" role="alert">${this._t("product_failed",{message:e.error})}</p>`:"done"===e.state&&(o=e.products.length?_e`<ul class="pick-list products">
-            ${e.products.map(e=>_e`<li>
-                <button class="pick product-hit" aria-pressed=${e.id===n?"true":"false"} @click=${()=>a(e)}>
-                  <span class="hit-text"
-                    ><span class="pname">${e.name}</span><span class="pmeta">${this._productMeta(e)}</span>${s&&e.fits_rest?_e`<span class="fits-mark">${Vt(l,"i s")}${this._t("shop_fits_rest")}</span>`:me}</span
-                  >
-                  ${e.id===n?_e`<span class="chosen">${Vt(l,"i s")}${this._t("product_current")}</span>`:me}
-                </button>
-              </li>`)}
-          </ul>`:_e`<p class="empty-day">${this._t("product_none")}</p>`),this._dialogFrame(_e`
-      ${i?_e`<p class="dlg-hint">
-            ${s&&e.small?.rest?this._t("small_hint",{rest:rt(this._lang,e.small.rest)}):this._t("product_hint")}
-          </p>`:_e`<div class="banner info">${Vt(g)}<span>${this._t("shop_no_search")}${this._shop?.picnic.reason_code?_e` ${this._t("shop_reason",{reason:dt(this._lang,this._shop.picnic.reason_code)})}`:me}</span></div>`}
-      <form
-        class="search-form product-form"
-        role="search"
-        @submit=${e=>{e.preventDefault(),this._productSearch()}}
-      >
-        <label class="field">
-          ${Vt(f)}
-          <span class="sr">${this._t("product_search_label")}</span>
-          <input
-            type="search"
-            enterkeyhint="search"
-            autocomplete="off"
-            maxlength="60"
-            ?disabled=${!i}
-            .value=${Je(e.query)}
-            @input=${e=>{const t=this._dialog;"product"===t?.kind&&(this._dialog={...t,query:e.target.value})}}
-          />
-        </label>
-        <button class="btn primary" type="submit" ?disabled=${!i||!e.query.trim()||"loading"===e.state}>
-          ${this._t("search_button")}
-        </button>
-      </form>
-      ${o}
-    `)}_renderForgetMissingDialog(e){return this._dialogFrame(_e`<p class="dlg-hint">${this._t("miss_forget_text")}</p>`,_e`<button class="btn" @click=${()=>this._dialog=void 0}>${this._t("cancel")}</button>
-        <button
-          class="btn primary"
-          @click=${()=>{this._dialog=void 0,this._forgetMissing(e.id)}}
-        >
-          ${Vt(c)}<span>${this._t("miss_forget_confirm")}</span>
-        </button>`)}_renderSendDialog(e){return this._dialogFrame(_e`<p class="send-count">${1===e.n?this._t("send_text_one"):this._t("send_text",{n:e.n})}</p>
-        <p class="send-safe">${Vt(g)}<span>${this._t("send_no_order")}</span></p>`,_e`<button class="btn" @click=${()=>this._dialog=void 0}>${this._t("cancel")}</button>
-        <button class="btn primary send-ok" @click=${()=>{this._send()}}>
-          ${Vt(r)}<span>${this._t("send_confirm")}</span>
-        </button>`)}_dialogTitle(){const e=this._dialog;if(!e)return"";switch(e.kind){case"link":return this._t("link_title");case"categories":return this._t("categories_title",{name:e.name});case"plan":return this._t("plan_title",{name:e.name});case"pick":return this._t("pick_title",{day:wt(this._lang,e.date)});case"week_again":return this._t("week_again_title");case"product":return this._t(e.small?"small_title":"product_title",{name:e.name});case"item_menu":return this._item(e.item_id)?.name??"";case"department":return this._t("dept_title",{name:this._item(e.item_id)?.name??""});case"send":return this._t("send_title");case"forget_missing":return this._t("miss_forget_title");case"entry_menu":return e.entry.name;case"move":return this._t("move_title",{name:e.entry.name});case"note":return this._t("note_title",{day:wt(this._lang,e.date)})}}_dialogFrame(e,t=me){return _e`<div class="dlg-head">
-        <h2>${this._dialogTitle()}</h2>
-        <button class="icon-btn" aria-label=${this._t("close")} @click=${()=>this._dialog=void 0}>
-          ${Vt(c)}
-        </button>
-      </div>
-      <div class="dlg-body">${e}</div>
-      ${t===me?me:_e`<div class="dlg-foot">${t}</div>`}`}_renderDialog(){const e=this._dialog;switch(e.kind){case"link":return this._renderLinkDialog();case"categories":return this._renderCategoriesDialog(e);case"plan":return this._renderPlanDialog(e);case"pick":return this._renderPickDialog(e);case"week_again":return this._renderWeekAgainDialog(e);case"product":return this._renderProductDialog(e);case"item_menu":return this._renderItemMenu(e);case"department":return this._renderDepartmentDialog(e);case"send":return this._renderSendDialog(e);case"forget_missing":return this._renderForgetMissingDialog(e);case"entry_menu":return this._renderEntryMenu(e);case"move":return this._renderMoveDialog(e);case"note":return this._renderNoteDialog(e)}}_renderLinkDialog(){return this._dialogFrame(_e`
-      <p class="dlg-hint">${this._t("link_hint")}</p>
-      <form
-        class="search-form"
-        novalidate
-        @submit=${e=>{e.preventDefault();const t=e.target.querySelector("input");this._submitLink(t?.value??"")}}
-      >
-        <label class="field">
-          ${Vt(m)}
-          <span class="sr">${this._t("link_title")}</span>
-          <input
-            type="url"
-            inputmode="url"
-            enterkeyhint="go"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder=${this._t("link_placeholder")}
-            aria-invalid=${this._linkInvalid?"true":"false"}
-            @input=${()=>this._linkInvalid=!1}
-          />
-        </label>
-        <button class="btn primary" type="submit">${this._t("link_button")}</button>
-      </form>
-      ${this._linkInvalid?_e`<p class="error-text" role="alert">${this._t("link_invalid")}</p>`:me}
-    `)}_renderCategoriesDialog(e){const t=Dt(this._tags?.categories,e.original,e.tags,this._tags?.tags),i=e.loading?_e`<div class="skel line"></div><div class="skel line short"></div>`:_e`
-          <fieldset class="chips">
-            <legend>${this._t("categories")}</legend>
-            ${t.map(t=>{const i=e.tags.some(e=>zt(e)===zt(t));return _e`<button type="button" class="chip" aria-pressed=${i?"true":"false"} @click=${()=>this._toggleDialogTag(t)}>
-                ${i?Vt(l):me}${t}
-              </button>`})}
-          </fieldset>
-          <form
-            class="search-form custom-tag"
-            @submit=${e=>{e.preventDefault(),this._addCustomTag()}}
-          >
-            <label class="field">
-              <span class="sr">${this._t("categories_custom")}</span>
-              <input
-                type="text"
-                enterkeyhint="done"
-                autocomplete="off"
-                maxlength="40"
-                .value=${Je(this._customTag)}
-                placeholder=${`${this._t("categories_custom")}, ${this._t("categories_custom_placeholder")}`}
-                @input=${e=>this._customTag=e.target.value}
-              />
-            </label>
-            <button class="btn" type="submit" ?disabled=${!this._customTag.trim()}>
-              ${Vt(b)}<span>${this._t("categories_add")}</span>
-            </button>
-          </form>
-        `;return this._dialogFrame(_e`${i}${e.error?_e`<p class="error-text" role="alert">${e.error}</p>`:me}`,_e`<button class="btn" @click=${()=>this._dialog=void 0}>${this._t("cancel")}</button>
-        <button
-          class="btn primary"
-          ?disabled=${e.loading||e.busy}
-          @click=${()=>this._saveTags(e.id,e.name,e.tags,e.original)}
-        >
-          ${Vt(l)}<span>${this._t("save")}</span>
-        </button>`)}_renderPlanDialog(e){const t=this._today,i=vt(bt(t),7),s=Array.from({length:14},(e,i)=>vt(t,i)).filter(e=>e<vt(i,7)),n=[[this._t("planner_this"),s.filter(e=>e<i)],[this._t("planner_next"),s.filter(e=>e>=i)]],a={kitchenowl_id:e.id,name:e.name,image:e.image,servings:e.servings??null};return this._dialogFrame(_e`${null!=e.servings?_e`<p class="dlg-hint plan-for">${this._t(1===e.servings?"plan_for_one":"plan_for",{n:e.servings})}</p>`:me}${n.map(([e,i])=>_e`<h3 class="dlg-sub">${e}</h3>
-        <div class="day-picks">
-          ${i.map(e=>_e`<button class="btn day-pick ${e===t?"today":""}" @click=${()=>this._plan(a,e)}>
-              <span class="wd">${e===t?this._t("planner_today"):$t(this._lang,e)}</span>
-              <span class="dt">${wt(this._lang,e,"short").replace(/^[^\d]+/,"")}</span>
-            </button>`)}
-        </div>`)}`)}_renderWeekAgainDialog(e){return this._dialogFrame(_e`<p class="dlg-hint">${this._t("week_again_text",{when:this._formatWhen(e.at)})}</p>`,_e`<button class="btn" @click=${()=>this._dialog=void 0}>${this._t("cancel")}</button>
-        <button
-          class="btn primary"
-          @click=${()=>{this._dialog=void 0,this._weekStart===e.week&&this._weekToShopping(!0)}}
-        >
-          ${Vt(r)}<span>${this._t("week_again_button")}</span>
-        </button>`)}_renderEntryMenu(e){return this._dialogFrame(_e`<div class="menu-list">
-      <button class="menu-item move-item" @click=${()=>this._openMove(e.entry,e.date)}>
-        ${Vt(i)}<span>${this._t("move_item")}</span>
-      </button>
-      <button
-        class="menu-item"
-        @click=${()=>{this._dialog=void 0,this._unplan(e.entry,e.date)}}
-      >
-        ${Vt(c)}<span>${this._t("planner_remove",{name:e.entry.name})}</span>
-      </button>
-    </div>`)}_renderNoteDialog(e){const t=Mt(Lt(e.text)),i=t>Et;return this._dialogFrame(_e`<p class="dlg-hint">${this._t("note_hint")}</p>
-        <form
-          class="note-form"
-          novalidate
-          @submit=${t=>{t.preventDefault(),this._saveNote(e)}}
-        >
-          <label class="field">
-            ${Vt(y)}
-            <span class="sr">${this._t("note_label")}</span>
-            <input
-              type="text"
-              enterkeyhint="done"
-              autocomplete="off"
-              .value=${Je(e.text)}
-              placeholder=${this._t("note_placeholder")}
-              aria-describedby="note-count"
-              aria-invalid=${e.error||i?"true":"false"}
-              ?readonly=${e.busy}
-              @input=${t=>{const i=this._noteDialog(e.date);i&&(this._dialog={...i,text:t.target.value,error:""})}}
-            />
-          </label>
-          <p id="note-count" class="note-count ${t>=Et?"full":""}">
-            ${this._t(i?"note_too_long":"note_count",{n:t,max:Et})}
-          </p>
-        </form>
-        ${e.error?_e`<p class="error-text" role="alert">${e.error}</p>`:me}`,_e`${e.original?_e`<button class="btn note-delete" ?disabled=${e.busy} @click=${()=>{this._deleteNote(e)}}>
-              ${Vt("M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z")}<span>${this._t("note_delete")}</span>
-            </button>`:me}
-        <button class="btn" @click=${()=>this._dialog=void 0}>${this._t("cancel")}</button>
-        <button class="btn primary note-save" ?disabled=${e.busy||i} @click=${()=>{this._saveNote(e)}}>
-          ${Vt(l)}<span>${this._t("save")}</span>
-        </button>`)}_renderMoveDialog(e){const t=this._today,s=bt(t),n=e=>e===s?this._t("planner_this"):e===vt(s,7)?this._t("planner_next"):xt(this._lang,e),a=[e.week,vt(e.week,7)],o=this._moveBusy;return this._dialogFrame(_e`<p class="dlg-hint">${this._t("move_hint")}</p>
-      ${a.map(i=>_e`<h3 class="dlg-sub">${n(i)}</h3>
-          <div class="day-picks move-picks">
-            ${Array.from({length:7},(e,t)=>vt(i,t)).map(i=>{const s=i===e.date,n=i===t,a=wt(this._lang,i),r=s?this._t("move_current",{day:a}):this._t(n?"move_to_today":"move_to",{day:a});return _e`<button
-                class="btn day-pick ${n?"today":""} ${s?"own":""}"
-                data-date=${i}
-                aria-label=${r}
-                title=${r}
-                aria-current=${n?"date":"false"}
-                ?disabled=${s||o}
-                @click=${()=>{this._move(e.entry,e.date,i)}}
-              >
-                <span class="wd">${$t(this._lang,i,"short").replace(/\.$/,"")}</span>
-                <span class="dt">${wt(this._lang,i,"short").replace(/^[^\d]+/,"")}</span>
-                ${n?_e`<span class="mark" aria-hidden="true">${this._t("planner_today")}</span>`:s?_e`<span class="mark" aria-hidden="true">${this._t("move_now_here")}</span>`:me}
-              </button>`})}
-          </div>`)}
-      <h3 class="dlg-sub">${this._t("move_other")}</h3>
-      <form
-        class="search-form move-date"
-        novalidate
-        @submit=${t=>{t.preventDefault();const i=t.target.querySelector("input");this._submitMoveDate(e,i?.value??"")}}
-      >
-        <label class="field">
-          <span class="sr">${this._t("move_date_label")}</span>
-          <input
-            type="date"
-            data-nofocus
-            min=${"2000-01-01"}
-            max=${"2100-12-31"}
-            aria-invalid=${e.invalid?"true":"false"}
-            @input=${()=>{e.invalid&&"move"===this._dialog?.kind&&(this._dialog={...this._dialog,invalid:void 0})}}
-          />
-        </label>
-        <button class="btn primary" type="submit" ?disabled=${o}>
-          ${Vt(i)}<span>${this._t("move_button")}</span>
-        </button>
-      </form>
-      ${e.invalid?_e`<p class="error-text" role="alert">
-            ${this._t("same"===e.invalid?"move_same_day":"move_date_invalid")}
-          </p>`:me}`)}_renderPickDialog(e){const i=zt(this._pickQuery),s=new Set(this._planner?.days.find(t=>t.date===e.date)?.entries.map(e=>e.kitchenowl_id)??[]),n=this._collection.filter(e=>!e.hidden&&(!i||zt(e.name).includes(i)));let a;return a="error"===this._collectionState?this._note(`${this._t("collection_failed")} ${this._collectionError}`,t,()=>this._loadCollection()):"done"!==this._collectionState?_e`<div class="skel line"></div><div class="skel line"></div><div class="skel line short"></div>`:_e`<ul class="pick-list">
-        ${n.length?n.map(t=>_e`<li>
-                <button
-                  class="pick"
-                  ?disabled=${s.has(t.kitchenowl_id)}
-                  @click=${()=>this._plan({kitchenowl_id:t.kitchenowl_id,name:t.name,image:t.image},e.date)}
-                >
-                  ${this._photo(t.image,"thumb")}<span class="entry-name">${t.name}</span>
-                  ${s.has(t.kitchenowl_id)?Vt(l):me}
-                </button>
-              </li>`):_e`<li class="empty-day">${this._t("pick_empty")}</li>`}
-      </ul>`,this._dialogFrame(_e`
-      <div class="search-form" role="search">
-        ${this._searchField(this._pickQuery,this._t("collection_search_label"),this._t("collection_search_placeholder"),e=>this._pickQuery=e)}
-      </div>
-      ${a}
-    `)}}e([De({type:Boolean,reflect:!0})],Bt.prototype,"narrow",void 0),e([De({attribute:!1})],Bt.prototype,"route",void 0),e([De({attribute:!1})],Bt.prototype,"panel",void 0),e([Be()],Bt.prototype,"_lang",void 0),e([Be()],Bt.prototype,"_wide",void 0),e([Be()],Bt.prototype,"_roomy",void 0),e([Be()],Bt.prototype,"_view",void 0),e([Be()],Bt.prototype,"_tab",void 0),e([Be()],Bt.prototype,"_sources",void 0),e([Be()],Bt.prototype,"_sourcesState",void 0),e([Be()],Bt.prototype,"_sourcesError",void 0),e([Be()],Bt.prototype,"_selectedSources",void 0),e([Be()],Bt.prototype,"_query",void 0),e([Be()],Bt.prototype,"_hits",void 0),e([Be()],Bt.prototype,"_searchErrors",void 0),e([Be()],Bt.prototype,"_searchState",void 0),e([Be()],Bt.prototype,"_searchError",void 0),e([Be()],Bt.prototype,"_recipe",void 0),e([Be()],Bt.prototype,"_recipeFor",void 0),e([Be()],Bt.prototype,"_recipeState",void 0),e([Be()],Bt.prototype,"_recipeError",void 0),e([Be()],Bt.prototype,"_recipeMissing",void 0),e([Be()],Bt.prototype,"_ko",void 0),e([Be()],Bt.prototype,"_koFor",void 0),e([Be()],Bt.prototype,"_koState",void 0),e([Be()],Bt.prototype,"_koError",void 0),e([Be()],Bt.prototype,"_koMissingBusy",void 0),e([Be()],Bt.prototype,"_collection",void 0),e([Be()],Bt.prototype,"_collectionState",void 0),e([Be()],Bt.prototype,"_collectionError",void 0),e([Be()],Bt.prototype,"_selected",void 0),e([Be()],Bt.prototype,"_filter",void 0),e([Be()],Bt.prototype,"_collectionQuery",void 0),e([Be()],Bt.prototype,"_showHidden",void 0),e([Be()],Bt.prototype,"_tags",void 0),e([Be()],Bt.prototype,"_today",void 0),e([Be()],Bt.prototype,"_weekStart",void 0),e([Be()],Bt.prototype,"_planner",void 0),e([Be()],Bt.prototype,"_plannerState",void 0),e([Be()],Bt.prototype,"_plannerError",void 0),e([Be()],Bt.prototype,"_weekBusy",void 0),e([Be()],Bt.prototype,"_dialog",void 0),e([Be()],Bt.prototype,"_linkInvalid",void 0),e([Be()],Bt.prototype,"_pickQuery",void 0),e([Be()],Bt.prototype,"_customTag",void 0),e([Be()],Bt.prototype,"_favs",void 0),e([Be()],Bt.prototype,"_favBusy",void 0),e([Be()],Bt.prototype,"_shoppingBusy",void 0),e([Be()],Bt.prototype,"_busy",void 0),e([Be()],Bt.prototype,"_toast",void 0),e([Be()],Bt.prototype,"_moveBusy",void 0),e([Be()],Bt.prototype,"_moving",void 0),e([Be()],Bt.prototype,"_shop",void 0),e([Be()],Bt.prototype,"_shopState",void 0),e([Be()],Bt.prototype,"_shopError",void 0),e([Be()],Bt.prototype,"_shopLoading",void 0),e([Be()],Bt.prototype,"_unpicked",void 0),e([Be()],Bt.prototype,"_hintPicked",void 0),e([Be()],Bt.prototype,"_itemBusy",void 0),e([Be()],Bt.prototype,"_itemErrors",void 0),e([Be()],Bt.prototype,"_showSkipped",void 0),e([Be()],Bt.prototype,"_sending",void 0),e([Be()],Bt.prototype,"_sendNotice",void 0),e([Be()],Bt.prototype,"_doneOpen",void 0),e([Be()],Bt.prototype,"_pendingDone",void 0),e([Be()],Bt.prototype,"_pendingBack",void 0),e([Be()],Bt.prototype,"_shopAnnounce",void 0),e([Be()],Bt.prototype,"_koServings",void 0),e([Be()],Bt.prototype,"_koServingsBusy",void 0),e([Be()],Bt.prototype,"_planServings",void 0),e([Be()],Bt.prototype,"_sugg",void 0),e([Be()],Bt.prototype,"_suggState",void 0),e([Be()],Bt.prototype,"_suggSourcesOk",void 0),e([Be()],Bt.prototype,"_suggSaved",void 0),e([function(e){return(t,i,s)=>((e,t,i)=>(i.configurable=!0,i.enumerable=!0,Reflect.decorate&&"object"!=typeof t&&Object.defineProperty(e,t,i),i))(t,i,{get(){return(t=>t.renderRoot?.querySelector(e)??null)(this)}})}("dialog")],Bt.prototype,"_dialogEl",void 0),customElements.get("eatfresh-panel")||customElements.define("eatfresh-panel",Bt);export{Bt as EatFreshPanel};
+    </header>`:j`<div class="band"></div>`}render(){const e=Bt.route,t="start"===e.name||"woche"===e.name||"rezepte"===e.name||"einkauf"===e.name||"picnic"===e.name,i="kochen"===e.name,n=!ui.navTop&&t,s=(e=>"start"===e.name||"woche"===e.name?e.name:"einkauf"===e.name||"picnic"===e.name?"einkauf":"rezepte")(e),a=!!ui.sheet,o="aendern"===e.name||"neu"===e.name,r=ui.navTop||"woche"!==e.name?o||"desk"!==ui.layout&&("rezept"===e.name||"picnic"===e.name)?100:16:96;return j`<div class="app" style="--ef-nav-h: ${n?"calc(66px + max(12px, var(--ef-safe-bottom)))":"0px"}">
+      ${i?Z:this.head(t,s,a)}
+      <main ?inert=${a}>${this.view(e)}</main>
+      ${n?j`<nav class="tabbar" aria-label=${Be("nav_label")} ?inert=${a}>
+            ${Ls().map(e=>j`<a href=${e.href} aria-current=${s===e.name?"page":Z}>${Ee(e.icon)}<span>${e.label}</span></a>`)}
+          </nav>`:Z}
+      ${ui.sheet?this.sheet(ui.sheet):Z}
+      ${ui.toast?we(ui.toast.id,this.toast(ui.toast,r,n)):Z}
+    </div>`}};Is=e([Ve("efa-frame")],Is);const Bs="eatfresh-fonts",Ws=[{file:"archivo-latin-ext.woff2",range:"U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"},{file:"archivo-latin.woff2",range:"U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"}];function js(e){if(document.getElementById(Bs))return;let t="";try{t=new URL(e).searchParams.get("v")??""}catch{}const i=document.createElement("style");i.id=Bs,i.textContent=function(e){const t=e?`?v=${encodeURIComponent(e)}`:"",i=Ws.map(e=>`@font-face {\n  font-family: "Archivo EF";\n  font-style: normal;\n  font-weight: 400 800;\n  font-stretch: 62% 125%;\n  font-display: swap;\n  src: url("/eatfresh_static/fonts/${e.file}${t}") format("woff2");\n  unicode-range: ${e.range};\n}\n`).join("");return i+'@font-face {\n  font-family: "Archivo EF Fallback Narrow";\n  src: local("HelveticaNeue-CondensedBold"), local("Helvetica Neue Condensed Bold"), local("Arial Narrow Bold"), local("ArialNarrow-Bold"), local("AvenirNextCondensed-Bold"), local("Roboto Condensed Bold"), local("RobotoCondensed-Bold");\n  font-weight: 100 900;\n  font-stretch: 50% 200%;\n  size-adjust: 105%;\n  ascent-override: 83.8%;\n  descent-override: 20%;\n  line-gap-override: 0%;\n}\n@font-face {\n  font-family: "Archivo EF Fallback";\n  src: local("Helvetica Neue"), local("HelveticaNeue"), local("Arial"), local("ArialMT");\n  font-weight: 100 549;\n  font-stretch: 50% 200%;\n  size-adjust: 98%;\n  ascent-override: 89.8%;\n  descent-override: 21.4%;\n  line-gap-override: 0%;\n}\n@font-face {\n  font-family: "Archivo EF Fallback";\n  src: local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Arial Bold"), local("Arial-BoldMT");\n  font-weight: 550 900;\n  font-stretch: 50% 200%;\n  size-adjust: 96%;\n  ascent-override: 91.7%;\n  descent-override: 21.9%;\n  line-gap-override: 0%;\n}\n'}(t),document.head.appendChild(i)}class Hs extends HTMLElement{constructor(){super(...arguments),this.panel=null,this._hass=null,this._route=null,this._narrow=!1,this.scroller=null}set hass(e){this._hass=e,this.isConnected&&this.follow()}get hass(){return this._hass}set narrow(e){this._narrow=!!e,this.isConnected&&this.follow()}get narrow(){return this._narrow}set route(e){this._route=e,this.isConnected&&(Pe.prefix=this.basePath(),Bt.sync())}get route(){return this._route}connectedCallback(){if(js(import.meta.url),!this.scroller){const e=this.attachShadow({mode:"open"}),t=document.createElement("style");t.textContent='\n:host {\n  --ef-linen: #1f4b3f;\n  --ef-linen-2: #2b5e50;\n  --ef-on-linen: #fcfbf7;\n  --ef-on-linen-2: #c5d6cc;\n  --ef-ground: #e7ede3;\n  --ef-ground-2: #d7e0d2;\n  --ef-card: #fcfbf7;\n  --ef-card-2: #eef0e8;\n  --ef-ink: #1b1f23;\n  --ef-ink-2: #56605a;\n  --ef-rule: #c7d3c1;\n  --ef-red: #d0473b;\n  --ef-on-red: #ffffff;\n  --ef-senf: #e3a417;\n  --ef-on-senf: #1b1f23;\n  --ef-primary: #1b1f23;\n  --ef-primary-2: #30373d;\n  --ef-on-primary: #fcfbf7;\n  --ef-danger: #ad3227;\n  --ef-tab: #fcfbf7;\n  --ef-on-tab: #1b1f23;\n  --ef-tab-done: #99aca4;\n  --ef-on-tab-done: #1b1f23;\n  --ef-scrim: rgba(17, 28, 24, 0.5);\n  --ef-shadow-sheet: 0 -10px 36px rgba(17, 28, 24, 0.2);\n  --ef-shadow-pop: 0 2px 6px rgba(17, 28, 24, 0.12), 0 10px 30px rgba(17, 28, 24, 0.22);\n\n  --ef-font: "Archivo EF", Archivo, "Archivo EF Fallback", "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif;\n  --ef-font-narrow: "Archivo EF", Archivo, "Archivo EF Fallback Narrow", "Arial Narrow", "Roboto Condensed", "Archivo EF Fallback", "Helvetica Neue", Arial, sans-serif;\n\n  --ef-max: 1440px;\n  --ef-edge: 4px;\n  --ef-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));\n  --ef-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));\n  --ef-safe-left: var(--safe-area-content-inset-left, var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));\n  --ef-safe-right: var(--safe-area-content-inset-right, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));\n  --ef-gl: max(16px, var(--ef-safe-left));\n  --ef-gr: max(16px, var(--ef-safe-right));\n\n  color-scheme: light;\n  scrollbar-color: var(--ef-ink-2) transparent;\n}\n:host([data-ha-dark]) {\n  --ef-linen: #235447;\n  --ef-linen-2: #2f6657;\n  --ef-on-linen: #f3f1e8;\n  --ef-on-linen-2: #b9cdc2;\n  --ef-ground: #0f1513;\n  --ef-ground-2: #1c2622;\n  --ef-card: #19231f;\n  --ef-card-2: #25312c;\n  --ef-ink: #f1efe6;\n  --ef-ink-2: #a9b6ad;\n  --ef-rule: #2e3c37;\n  --ef-red: #d0473b;\n  --ef-on-red: #ffffff;\n  --ef-senf: #e3a417;\n  --ef-on-senf: #1b1f23;\n  --ef-primary: #f1efe6;\n  --ef-primary-2: #fbfaf2;\n  --ef-on-primary: #141a18;\n  --ef-danger: #ff9285;\n  --ef-tab: #151d1a;\n  --ef-on-tab: #f1efe6;\n  --ef-tab-done: #6a9182;\n  --ef-on-tab-done: #141a18;\n  --ef-scrim: rgba(0, 0, 0, 0.64);\n  --ef-shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.5);\n  --ef-shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5);\n  color-scheme: dark;\n}\n@container ef-panel (min-width: 700px) {\n  .ef-scroll {\n    --ef-gl: max(28px, var(--ef-safe-left));\n    --ef-gr: max(28px, var(--ef-safe-right));\n  }\n}\n@container ef-panel (min-width: 1100px) {\n  .ef-scroll {\n    --ef-gl: max(56px, var(--ef-safe-left));\n    --ef-gr: max(56px, var(--ef-safe-right));\n    --ef-edge: 5px;\n  }\n}\n:host {\n  display: block;\n  position: relative;\n  height: 100%;\n  overflow: hidden;\n  contain: layout paint;\n  container: ef-panel / inline-size;\n  background: var(--ef-ground);\n  color: var(--ef-ink);\n  -webkit-tap-highlight-color: transparent;\n}\n.ef-scroll {\n  position: absolute;\n  inset: 0;\n  overflow-x: hidden;\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  -webkit-overflow-scrolling: touch;\n  background: var(--ef-ground);\n  color: var(--ef-ink);\n  font-family: var(--ef-font);\n  font-size: 16px;\n  line-height: 1.4;\n  -webkit-font-smoothing: antialiased;\n  -webkit-text-size-adjust: 100%;\n  text-size-adjust: 100%;\n}\n::selection {\n  background: var(--ef-senf);\n  color: var(--ef-on-senf);\n}\nimg { max-width: 100%; }\n[hidden] { display: none !important; }\n',this.scroller=document.createElement("div"),this.scroller.className="ef-scroll",e.append(t,this.scroller),e.addEventListener("click",e=>this.onClick(e))}Pe.host=this,Pe.scroller=this.scroller,Pe.prefix=this.basePath(),ui.followWidth(this),Bt.enter(),this.follow(),this.scroller.firstElementChild||this.mount()}basePath(){return this._route?.prefix?this._route.prefix.replace(/\/+$/,""):this.panel?.url_path?`/${this.panel.url_path}`:"/eatfresh"}follow(){const e=this._hass;if(!e)return;const t=!Pe.hass;Pe.hass=e,this.toggleAttribute("data-ha-dark",!!e.themes?.darkMode),ui.setMenu(this._narrow||"always_hidden"===e.dockedSidebar),Oe(e.locale?.language??e.language)&&this.scroller?.firstElementChild&&this.mount(),t&&hi.visit(Bt.route,!0)}mount(){this.scroller?.replaceChildren(document.createElement("efa-frame"))}onClick(e){if(e.defaultPrevented||0!==e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const t=e.composedPath().find(e=>e instanceof HTMLAnchorElement);if(!t||!t.hasAttribute("href")||t.target||t.hasAttribute("download"))return;const i=new URL(t.href,location.href);if(i.origin!==location.origin)return;e.preventDefault();const n=Pe.prefix;if(i.pathname===n||i.pathname.startsWith(`${n}/`))Bt.goPath(i.pathname);else{const e=()=>Pe.leave(`${i.pathname}${i.search}`);Bt.ask(e)&&e()}}}Ze("eatfresh-panel",Hs);

@@ -1,7 +1,7 @@
 // Tiny static server for the panel dev pages. Serves the integration folder and maps the addresses of
-// Home Assistant: /eatfresh/... to dev/index.html (old panel), /eatfresh-neu/... to dev/app.html (new interface,
-// 1.0.0), /eatfresh_static/... to the folder Home Assistant serves the panel files and fonts from.
-// Usage: npm run serve   (then open http://127.0.0.1:5180/eatfresh or /eatfresh-neu, cards: /cards)
+// Home Assistant: /eatfresh/... to dev/index.html (the panel), /eatfresh_static/... to the folder Home Assistant
+// serves the panel files and fonts from.
+// Usage: npm run serve   (then open http://127.0.0.1:5180/eatfresh, cards: /cards)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
@@ -22,7 +22,6 @@ const types = {
 /** The file of the integration folder an address stands for. */
 export function fileFor(path) {
   if (path === "/" || path === "/eatfresh" || path.startsWith("/eatfresh/")) return "/frontend/dev/index.html";
-  if (path === "/eatfresh-neu" || path.startsWith("/eatfresh-neu/")) return "/frontend/dev/app.html";
   if (path === "/cards") return "/frontend/dev/cards.html";
   if (path.startsWith("/eatfresh_static/")) return `/custom_components/eatfresh/frontend/${path.slice("/eatfresh_static/".length)}`;
   return path;
@@ -55,5 +54,5 @@ export function serveDev(port, other = () => null) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 5180);
-  serveDev(port).on("listening", () => console.log(`EatFresh dev page: http://127.0.0.1:${port}/eatfresh (new interface: /eatfresh-neu)`));
+  serveDev(port).on("listening", () => console.log(`EatFresh dev page: http://127.0.0.1:${port}/eatfresh (cards: /cards)`));
 }

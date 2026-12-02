@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
 import { heart } from "../app/actions";
 import { hostOf, minutes, titleParts } from "../app/format";
 import { link } from "../app/router";
@@ -10,12 +10,13 @@ import { base, controls, surface } from "../styles";
 import { t } from "../texts";
 import "./clamp";
 import "./photo";
+import { element } from "../define";
 
 /**
  * A dish as a card: photo, name on two lines, one line of facts. Heart keeps it, plus plans it.
  * Photo, name and facts take the same room on every card, so a row of cards stands on the same lines.
  */
-@customElement("efa-recipe-card")
+@element("efa-recipe-card")
 export class EfaRecipeCard extends LitElement {
   @property({ attribute: false }) dish!: Idea;
   @property() ratio = "4 / 3";

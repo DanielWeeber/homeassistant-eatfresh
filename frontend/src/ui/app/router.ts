@@ -1,8 +1,12 @@
 /**
- * Routes of the panel as paths below it: /eatfresh-neu/start, /woche, /rezepte, /einkauf, /picnic,
+ * Routes of the panel as paths below it: /eatfresh/start, /woche, /rezepte, /einkauf, /picnic,
  * /rezept/<number>, /rezept/<number>/aendern, /rezept/neu, /treffer/<key>, /kochen/<number>. A change goes through
  * history.pushState plus the event "location-changed", which tells Home Assistant to hand the panel its new
  * route; reload and the back button work as paths do.
+ *
+ * The paths of the panel before 1.0.0 (/search, /collection, /collection/<number>, /planner, /shopping,
+ * /recipe/<key>, /link/<address>) and any path the panel does not know lead to their place now: the address is
+ * replaced (history.replaceState), so the history of the browser gets no entry of its own.
  *
  * A recipe of the cookbook is named by its number, a hit of a recipe site by its key (as base64url, because a
  * key may hold any sign, even a whole address).
@@ -95,6 +99,57 @@ export const parsePath = (path: string): Route | null => {
   }
 };
 
+/** Tab of the page "Rezepte" a path before 1.0.0 stands for. */
+export type RecipesTab = "entdecken" | "kochbuch";
+
+const decodePart = (text: string): string => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * The place a path of the panel before 1.0.0 stands for now, or null for a path that is not one of them. The old
+ * panel read the first part only and took what followed as it came; so does this.
+ */
+export const legacyPath = (path: string): { route: Route; tab: RecipesTab | null } | null => {
+  const parts = path.replace(/^\/+/, "").split("/");
+  const rest = parts.slice(1).join("/");
+  switch (parts[0]) {
+    case "search":
+      return { route: { name: "rezepte" }, tab: "entdecken" };
+    case "collection": {
+      // A recipe of the cookbook by its number; the old panel took any whole number above 0.
+      const id = Number(parts[1]);
+      if (parts[1] && Number.isInteger(id) && id > 0 && Number.isSafeInteger(id)) return { route: { name: "rezept", ref: own(id) }, tab: null };
+      return { route: { name: "rezepte" }, tab: "kochbuch" };
+    }
+    case "planner":
+      return { route: { name: "woche" }, tab: null };
+    case "shopping":
+      return { route: { name: "einkauf" }, tab: null };
+    case "recipe": {
+      const key = decodePart(rest);
+      return key ? { route: { name: "rezept", ref: hit(key) }, tab: null } : { route: { name: "rezepte" }, tab: "entdecken" };
+    }
+    case "link":
+      // A recipe of any web page by its address: the new interface has no page of its own for it.
+      return { route: { name: "rezepte" }, tab: "entdecken" };
+    default:
+      return null;
+  }
+};
+
+/** Where a path below the panel leads, and whether the address has to be replaced by the address of that place. */
+const resolve = (raw: string): { route: Route; tab: RecipesTab | null; anew: boolean } => {
+  const route = parsePath(raw);
+  if (route) return { route, tab: null, anew: raw.replace(/\/+$/, "") === "" };
+  const old = legacyPath(raw);
+  return old ? { ...old, anew: true } : { route: { name: "start" }, tab: null, anew: true };
+};
+
 const changed = (replace: boolean): void => {
   window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace } }));
 };
@@ -110,6 +165,8 @@ class Router {
   private listeners = new Set<() => void>();
   private listening = false;
   private guard: Guard | null = null;
+  /** Tab of "Rezepte" a path before 1.0.0 asked for, until the page takes it (see take). */
+  private wanted: RecipesTab | null = null;
 
   /** A page with unsaved input sets its guard; null takes it away. */
   hold(guard: Guard | null): void {
@@ -132,22 +189,37 @@ class Router {
       window.addEventListener("popstate", sync);
     }
     const raw = this.read();
-    this.route = (raw === null ? null : parsePath(raw)) ?? { name: "start" };
+    const place = raw === null ? null : resolve(raw);
+    this.route = place?.route ?? { name: "start" };
+    this.wanted = place?.tab ?? null;
     this.stack = [pathOf(this.route)];
     this.scroll.clear();
     this.restore = null;
     this.epoch += 1;
     // Not in the middle of Home Assistant opening the panel: the address is set right a moment later.
     setTimeout(() => {
-      if (this.read() === "") this.name();
+      const now = this.read();
+      if (now === null) return;
+      const next = resolve(now);
+      if (next.anew) this.rename(next.route);
     }, 0);
     for (const fn of this.listeners) fn();
   }
 
-  /** The bare address of the panel (the link in the sidebar) stands for the start: it gets its full name. */
-  private name(): void {
-    history.replaceState(history.state, "", this.link({ name: "start" }));
+  /**
+   * The address names the place anew, in place: the bare address of the panel (the link in the sidebar) becomes
+   * the start, a path before 1.0.0 its place now, an unknown path the start. No entry in the history.
+   */
+  private rename(route: Route): void {
+    history.replaceState(history.state, "", this.link(route));
     changed(true);
+  }
+
+  /** The tab of "Rezepte" a path before 1.0.0 asked for, once; null when none. */
+  take(): RecipesTab | null {
+    const tab = this.wanted;
+    this.wanted = null;
+    return tab;
   }
 
   subscribe(fn: () => void): () => void {
@@ -172,15 +244,21 @@ class Router {
   sync(): void {
     const raw = this.read();
     if (raw === null) return;
-    if (raw === "") {
+    const place = resolve(raw);
+    if (place.anew) {
       // The event of the new address brings the route.
-      this.name();
+      if (place.tab) this.wanted = place.tab;
+      this.rename(place.route);
       return;
     }
-    const next = parsePath(raw) ?? { name: "start" };
+    const next = place.route;
     const was = pathOf(this.route);
     const to = pathOf(next);
-    if (to === was) return;
+    if (to === was) {
+      // The same page, but a path before 1.0.0 asked for a tab of it.
+      if (this.wanted) for (const fn of this.listeners) fn();
+      return;
+    }
     if (this.guard) {
       // The address has moved already (the back button, a link of Home Assistant): the page asks, and until the
       // answer the address is the one of the page again.

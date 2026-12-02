@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 import { failText, picnicText } from "../api/errors";
 import type { WsShopItem, WsShopping } from "../api/types";
 import { PIECES_MAX, SEND_MAX, euro, linePrice, packText, picnic, type SendResult, type Totals } from "../app/picnic";
@@ -12,6 +12,7 @@ import "../components/controls";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { lang, pieces, t, tn } from "../texts";
+import { element } from "../define";
 
 /** The folds stay as the user left them while the panel is open; null follows the list. */
 const memo: { self: boolean | null; never: boolean } = { self: null, never: false };
@@ -20,11 +21,11 @@ const memo: { self: boolean | null; never: boolean } = { self: null, never: fals
 const localQty = (text: string): string => (lang() === "de" ? text.replace(/(\d)\.(\d)/g, "$1,$2") : text);
 
 /**
- * Picnic (/eatfresh-neu/picnic): what goes into the Picnic cart, with its product, its pieces and what it costs,
+ * Picnic (/eatfresh/picnic): what goes into the Picnic cart, with its product, its pieces and what it costs,
  * and the one button that puts it there after a question. EatFresh never orders, and nothing here calls Picnic
  * unless the user taps: opening the view and reading the list again (every 20 seconds, only reading) do not.
  */
-@customElement("efa-picnic")
+@element("efa-picnic")
 export class ViewPicnic extends LitElement {
   @state() private showSelf = memo.self;
   @state() private showNever = memo.never;

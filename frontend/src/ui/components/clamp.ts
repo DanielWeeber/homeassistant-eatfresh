@@ -1,5 +1,6 @@
 import { LitElement, css, html, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
+import { element } from "../define";
 
 /** Elements on the page: a web font arriving moves line breaks without changing any box size. */
 const live = new Set<EfaClamp>();
@@ -49,7 +50,7 @@ const unitsOf = (text: string): Unit[] => {
  * Text held to a number of lines. What does not fit ends after a whole word with an ellipsis, never inside one.
  * Screen readers get the full text.
  */
-@customElement("efa-clamp")
+@element("efa-clamp")
 export class EfaClamp extends LitElement {
   @property() text = "";
   @property({ type: Number }) lines = 2;

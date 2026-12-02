@@ -21,6 +21,9 @@ const de = {
   back: "Zurück",
   undo: "Rückgängig",
   retry: "Nochmal",
+  // note of Home Assistant when a window that runs an older build loads a newer one
+  update_note: "EatFresh wurde aktualisiert.",
+  update_reload: "Neu laden",
   cancel: "Abbrechen",
   save: "Speichern",
   saving: "Speichert …",
@@ -625,6 +628,8 @@ const en: Record<TextKey, string> = {
   back: "Back",
   undo: "Undo",
   retry: "Try again",
+  update_note: "EatFresh was updated.",
+  update_reload: "Reload",
   cancel: "Cancel",
   save: "Save",
   saving: "Saving …",

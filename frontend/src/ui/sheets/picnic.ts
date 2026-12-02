@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { failText, failureOf, type Failure } from "../api/errors";
 import type { WsPicnicHit, WsPicnicProduct, WsShopItem } from "../api/types";
 import { QUERY_MAX, REST_MAX, euro, picnic, sumText } from "../app/picnic";
@@ -10,6 +10,7 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { lang, t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 const findItem = (id: number): WsShopItem | undefined => store.shop?.items.find((i) => i.item_id === id);
 const localQty = (text: string): string => (lang() === "de" ? text.replace(/(\d)\.(\d)/g, "$1,$2") : text);
@@ -21,7 +22,7 @@ const packAndPrice = (p: WsPicnicProduct): string => [p.unit_quantity ?? "", p.p
  * "Suchen" or on Enter, never while typing, the hits to choose from, the smaller pack for the rest, and "Nie bei
  * Picnic kaufen". With `small` the same sheet chooses the smaller pack.
  */
-@customElement("efa-sheet-picnic-product")
+@element("efa-sheet-picnic-product")
 export class SheetPicnicProduct extends LitElement {
   @property({ type: Number }) item = 0;
   @property({ type: Boolean }) small = false;
@@ -333,7 +334,7 @@ export class SheetPicnicProduct extends LitElement {
 }
 
 /** The one question before products go into the Picnic cart: how many, what they cost about, and that nothing is ordered. */
-@customElement("efa-sheet-picnic-send")
+@element("efa-sheet-picnic-send")
 export class SheetPicnicSend extends LitElement {
   /** A tap on the button counts once. */
   private gone = false;

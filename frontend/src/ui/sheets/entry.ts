@@ -1,5 +1,5 @@
 import { LitElement, html, nothing, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
 import { remove, tell } from "../app/actions";
 import { own } from "../app/router";
 import { SERVINGS_MAX, SERVINGS_MIN, Watch, store } from "../app/store";
@@ -9,9 +9,10 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /** What can be done with a planned dish. */
-@customElement("efa-sheet-entry")
+@element("efa-sheet-entry")
 export class SheetEntry extends LitElement {
   @property({ type: Number }) recipe = 0;
   @property() date = "";

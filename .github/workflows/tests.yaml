@@ -45,7 +45,6 @@ jobs:
         run: |
           git diff --exit-code -- \
             custom_components/eatfresh/frontend/eatfresh-panel.js \
-            custom_components/eatfresh/frontend/eatfresh-cards.js \
-            custom_components/eatfresh/frontend/eatfresh-app.js
+            custom_components/eatfresh/frontend/eatfresh-cards.js
           # A new, untracked build file would slip past git diff.
           test -z "$(git status --porcelain -- custom_components/eatfresh/frontend/)"

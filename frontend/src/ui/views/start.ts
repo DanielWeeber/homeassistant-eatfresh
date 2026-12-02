@@ -1,5 +1,4 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 import { toList } from "../app/actions";
 import { dayMonth, dayName, dayShort, hostOf, minutes, servingsText, shortTitle, titleParts } from "../app/format";
 import { link, own } from "../app/router";
@@ -12,9 +11,10 @@ import { ideasCss, ideasSection } from "../components/ideas";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { t, tn } from "../texts";
+import { element } from "../define";
 
 /** Start: what is for dinner today, how the week stands, what is left to buy, and ideas. */
-@customElement("efa-view-start")
+@element("efa-view-start")
 export class ViewStart extends LitElement {
   constructor() {
     super();

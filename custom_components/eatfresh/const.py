@@ -7,7 +7,7 @@ from typing import Final
 
 DOMAIN: Final = "eatfresh"
 NAME: Final = "EatFresh"
-VERSION: Final = "1.0.0.dev3"
+VERSION: Final = "1.0.0.dev4"
 
 REPOSITORY_URL: Final = "https://github.com/DanielWeeber/homeassistant-eatfresh"
 USER_AGENT: Final = f"EatFresh/{VERSION} (+{REPOSITORY_URL})"
@@ -87,11 +87,6 @@ PANEL_TITLE: Final = "EatFresh"
 PANEL_ICON: Final = "mdi:silverware-fork-knife"
 PANEL_ELEMENT: Final = "eatfresh-panel"
 PANEL_FILENAME: Final = "eatfresh-panel.js"
-# 1.0.0 (until the last stage): the new surface next to the old one.
-APP_URL_PATH: Final = "eatfresh-neu"
-APP_TITLE: Final = "EatFresh neu"
-APP_ELEMENT: Final = "eatfresh-app"
-APP_FILENAME: Final = "eatfresh-app.js"
 CARDS_FILENAME: Final = "eatfresh-cards.js"
 STATIC_URL_PATH: Final = "/eatfresh_static"
 

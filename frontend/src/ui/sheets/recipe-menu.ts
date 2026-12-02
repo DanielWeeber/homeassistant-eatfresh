@@ -1,5 +1,5 @@
 import { LitElement, html, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
 import { hideRecipe } from "../app/actions";
 import { own, router } from "../app/router";
 import { Watch, store } from "../app/store";
@@ -8,12 +8,13 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /**
  * What else can be done with a recipe of the cookbook (the menu of its page): changing it, its categories, and
  * taking it out of sight.
  */
-@customElement("efa-sheet-recipe")
+@element("efa-sheet-recipe")
 export class SheetRecipe extends LitElement {
   @property({ type: Number }) recipe = 0;
   @property() heading = "";

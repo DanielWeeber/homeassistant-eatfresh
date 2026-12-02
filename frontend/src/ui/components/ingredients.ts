@@ -1,11 +1,12 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
 import { describe, localNumber, quantity } from "../app/format";
 import { Watch, type Ingredient } from "../app/store";
 import { ui } from "../app/ui";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
+import { element } from "../define";
 
 /** Amount for the narrow column, and what goes quietly after the name. The core has done the arithmetic. */
 const lineOf = (i: Ingredient): { qty: string; note: string } => {
@@ -20,7 +21,7 @@ const lineOf = (i: Ingredient): { qty: string; note: string } => {
 };
 
 /** Ingredients, one ruled line each. A tap ticks one off (for this visit only). */
-@customElement("efa-ingredients")
+@element("efa-ingredients")
 export class EfaIngredients extends LitElement {
   @property({ attribute: false }) lines: Ingredient[] = [];
   /** Name of the recipe the ticks belong to. */

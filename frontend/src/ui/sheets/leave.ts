@@ -1,15 +1,16 @@
 import { LitElement, html, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
 import { ui } from "../app/ui";
 import { base, controls } from "../styles";
 import { t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /**
  * The question before a form with unsaved input is left. Staying is the main step and what closing the sheet
  * does; "Verwerfen" goes on to where the user wanted to go.
  */
-@customElement("efa-sheet-leave")
+@element("efa-sheet-leave")
 export class SheetLeave extends LitElement {
   @property({ attribute: false }) leave: () => void = () => undefined;
 

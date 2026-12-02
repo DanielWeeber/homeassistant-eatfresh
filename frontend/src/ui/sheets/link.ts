@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
+import { query, state } from "lit/decorators.js";
 import { failText, type Failure } from "../api/errors";
 import { linkKept } from "../app/actions";
 import { isHttpUrl } from "../app/format";
@@ -10,6 +10,7 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t, type TextKey } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /** What a link brings when it goes wrong, in the words of this sheet. */
 const LINK_SENTENCES: Record<string, TextKey> = {
@@ -28,7 +29,7 @@ const asUrl = (text: string): string => (/^[a-z][a-z0-9+.-]*:/i.test(text) || !/
  * it in the cookbook at once, the toast names its categories and offers "Rückgängig" (the recipe is hidden then,
  * never deleted). Or writing it oneself, which leads to the form of a new recipe.
  */
-@customElement("efa-sheet-link")
+@element("efa-sheet-link")
 export class SheetLink extends LitElement {
   @state() private busy = false;
   @state() private error = "";

@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { failText } from "../api/errors";
 import { titleParts } from "../app/format";
 import { pathOf, refKey, router, type RecipeRef } from "../app/router";
@@ -11,13 +11,14 @@ import "../components/ingredients";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { t, tn } from "../texts";
+import { element } from "../define";
 
 interface WakeLockSentinelLike {
   release(): Promise<void>;
 }
 
 /** Cooking: one step at a time, large type, ingredients always within reach, the screen stays on. */
-@customElement("efa-view-cook")
+@element("efa-view-cook")
 export class ViewCook extends LitElement {
   @property({ attribute: false }) ref!: RecipeRef;
   /** 0 is the ingredients page (phone only), 1..n are the steps. */

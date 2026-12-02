@@ -62,6 +62,8 @@ async def test_setup_and_unload(
     assert panel.require_admin is False
     custom = panel.config["_panel_custom"]
     assert custom["name"] == "eatfresh-panel"
+    # 1.0.0: the new surface keeps notch and home bar free itself.
+    assert custom["handle_safe_area"] is True
     # 1.0.0: the address carries the first 8 signs of the SHA-256 sum.
     digest = hashlib.sha256(b"export {};\n").hexdigest()[:8]
     assert custom["module_url"] == (

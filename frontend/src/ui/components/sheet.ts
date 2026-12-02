@@ -1,16 +1,17 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property, query } from "lit/decorators.js";
+import { property, query } from "lit/decorators.js";
 import { shell } from "../app/shell";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
+import { element } from "../define";
 
 /**
  * A sheet: a card that comes up from the bottom on a phone and sits in the middle on wider panels.
  * The browser's top layer would cover the sidebar of Home Assistant, so the dialog opens in place, inside the
  * panel, with its own scrim; Escape closes it, and the page behind it is inert (see app.ts).
  */
-@customElement("efa-sheet")
+@element("efa-sheet")
 export class EfaSheet extends LitElement {
   @property() heading = "";
   @property() sub = "";

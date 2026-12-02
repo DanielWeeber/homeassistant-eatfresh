@@ -1,10 +1,10 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 import { failureOf, type Failure } from "../api/errors";
 import type { WsSearch } from "../api/types";
 import { sitesSentence } from "../app/actions";
 import { hostOf, startServings } from "../app/format";
-import { own } from "../app/router";
+import { own, router } from "../app/router";
 import { Watch, hitIdea, store, type CookRecipe, type Idea, type Photo, type Shelf } from "../app/store";
 import { ui } from "../app/ui";
 import { failureCard, waiting } from "../components/blocks";
@@ -16,6 +16,7 @@ import "../components/recipe-card";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
 import { t, tn } from "../texts";
+import { element } from "../define";
 
 /** The recipe sites are asked once the typing rests, and not for a letter or two. */
 const SEARCH_MS = 700;
@@ -77,7 +78,7 @@ const cookIdea = (r: CookRecipe): Idea => ({
 const byName = (a: CookRecipe, b: CookRecipe): number => a.name.localeCompare(b.name);
 
 /** Recipes: one search over the cookbook and the web, ideas, categories, the cookbook and what is hidden. */
-@customElement("efa-view-recipes")
+@element("efa-view-recipes")
 export class ViewRecipes extends LitElement {
   @state() private q = memo.q;
   @state() private tab = memo.tab;
@@ -90,6 +91,7 @@ export class ViewRecipes extends LitElement {
   @state() private webFailure: Failure | null = null;
   private seq = 0;
   private timer = 0;
+  private offRoute: (() => void) | null = null;
 
   constructor() {
     super();
@@ -98,12 +100,21 @@ export class ViewRecipes extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    // A path of the panel before 1.0.0 ("collection", "search") asks for a tab: as if it had been tapped.
+    const wanted = router.take();
     const q = this.q.trim();
-    if (q.length >= SEARCH_MIN && lastWeb?.q === q) this.web = lastWeb.res;
+    if (wanted) this.choose(wanted);
+    else if (q.length >= SEARCH_MIN && lastWeb?.q === q) this.web = lastWeb.res;
     else if (q) this.search(0);
+    this.offRoute = router.subscribe(() => {
+      const tab = router.take();
+      if (tab) this.choose(tab);
+    });
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.offRoute?.();
+    this.offRoute = null;
     window.clearTimeout(this.timer);
     this.seq += 1;
   }

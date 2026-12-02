@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { moveAisle, notInCart, removeItem, updateAmount } from "../app/shop-actions";
 import { Watch, aisleName, inCart, store } from "../app/store";
 import { ui } from "../app/ui";
@@ -7,6 +7,7 @@ import { icon } from "../icons";
 import { base, controls } from "../styles";
 import { t } from "../texts";
 import { sheetCss } from "./styles";
+import { element } from "../define";
 
 /** The longest amount the core takes. */
 const AMOUNT_MAX = 60;
@@ -17,7 +18,7 @@ const findItem = (id: number) => store.shop?.items.find((i) => i.item_id === id)
  * What can be done with an entry of the shopping list: its amount (the name stays; the same name counts together),
  * its aisle, "Ist nicht im Warenkorb" for an entry that is maybe in the cart, and taking it off the list.
  */
-@customElement("efa-sheet-shop-item")
+@element("efa-sheet-shop-item")
 export class SheetShopItem extends LitElement {
   @property({ type: Number }) item = 0;
   /** The amount as typed; null until the user types (the field shows the amount of the list). */
@@ -167,7 +168,7 @@ export class SheetShopItem extends LitElement {
 }
 
 /** The aisle of an entry: one choice of all aisles, in the order of the shop. */
-@customElement("efa-sheet-shop-aisle")
+@element("efa-sheet-shop-aisle")
 export class SheetShopAisle extends LitElement {
   @property({ type: Number }) item = 0;
 
