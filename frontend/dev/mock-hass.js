@@ -32,6 +32,8 @@
 //   ?fail=range,auth,summary,suggestions,move,note,servings,list,listpart,restore,forget,korecipe,collection,
 //         search,recipe,favorite,unfavorite,hide,unhide,tags,set_tags,...
 //   ?failonce=...      the named calls fail the first time only
+//   ?fail=collection   the cookbook fails with an error that has no sentence of its own (the view names the place);
+//   ?fail=collection_auth  the cookbook fails because the login is gone
 //   ?hold=<command>    the first call of the command is answered only after mock.release("<command>")
 // Changing and writing recipes (1.0.0, stage 2: recipe_form, update, create, undo_update, POST /api/eatfresh/photo):
 //   ?fail=form,update,create,undo        the command fails (the store is out of reach); ?failonce= the first time only
@@ -45,8 +47,14 @@
 //   ?fail=photo_large,photo_format,photo_unreadable,photo_slow,photo_auth,photo_down
 //                      the photo call answers 413, 415, 422, 408, 401 or 503; ?failonce= the first time only
 //   ?hold=photo        the first photo call is answered only after mock.release("photo")
+//   ?user=<id>         id of the signed-in user (default "mock-user"); the unsaved input of a form is kept per user
+//   ?long=1            the first recipe of the cookbook has a short text over 2000 signs and a step over 1000 signs
+//   ?favhit=1          the hit "Gemüsecurry mit Kokosmilch" is kept already: a recipe of the cookbook has its address,
+//                      spelled another way (with "www." and a slash at the end)
+//   ?favhit=nolink     the same hit is kept, but under a recipe whose address differs (the page cannot find it)
 // At run time, for tests: window.mock = { calls, photos, hold(type, count), release(type),
-//   failNext(type, code, placeholders), touch(id) (a recipe changes "elsewhere") }.
+//   failNext(type, code, placeholders), touch(id) (a recipe changes "elsewhere"),
+//   partialNext(type) (the next "eatfresh/collection/update" writes, then fails like a store that broke off) }.
 
 const pad = (n) => String(n).padStart(2, "0");
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -217,6 +225,21 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       }
     }
     if (params.get("missing") && pool.length) gone.set(pool[0], (details.get(pool[0])?.ingredients ?? []).slice(1, 3).map((i) => i.name));
+    // Stored text over the limits of the form: only a change of that field may be refused.
+    if (params.get("long") && collection.length) {
+      const first = collection[0].kitchenowl_id;
+      const d = details.get(first);
+      details.set(first, { ...d, intro: "Lange Einleitung. ".repeat(120).trim(), steps: [...(d.steps ?? []), `Ein sehr langer Schritt. ${"Weiter rühren. ".repeat(80)}`.trim()] });
+    }
+    // A hit that is kept already; with "nolink" the recipe it is kept under has another address.
+    const favhit = params.get("favhit");
+    const curry = hits.find((h) => h.id === "gemuesecurry");
+    if (favhit && curry) {
+      const id = nextKo++;
+      details.set(id, details.get(curry.key));
+      collection.push({ kitchenowl_id: id, name: curry.title, image: curry.image, image_small: curry.image_small, image_large: curry.image_large, color: curry.color, source: favhit === "nolink" ? `${curry.url}-alt` : `${curry.url.replace("://", "://www.")}/`, time: curry.total_time, yields: 4, tags: ["Vegan"], hidden: false, items: (details.get(curry.key)?.ingredients ?? []).map((i) => i.name), group: "vegetables" });
+      favorites.set(curry.key, id);
+    }
     // Many dishes this week: every recipe that is not hidden on every day from today on, up to eight a day.
     if (params.get("many") && !empty.has("planner")) {
       const ids = collection.filter((c) => !c.hidden).map((c) => c.kitchenowl_id).slice(0, 8);
@@ -337,6 +360,8 @@ export function createMock(params = new URLSearchParams(location.search), seed =
   const createdBy = new Map();
   let dropFirstPhoto = params.get("expired") === "1";
   const touched = new Set();
+  // Commands whose next call writes and then fails (window.mock.partialNext).
+  const partial = new Set();
   // ?err=update:invalid_recipe:steps:1 -> the next call of the command fails with this code
   const scripted = new Map();
   for (const part of (params.get("err") ?? "").split(",").filter(Boolean)) {
@@ -656,7 +681,8 @@ export function createMock(params = new URLSearchParams(location.search), seed =
     },
     "eatfresh/favorites": () => ({ favorites: [...favorites].map(([key, kitchenowl_id]) => ({ key, kitchenowl_id })) }),
     "eatfresh/collection": ({ include_hidden }) => {
-      if (fail.has("collection")) throw wsError("kitchenowl_auth", "Mock: 401");
+      if (fail.has("collection_auth")) throw wsError("kitchenowl_auth", "Mock: 401");
+      if (fail.has("collection")) throw wsError("unknown_error", "Mock: collection failed");
       if (failOnce.delete("collection")) throw wsError("kitchenowl_error", "Mock: collection failed");
       const list = collection.filter((r) => include_hidden || !r.hidden);
       // 1.0.0 (S3): names of the ingredients, the main group and the picture fields.
@@ -742,6 +768,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       if (!Object.keys(clean).length) return { ...editAnswer(r), undo_token: null, missing: [], photo_missing: false };
       const before = snapshot(r);
       const photoMissing = writeForm(r, clean);
+      if (partial.delete("eatfresh/collection/update")) throw wsError("kitchenowl_error", "Mock: the store broke off after writing");
       const token = hex(32);
       undos.set(token, { id: r.kitchenowl_id, before, revision: revisionOf(r) });
       return { ...editAnswer(r), undo_token: token, missing: [], photo_missing: photoMissing };
@@ -1037,6 +1064,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       holds.delete(type);
     },
     failNext: (type, code = "kitchenowl_error", placeholders = null) => failing.set(type, { code, placeholders }),
+    partialNext: (type) => partial.add(type),
     touch,
   };
   for (const type of (params.get("hold") ?? "").split(",").filter(Boolean)) hold(type, 1);
@@ -1054,7 +1082,9 @@ export function createMock(params = new URLSearchParams(location.search), seed =
     language: lang,
     locale: { language: lang },
     themes: { darkMode: dark },
-    ...(v100 ? { config: { time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone }, dockedSidebar: params.get("sidebar") === "hidden" ? "always_hidden" : "docked" } : {}),
+    ...(v100
+      ? { config: { time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone }, dockedSidebar: params.get("sidebar") === "hidden" ? "always_hidden" : "docked", user: { id: params.get("user") ?? "mock-user", name: "Test" } }
+      : {}),
     async callWS(msg) {
       window.mockCalls.push(msg);
       const held = holds.get(msg.type);

@@ -342,6 +342,7 @@ const de = {
   photo_slow: "Das Foto kam nicht ganz an. Versuch es noch einmal.",
   photo_failed: "Das Foto ließ sich nicht hochladen. Versuch es noch einmal.",
   photo_expired: "Das Foto lag zu lange bereit. Wähle es noch einmal.",
+  photo_auth: "Deine Anmeldung bei Home Assistant ist abgelaufen. Lade die Seite neu und melde dich wieder an.",
   e_title_empty: "Das Rezept braucht einen Titel.",
   e_title_long: "Der Titel hat höchstens {max} Zeichen.",
   e_intro_long: "Der Kurztext hat höchstens {max} Zeichen.",
@@ -365,7 +366,6 @@ const de = {
   undo_changed: "Das Rezept wurde inzwischen woanders geändert. Rückgängig geht nicht mehr.",
   new_saved: "Im Kochbuch gespeichert",
   new_saved_no_photo: "Im Kochbuch gespeichert. Nur das Foto ließ sich nicht speichern.",
-  new_saved_known: "Das Rezept war schon gespeichert. Sieh nach, ob alles drinsteht.",
   changed_ask: "Das Rezept wurde inzwischen woanders geändert, deine Eingaben stehen noch hier.",
   changed_save: "Trotzdem speichern",
   changed_reload: "Neu laden",
@@ -374,6 +374,13 @@ const de = {
   leave_sub: "Was du eingetippt hast, geht dabei verloren.",
   leave_stay: "Weiter bearbeiten",
   leave_go: "Verwerfen",
+  draft_ask: "Du hast hier zuletzt etwas eingetippt, das noch nicht gespeichert ist.",
+  draft_photo: "Das Foto musst du danach neu wählen.",
+  draft_photo_again: "Wähle das Foto neu, es war nicht mehr da.",
+  draft_restore: "Wiederherstellen",
+  draft_discard: "Verwerfen",
+  draft_restored: "Deine Eingaben sind wieder da.",
+  new_known_edit: "Das Rezept war schon angelegt. Deine letzten Änderungen sind noch nicht gespeichert.",
 } as const;
 
 export type TextKey = keyof typeof de;
@@ -712,6 +719,7 @@ const en: Record<TextKey, string> = {
   photo_slow: "The photo did not arrive completely. Try again.",
   photo_failed: "The photo could not be uploaded. Try again.",
   photo_expired: "The photo waited too long. Choose it again.",
+  photo_auth: "Your sign-in to Home Assistant has expired. Reload the page and sign in again.",
   e_title_empty: "The recipe needs a title.",
   e_title_long: "The title has at most {max} characters.",
   e_intro_long: "The short text has at most {max} characters.",
@@ -735,7 +743,6 @@ const en: Record<TextKey, string> = {
   undo_changed: "The recipe was changed elsewhere in the meantime. Undo is no longer possible.",
   new_saved: "Saved in the cookbook",
   new_saved_no_photo: "Saved in the cookbook. Only the photo could not be saved.",
-  new_saved_known: "The recipe was saved already. Check whether everything is in it.",
   changed_ask: "The recipe was changed elsewhere in the meantime, your input is still here.",
   changed_save: "Save anyway",
   changed_reload: "Reload",
@@ -744,6 +751,13 @@ const en: Record<TextKey, string> = {
   leave_sub: "What you typed will be lost.",
   leave_stay: "Keep editing",
   leave_go: "Discard",
+  draft_ask: "You typed something here last time that is not saved yet.",
+  draft_photo: "You will have to choose the photo again.",
+  draft_photo_again: "Choose the photo again, it was not kept.",
+  draft_restore: "Restore",
+  draft_discard: "Discard",
+  draft_restored: "Your input is back.",
+  new_known_edit: "The recipe had been created already. Your last changes are not saved yet.",
 };
 
 const TEXTS: Record<Lang, Record<TextKey, string>> = { de, en };

@@ -226,6 +226,12 @@ def mock_client() -> MagicMock:
         ]
     )
     client.get_recipe = AsyncMock(return_value={"id": 11, "name": "Soup"})
+
+    async def get_recipe_checked(recipe_id: int) -> tuple[dict, bool]:
+        # Follows whatever a test sets as get_recipe; a fake read is fresh.
+        return await client.get_recipe(recipe_id), True
+
+    client.get_recipe_checked = get_recipe_checked
     client.find_by_source = AsyncMock(return_value=None)
     client.create_recipe = AsyncMock(return_value=42)
     client.add_recipe_to_shoppinglist = AsyncMock(return_value=3)

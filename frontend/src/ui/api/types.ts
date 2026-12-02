@@ -7,6 +7,8 @@ export interface Hass {
   config?: { time_zone?: string };
   /** "docked", "auto" or "always_hidden". */
   dockedSidebar?: string;
+  /** The signed-in user; its id names the unsaved input of a form in the browser. */
+  user?: { id?: string };
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
   /** A call to the HTTP API of Home Assistant as the signed-in user; `init.headers` is a plain object. */
   fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;

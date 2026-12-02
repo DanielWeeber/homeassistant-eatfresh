@@ -29,9 +29,10 @@ const memo = { q: "", tab: "entdecken", tag: "", shelf: "" };
 let lastWeb: { q: string; res: WsSearch } | null = null;
 
 /**
- * One photo per category: none that the row of ideas shows already, none for two categories. As many categories
- * get one as the recipes allow (a category gives up its first choice when that lets another one have a photo at
- * all); a category that is left over goes without.
+ * One photo per category, in this order of preference: a photo no one else shows (as many categories get one as
+ * the recipes allow; a category gives up its first choice when that lets another one have a photo at all), then a
+ * photo another tile shows, then a photo from the row of ideas. Only a category whose recipes have no photo at
+ * all goes without (and shows its letter).
  */
 function facesFor(cats: Array<{ tag: string; list: CookRecipe[] }>, shown: Set<string>): Map<string, Photo | null> {
   const key = (r: CookRecipe): string => r.photo?.small ?? "";
@@ -54,6 +55,11 @@ function facesFor(cats: Array<{ tag: string; list: CookRecipe[] }>, shown: Set<s
   cats.forEach((_, i) => place(i, new Set()));
   const faces = new Map<string, Photo | null>(cats.map((c) => [c.tag, null]));
   for (const { cat, recipe } of owner.values()) faces.set(cats[cat].tag, recipe.photo);
+  cats.forEach((c, i) => {
+    if (faces.get(c.tag)) return;
+    const fallback = options[i][0] ?? c.list.find((r) => r.photo);
+    if (fallback?.photo) faces.set(c.tag, fallback.photo);
+  });
   return faces;
 }
 

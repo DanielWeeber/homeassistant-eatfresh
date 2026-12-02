@@ -78,6 +78,10 @@ export class ViewRecipe extends LitElement {
       .over button[aria-pressed="true"] {
         color: var(--ef-red);
       }
+      /* no photo under them: the card-coloured plate would vanish on the letter, the controls' ink frame carries them */
+      .hero.nophoto .over button {
+        border: 2px solid var(--ef-ink);
+      }
       /* the day the dish is planned for, as the tab of this card */
       .ptab {
         position: absolute;
@@ -523,7 +527,7 @@ export class ViewRecipe extends LitElement {
     return html`<div class="recipe ${layout} ${when ? "tabbed" : ""}">
       <article class="sheet ${isToday ? "now" : ""}">
         ${layout === "phone" ? nothing : tab}
-        <div class="hero">
+        <div class="hero ${r.photo ? "" : "nophoto"}">
           <efa-photo .photo=${r.photo} ratio=${ratio} sizes=${layout === "desk" ? "50vw" : "100vw"} eager label=${r.title}></efa-photo>
           <div class="over">
             ${this.back()}

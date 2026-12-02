@@ -110,9 +110,10 @@ export class EfaRecipeCard extends LitElement {
         line-height: 1.35;
         color: var(--ef-ink-2);
       }
+      /* One line at every width: the time keeps its room, the source shortens by whole words or drops. */
       .line {
         display: flex;
-        flex-wrap: wrap;
+        align-items: baseline;
         gap: 0 8px;
         margin-top: auto;
         padding-top: 8px;
@@ -121,8 +122,14 @@ export class EfaRecipeCard extends LitElement {
         color: var(--ef-ink-2);
       }
       .line b {
+        flex: none;
+        white-space: nowrap;
         font-weight: 600;
         color: var(--ef-ink);
+      }
+      .line .where {
+        flex: 1;
+        min-width: 0;
       }
     `,
   ];
@@ -148,7 +155,7 @@ export class EfaRecipeCard extends LitElement {
       <a class="text" href=${href}>
         <h3 class="t3"><efa-clamp .lines=${2} .text=${title}></efa-clamp></h3>
         ${this.sub && sub ? html`<p class="subline"><efa-clamp .lines=${1} .text=${sub}></efa-clamp></p>` : nothing}
-        <p class="line">${time ? html`<b>${time}</b>` : nothing}<span>${where}</span></p>
+        <p class="line">${time ? html`<b>${time}</b>` : nothing}<efa-clamp class="where" drop .lines=${1} .text=${where}></efa-clamp></p>
       </a>
     </article>`;
   }

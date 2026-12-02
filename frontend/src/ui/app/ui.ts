@@ -139,8 +139,9 @@ class Ui {
     this.emit();
   }
   /** A line that tells what went wrong; with `again` it offers the one step that helps. */
-  fail(text: string, again?: { label: string; run: () => void | Promise<unknown> }): void {
-    this.show({ text, alert: true, action: again }, ACTION_MS);
+  /** Returns the number of the toast. */
+  fail(text: string, again?: { label: string; run: () => void | Promise<unknown> }): number {
+    return this.show({ text, alert: true, action: again }, ACTION_MS);
   }
   hush(): void {
     window.clearTimeout(this.timer);

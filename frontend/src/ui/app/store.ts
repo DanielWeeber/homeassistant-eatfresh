@@ -258,6 +258,34 @@ const toCook = (r: WsCollectionRecipe): CookRecipe => ({
 });
 
 /** A hit of the recipe sites as a card shows it. */
+/**
+ * A comparable form of the address of a recipe page (as the core compares them, in short): scheme, "www.", case of
+ * the host, a slash at the end, the fragment and tracking parameters do not matter.
+ */
+export function sameSource(url: string): string {
+  const text = url.trim();
+  if (!text) return "";
+  try {
+    const u = new URL(text.includes("//") ? text : `https://${text}`);
+    const host = u.hostname.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
+    const path = u.pathname.replace(/\/+$/, "");
+    const query = [...u.searchParams.entries()]
+      .filter(([k]) => !/^(utm_.*|fbclid|gclid|ref|share)$/i.test(k))
+      .map(([k, v]) => `${k}=${v}`)
+      .sort()
+      .join("&");
+    let decoded = path;
+    try {
+      decoded = decodeURIComponent(path);
+    } catch {
+      /* keep it as it is */
+    }
+    return `${host}${u.port ? `:${u.port}` : ""}${decoded}${query ? `?${query}` : ""}`;
+  } catch {
+    return "";
+  }
+}
+
 export const hitIdea = (h: WsSearchHit): Idea => ({ ref: hit(h.key), title: h.title ?? "", photo: photoOf(h), minutes: h.total_time ?? null, sourceId: h.source ?? "", url: h.url ?? "", servings: null });
 
 const toIngredient = (i: WsIngredient, gone: Set<string>): Ingredient => {
@@ -363,6 +391,8 @@ export class Store {
   private tagsStock = stock<WsTags>({ categories: [], tags: [] });
   /** Hits the search marked as kept, for as long as the store does not know their number. */
   private hitSaved = new Map<string, boolean>();
+  /** Address of the recipe page of each hit the search showed. */
+  private hitUrls = new Map<string, string>();
   /** Hearts tapped whose call is on its way, with the number of the tap that set them. */
   private hearts = new Map<string, { saved: boolean; tap: number }>();
   private taps = 0;
@@ -1011,9 +1041,26 @@ export class Store {
     return { id: res.kitchenowl_id, created: !!res.created, tags: Array.isArray(res.tags) ? res.tags : [] };
   }
 
+  /**
+   * Number in the cookbook of a hit that is kept, found without asking the core: the page of the hit says it, or a
+   * recipe of the cookbook has the same address. Null when nothing here tells.
+   */
+  private keptIdOf(key: string): number | null {
+    const shown = this.slots.get(refKey(hit(key)))?.recipe;
+    if (shown?.id != null) return shown.id;
+    const url = shown?.url || this.hitUrls.get(key) || this.ideasStock.data.list.find((i) => i.ref.kind === "hit" && i.ref.key === key)?.url || "";
+    const wanted = sameSource(url);
+    if (!wanted) return null;
+    const found = this.cookbook.data.find((r) => sameSource(r.source ?? "") === wanted);
+    return found ? found.id : null;
+  }
+
   /** What the search said about its hits: which of them are kept already. */
   noteHits(hits: WsSearchHit[]): void {
-    for (const h of hits) if (!this.kept.has(h.key)) this.hitSaved.set(h.key, !!h.favorite);
+    for (const h of hits) {
+      if (!this.kept.has(h.key)) this.hitSaved.set(h.key, !!h.favorite);
+      if (h.url) this.hitUrls.set(h.key, h.url);
+    }
   }
   private adopt(ref: RecipeRef & { kind: "hit" }, id: number): void {
     this.kept.set(ref.key, id);
@@ -1045,12 +1092,25 @@ export class Store {
         const ref = this.resolve(given);
         let now = ref;
         let tags: string[] | undefined;
-        if (ref.kind === "hit") {
-          // A hit the search marked as kept is taken out by its number, which only keeping it again tells.
+        if (ref.kind === "hit" && saved) {
           const kept = await this.keep(ref);
           now = own(kept.id);
           tags = kept.tags;
-          if (!saved) await this.api.hide(kept.id);
+        } else if (ref.kind === "hit") {
+          // The heart goes: never by keeping the hit first (that may read the recipe site and write the recipe). Its
+          // number is looked up in what is here; without one only the heart goes.
+          const id = this.keptIdOf(ref.key);
+          if (id === null) {
+            await this.api.unfavorite(ref.key);
+            this.hitSaved.set(ref.key, false);
+            const slot = this.slots.get(refKey(ref));
+            if (slot?.recipe?.saved) slot.recipe = { ...slot.recipe, saved: false };
+          } else {
+            await this.api.hide(id);
+            this.adopt(ref, id);
+            this.hitSaved.delete(ref.key);
+            now = own(id);
+          }
         } else if (saved) await this.api.unhide(ref.id);
         else await this.api.hide(ref.id);
         settled();

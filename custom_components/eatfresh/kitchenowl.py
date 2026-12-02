@@ -1078,14 +1078,24 @@ class KitchenOwlClient:
 
     async def get_recipe(self, recipe_id: int) -> dict:
         """Return one full recipe (``GET /api/recipe/<id>``)."""
+        data, _fresh = await self.get_recipe_checked(recipe_id)
+        return data
+
+    async def get_recipe_checked(self, recipe_id: int) -> tuple[dict, bool]:
+        """Return one full recipe and whether the answer is fresh.
+
+        A read that was under way while EatFresh wrote the recipe may show it
+        as it was before the write: it comes back with ``fresh`` False. The
+        caller still gets it, but neither ``on_recipe`` nor the caller may
+        learn from it.
+        """
         path = f"/api/recipe/{int(recipe_id)}"
         writes = self._writes
         data = self._expect(await self._request("GET", path), dict, path)
-        # A read that was under way while the recipe was written may show it
-        # as it was before: the caller gets it, but it is not learned.
-        if self._written.get(int(recipe_id), 0) <= writes:
+        fresh = self._written.get(int(recipe_id), 0) <= writes
+        if fresh:
             self._notify(self.on_recipe, data)
-        return data
+        return data, fresh
 
     async def list_tags(self, household_id: int) -> list[str]:
         """Return the names of all tags of a household (``GET .../tag``)."""

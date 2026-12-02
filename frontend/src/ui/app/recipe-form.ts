@@ -113,37 +113,48 @@ export function clean(draft: Draft): Clean {
   };
 }
 
-/** The limits of the core, checked on the draft. Empty when everything fits. */
-export function check(draft: Draft): Faults {
+/**
+ * The limits of the core, checked on the draft. Empty when everything fits. With `only` the limits hold only for
+ * the fields named there (the ones a change sends: the core checks no other); the title is needed always.
+ */
+export function check(draft: Draft, only?: ReadonlySet<FieldName>): Faults {
   const faults: Faults = new Map();
   const { fields, rowKeys, stepKeys } = clean(draft);
+  const sent = (name: FieldName): boolean => !only || only.has(name);
   if (!fields.title) faults.set("title", { text: "e_title_empty" });
-  else if (signs(fields.title) > LIMITS.title) faults.set("title", { text: "e_title_long", vars: { max: LIMITS.title } });
-  if (signs(fields.intro ?? "") > LIMITS.intro) faults.set("intro", { text: "e_intro_long", vars: { max: LIMITS.intro } });
+  else if (sent("title") && signs(fields.title) > LIMITS.title) faults.set("title", { text: "e_title_long", vars: { max: LIMITS.title } });
+  if (sent("intro") && signs(fields.intro ?? "") > LIMITS.intro) faults.set("intro", { text: "e_intro_long", vars: { max: LIMITS.intro } });
   const time = whole(draft.time);
-  if (time !== null && !(time >= 0 && time <= LIMITS.time)) faults.set("time", { text: "e_time", vars: { max: LIMITS.time } });
+  if (sent("time") && time !== null && !(time >= 0 && time <= LIMITS.time)) faults.set("time", { text: "e_time", vars: { max: LIMITS.time } });
   const servings = whole(draft.servings);
-  if (servings !== null && !(servings >= 1 && servings <= LIMITS.servings)) faults.set("servings", { text: "e_servings", vars: { max: LIMITS.servings } });
-  if (fields.ingredients.length > LIMITS.ingredients) faults.set("ingredients", { text: "e_ing_many", vars: { max: LIMITS.ingredients } });
-  const seen = new Set<string>();
-  fields.ingredients.forEach((row, i) => {
-    const key = rowKeys[i];
-    if (signs(row.amount_text) > LIMITS.amount) faults.set(`amount-${key}`, { text: "e_ing_amount_long", vars: { max: LIMITS.amount } });
-    if (!row.name) faults.set(`name-${key}`, { text: "e_ing_name" });
-    else if (signs(row.name) > LIMITS.name) faults.set(`name-${key}`, { text: "e_ing_name_long", vars: { max: LIMITS.name } });
-    else if (seen.has(nameKey(row.name))) faults.set(`name-${key}`, { text: "e_ing_dup" });
-    seen.add(nameKey(row.name));
-  });
-  if (fields.steps.length > LIMITS.steps) faults.set("steps", { text: "e_steps_many", vars: { max: LIMITS.steps } });
-  fields.steps.forEach((text, i) => {
-    if (signs(text) > LIMITS.step) faults.set(`step-${stepKeys[i]}`, { text: "e_step_long", vars: { max: LIMITS.step } });
-  });
-  if (fields.tags.length > LIMITS.tags) faults.set("tags", { text: "tags_too_many", vars: { max: LIMITS.tags } });
-  else if (fields.tags.some((tag) => signs(tag) > LIMITS.tag)) faults.set("tags", { text: "tags_too_long", vars: { max: LIMITS.tag } });
+  if (sent("servings") && servings !== null && !(servings >= 1 && servings <= LIMITS.servings)) faults.set("servings", { text: "e_servings", vars: { max: LIMITS.servings } });
+  if (sent("ingredients")) {
+    if (fields.ingredients.length > LIMITS.ingredients) faults.set("ingredients", { text: "e_ing_many", vars: { max: LIMITS.ingredients } });
+    const seen = new Set<string>();
+    fields.ingredients.forEach((row, i) => {
+      const key = rowKeys[i];
+      if (signs(row.amount_text) > LIMITS.amount) faults.set(`amount-${key}`, { text: "e_ing_amount_long", vars: { max: LIMITS.amount } });
+      if (!row.name) faults.set(`name-${key}`, { text: "e_ing_name" });
+      else if (signs(row.name) > LIMITS.name) faults.set(`name-${key}`, { text: "e_ing_name_long", vars: { max: LIMITS.name } });
+      else if (seen.has(nameKey(row.name))) faults.set(`name-${key}`, { text: "e_ing_dup" });
+      seen.add(nameKey(row.name));
+    });
+  }
+  if (sent("steps")) {
+    if (fields.steps.length > LIMITS.steps) faults.set("steps", { text: "e_steps_many", vars: { max: LIMITS.steps } });
+    fields.steps.forEach((text, i) => {
+      if (signs(text) > LIMITS.step) faults.set(`step-${stepKeys[i]}`, { text: "e_step_long", vars: { max: LIMITS.step } });
+    });
+  }
+  if (sent("tags")) {
+    if (fields.tags.length > LIMITS.tags) faults.set("tags", { text: "tags_too_many", vars: { max: LIMITS.tags } });
+    else if (fields.tags.some((tag) => signs(tag) > LIMITS.tag)) faults.set("tags", { text: "tags_too_long", vars: { max: LIMITS.tag } });
+  }
   return faults;
 }
 
-const FIELD_NAMES = ["title", "intro", "steps", "servings", "time", "ingredients", "tags"] as const;
+export const FIELD_NAMES = ["title", "intro", "steps", "servings", "time", "ingredients", "tags"] as const;
+export type FieldName = (typeof FIELD_NAMES)[number];
 
 /** The fields that differ from what was loaded. Only these go to the core: what is not sent is not touched. */
 export function changed(before: Fields, now: Fields): Omit<WsRecipeFields, "photo"> {

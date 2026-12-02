@@ -29,7 +29,7 @@ function call<T>(type: string, data: Record<string, unknown> = {}): Promise<T> {
 /** Where the core takes a photo (see photo_view.py). */
 const PHOTO_PATH = "/api/eatfresh/photo";
 /** What the status of the photo call says when its answer carries no code. */
-const PHOTO_STATUS: Record<number, string> = { 401: "photo_failed", 408: "photo_timeout", 413: "photo_too_large", 415: "invalid_format", 422: "photo_unreadable", 503: "not_loaded" };
+const PHOTO_STATUS: Record<number, string> = { 401: "photo_auth", 408: "photo_timeout", 413: "photo_too_large", 415: "invalid_format", 422: "photo_unreadable", 503: "not_loaded" };
 
 /** The core of EatFresh in Home Assistant. Every method is one command (see websocket_api.py). */
 export class HassApi implements Api {

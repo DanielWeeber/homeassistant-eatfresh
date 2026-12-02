@@ -4,8 +4,10 @@ import { repeat } from "lit/directives/repeat.js";
 import { failText, type Failure } from "../api/errors";
 import type { WsPhotoChange, WsRecipeFields, WsRecipeForm } from "../api/types";
 import { tell } from "../app/actions";
+import { draftKey, draftOfStored, dropDraft, handDraft, readDraft, storedOf, takeHandedDraft, writeDraft, type StoredDraft } from "../app/form-draft";
 import { shrinkPhoto } from "../app/photo";
 import {
+  FIELD_NAMES,
   LIMITS,
   changed,
   check,
@@ -21,6 +23,7 @@ import {
   type Clean,
   type Draft,
   type Fault,
+  type FieldName,
   type Faults,
   type Fields,
   type IngredientRow,
@@ -49,7 +52,11 @@ const PHOTO_SENTENCES: Record<string, TextKey> = {
   photo_too_large: "photo_big",
   photo_timeout: "photo_slow",
   upload_expired: "photo_expired",
+  photo_auth: "photo_auth",
 };
+
+/** Unsaved input is kept in the browser this long after the last change (and at once when the page goes). */
+const KEEP_MS = 400;
 
 const same = (a: string, b: string): boolean => a.toLocaleLowerCase() === b.toLocaleLowerCase();
 
@@ -80,6 +87,10 @@ export class ViewEdit extends LitElement {
   @state() private said = "";
   /** Height the keyboard of a phone takes from the lower edge. */
   @state() private keyboard = 0;
+  /** Input of an earlier visit that was not saved: the bar offers to bring it back. */
+  @state() private offer: StoredDraft | null = null;
+  /** The input brought back had a photo that was not kept: it has to be chosen again. */
+  @state() private photoAgain = false;
   @query("input[type=file]") private file!: HTMLInputElement;
 
   /** The fields as they were loaded; only what differs from them is sent. */
@@ -91,6 +102,8 @@ export class ViewEdit extends LitElement {
   private request = requestId();
   /** What the first try of a new recipe sent, to tell a later answer "known already" apart. */
   private firstSent: string | null = null;
+  /** The photo file that first try sent (null: none). */
+  private firstBlob: Blob | null = null;
   /** The page may go without a question (saved, or the user said so). */
   private free = false;
   private photoSeq = 0;
@@ -99,6 +112,11 @@ export class ViewEdit extends LitElement {
   private width = "";
   /** The first fault is shown and read out after the next render in which the form takes focus again. */
   private faultDue = false;
+  /** Where the unsaved input of this form is kept in the browser (null: not kept). */
+  private key: string | null = null;
+  private keepTimer = 0;
+  /** The toast this form showed last for a failed save. */
+  private failToast = 0;
 
   constructor() {
     super();
@@ -160,8 +178,9 @@ export class ViewEdit extends LitElement {
         max-width: 46ch;
         margin-top: 6px;
       }
+      /* a number field is narrow, and grows with what was typed up to the column, so a wrong entry stays readable */
       .input.num {
-        width: 112px;
+        width: min(100%, max(112px, calc(var(--chars, 0) * 1.15ch + 44px)));
       }
       .input.num input {
         font-variant-numeric: tabular-nums;
@@ -317,12 +336,13 @@ export class ViewEdit extends LitElement {
       .ing-row.gone {
         padding-bottom: 8px;
       }
+      /* a plain sentence: the dashed frame belongs to the missing rows below, not to the words about them */
       .gone-note {
+        max-width: 46ch;
         margin-top: 22px;
-        padding: 12px 14px;
-        border: 2px dashed var(--ef-ink-2);
         font-size: 16px;
         line-height: 1.4;
+        color: var(--ef-ink-2);
       }
       .gone-note + .cols {
         margin-top: 16px;
@@ -413,6 +433,10 @@ export class ViewEdit extends LitElement {
       }
       .ask p:focus-visible {
         outline: none;
+      }
+      /* the second sentence of the offer adds a detail: regular weight */
+      .ask .aside {
+        font-weight: 400;
       }
       .ask div {
         display: flex;
@@ -603,10 +627,16 @@ export class ViewEdit extends LitElement {
     window.addEventListener("beforeunload", this.onUnload);
     window.visualViewport?.addEventListener("resize", this.onViewport);
     window.visualViewport?.addEventListener("scroll", this.onViewport);
+    window.addEventListener("pagehide", this.keepNow);
+    document.addEventListener("visibilitychange", this.onHidden);
     void this.start();
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    // Another panel, another language: what was typed is kept for the next visit.
+    this.keepNow();
+    window.removeEventListener("pagehide", this.keepNow);
+    document.removeEventListener("visibilitychange", this.onHidden);
     router.hold(null);
     window.removeEventListener("beforeunload", this.onUnload);
     window.visualViewport?.removeEventListener("resize", this.onViewport);
@@ -629,6 +659,7 @@ export class ViewEdit extends LitElement {
       for (const area of this.renderRoot.querySelectorAll("textarea")) this.fit(area);
     }
     if (changedProps.has("keyboard") && this.keyboard > 0) this.keepInSight();
+    if (changedProps.has("draft") || changedProps.has("photo")) this.keepSoon();
     if (this.faultDue && !this.saving) {
       this.faultDue = false;
       this.showFault();
@@ -638,10 +669,14 @@ export class ViewEdit extends LitElement {
   // ------------------------------------------------------------------ loading
 
   private async start(): Promise<void> {
+    this.key = draftKey(shell.hass?.user?.id, this.recipe);
     if (this.recipe === null) {
       this.draft = emptyDraft();
       this.loaded = clean(this.draft).fields;
+      this.offer = null;
+      this.photoAgain = false;
       this.load = "ready";
+      this.findDraft();
       return;
     }
     this.load = "loading";
@@ -666,9 +701,98 @@ export class ViewEdit extends LitElement {
     this.faults = new Map();
     this.ownTags = [];
     this.conflict = false;
+    this.offer = null;
+    this.photoAgain = false;
     this.said = "";
     this.refit = true;
     this.load = "ready";
+    this.findDraft();
+  }
+
+  // ------------------------------------------------------------------ unsaved input of an earlier visit
+
+  /** Input handed over by the form of a new recipe goes in at once; input kept in the browser is offered. */
+  private findDraft(): void {
+    const handed = takeHandedDraft(this.recipe);
+    if (handed) {
+      this.apply(handed, false);
+      ui.say(t("new_known_edit"));
+      return;
+    }
+    const kept = readDraft(this.key);
+    if (!kept) return;
+    const base = this.recipe !== null && kept.base ? kept.base : this.loaded;
+    if (!kept.photoNew && !kept.photoGone && JSON.stringify(clean(draftOfStored(kept)).fields) === JSON.stringify(base)) {
+      dropDraft(this.key);
+      return;
+    }
+    this.offer = kept;
+    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>(".ask p")?.focus({ preventScroll: true }));
+  }
+
+  /**
+   * Puts kept input into the form. With `own` the input keeps the revision and the fields it was made on, so that
+   * a change made elsewhere since then is asked about when saving (recipe_changed) and never overwritten quietly.
+   */
+  private apply(kept: StoredDraft, own: boolean): void {
+    this.draft = draftOfStored(kept);
+    if (this.recipe !== null && own) {
+      if (kept.revision) this.revision = kept.revision;
+      if (kept.base) this.loaded = kept.base;
+    }
+    if (kept.photoGone && this.recipe !== null && this.photo.kind !== "none") {
+      this.dropPhoto();
+      this.photo = { kind: "none" };
+    }
+    this.photoAgain = kept.photoNew;
+    this.faults = new Map();
+    this.offer = null;
+    this.refit = true;
+  }
+
+  private restore(): void {
+    if (!this.offer) return;
+    this.apply(this.offer, true);
+    this.said = t("draft_restored");
+    this.focusField("f-title");
+  }
+
+  private discardKept(): void {
+    this.offer = null;
+    dropDraft(this.key);
+    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>("h1")?.focus());
+  }
+
+  /** Keeps what was typed in the browser a moment after the last change. */
+  private keepSoon(): void {
+    window.clearTimeout(this.keepTimer);
+    this.keepTimer = window.setTimeout(this.keepNow, KEEP_MS);
+  }
+
+  /** Keeps what was typed now; input that equals what was loaded is not kept. */
+  private keepNow = (): void => {
+    window.clearTimeout(this.keepTimer);
+    // An offer not answered yet keeps the input it offers; a form that is done keeps nothing.
+    if (!this.key || this.load !== "ready" || this.offer || this.free) return;
+    if (!this.dirty) {
+      dropDraft(this.key);
+      return;
+    }
+    const photoGone = this.photo.kind === "none" && !!this.stored && this.recipe !== null;
+    const own = this.recipe !== null;
+    writeDraft(this.key, storedOf(this.draft, this.photo.kind === "new" || this.photoAgain, photoGone, own ? this.revision : undefined, own ? this.loaded : undefined));
+  };
+
+  private onHidden = (): void => {
+    if (document.visibilityState === "hidden") this.keepNow();
+  };
+
+  /** The form is done (saved or discarded): nothing is kept, and its failed-save toast goes. */
+  private forget(): void {
+    window.clearTimeout(this.keepTimer);
+    dropDraft(this.key);
+    if (this.failToast && ui.toast?.id === this.failToast) ui.hush();
+    this.failToast = 0;
   }
 
   // ------------------------------------------------------------------ leaving
@@ -688,10 +812,13 @@ export class ViewEdit extends LitElement {
 
   private guard: Guard = (leave) => {
     if (this.free || !this.dirty) return true;
+    // What is on its way cannot be called back: the page stays until the answer.
+    if (this.saving) return false;
     ui.openSheet({
       kind: "leave",
       leave: () => {
         this.free = true;
+        this.forget();
         router.hold(null);
         ui.closeSheet();
         leave();
@@ -959,6 +1086,7 @@ export class ViewEdit extends LitElement {
     }
     this.dropPhoto();
     this.photo = { kind: "new", url: URL.createObjectURL(blob), blob, token: res.value.photo_token, at: Date.now() };
+    this.photoAgain = false;
     this.focusField("photo-change");
   }
 
@@ -1004,10 +1132,30 @@ export class ViewEdit extends LitElement {
     first.focus({ preventScroll: true });
   }
 
+  /** The fields a change of the recipe sends: what differs from what was loaded. */
+  private changesOf(now: Clean): WsRecipeFields {
+    const changes: WsRecipeFields = changed(this.loaded, now.fields);
+    // An ingredient that is gone from the recipe and still stands in the list goes back into it.
+    if (!changes.ingredients && this.draft.rows.some((r) => r.missing && oneLine(r.name))) changes.ingredients = now.fields.ingredients;
+    return changes;
+  }
+
+  /** The limits hold for what is sent: a new recipe sends every field, a change only the changed ones. */
+  private checkDraft(): Faults {
+    if (this.recipe === null) return check(this.draft);
+    const sent = Object.keys(this.changesOf(clean(this.draft))) as FieldName[];
+    return check(this.draft, new Set(sent.filter((n) => (FIELD_NAMES as readonly string[]).includes(n))));
+  }
+
+  /** The form is still the one on screen and not done: a late "Nochmal" of a discarded form writes nothing. */
+  private get live(): boolean {
+    return this.isConnected && !this.free;
+  }
+
   private async save(): Promise<void> {
-    if (this.saving || this.photoBusy || this.load !== "ready") return;
+    if (!this.live || this.saving || this.photoBusy || this.load !== "ready" || this.offer) return;
     // A photo that did not get through was told when it happened; it does not stand in the way of saving.
-    this.faults = check(this.draft);
+    this.faults = this.checkDraft();
     if (this.faults.size) {
       this.toFault();
       return;
@@ -1019,6 +1167,7 @@ export class ViewEdit extends LitElement {
         this.toFault();
         return;
       }
+      if (!this.live) return;
       if (this.recipe === null) await this.create(clean(this.draft));
       else await this.change(this.recipe, clean(this.draft));
     } finally {
@@ -1036,23 +1185,26 @@ export class ViewEdit extends LitElement {
   }
 
   private async change(id: number, now: Clean, retried = false): Promise<void> {
-    const changes: WsRecipeFields = changed(this.loaded, now.fields);
-    // An ingredient that is gone from the recipe and still stands in the list goes back into it.
-    if (!changes.ingredients && this.draft.rows.some((r) => r.missing && oneLine(r.name))) changes.ingredients = now.fields.ingredients;
+    const changes = this.changesOf(now);
     const photo = this.photoChange();
     if (photo) changes.photo = photo;
     // Nothing differs from what is stored: there is nothing to write.
     if (!Object.keys(changes).length) {
       this.free = true;
+      this.forget();
       router.hold(null);
       router.close(this.home);
       return;
     }
     const res = await store.updateRecipe(id, this.revision, changes);
+    // Saved: nothing is kept, also when the panel was left while the answer was on its way.
+    if (res.ok) {
+      this.free = true;
+      this.forget();
+    }
     if (!this.isConnected) return;
     if (res.ok) {
       const { undo_token: token, photo_missing: lost } = res.value;
-      this.free = true;
       router.hold(null);
       ui.say(
         t(lost ? "edit_saved_no_photo" : "edit_saved"),
@@ -1089,27 +1241,70 @@ export class ViewEdit extends LitElement {
       ui.fail(t("recipe_gone"));
       return;
     }
-    // The store may have written a part before it failed: what is stored now is the state the next try starts from.
+    // The store may have written a part before it failed: then what is stored now is the state the next try starts
+    // from. A change made elsewhere in the meantime keeps the old revision, so that saving asks again.
     if (failure.code === "kitchenowl_error") {
       const fresh = await store.recipeForm(id);
-      if (fresh.ok && this.isConnected) this.revision = fresh.value.revision;
+      if (fresh.ok && this.isConnected && this.wrotePart(changes, fresh.value)) this.revision = fresh.value.revision;
     }
-    ui.fail(tell("edit_failed", failure), { label: t("retry"), run: () => this.save() });
+    this.failToast = ui.fail(tell("edit_failed", failure), { label: t("retry"), run: () => this.save() });
+  }
+
+  /**
+   * After a failed write: the recipe as it is stored now differs from what was loaded only in fields that were
+   * sent, and at least one of them holds what was sent. That is a part of this save, not a change from elsewhere.
+   */
+  private wrotePart(changes: WsRecipeFields, form: WsRecipeForm): boolean {
+    const now = clean(draftOf(form)).fields;
+    let moved = false;
+    for (const name of FIELD_NAMES) {
+      const was = JSON.stringify(this.loaded[name]);
+      const is = JSON.stringify(now[name]);
+      if (is === was) continue;
+      if (!(name in changes) || is !== JSON.stringify(changes[name])) return false;
+      moved = true;
+    }
+    return moved;
   }
 
   private async create(now: Clean, retried = false): Promise<void> {
     const fields: WsRecipeFields = filled(now.fields);
     if (this.photo.kind === "new") fields.photo = { token: this.photo.token };
     const sent = JSON.stringify({ ...fields, photo: undefined });
-    this.firstSent ??= sent;
+    // The photo counts as input too: the chosen file, the same through a new upload of it (again()).
+    const blob = this.photo.kind === "new" ? this.photo.blob : null;
+    if (this.firstSent === null) {
+      this.firstSent = sent;
+      this.firstBlob = blob;
+    }
     // The same number for every try of this form: a first try that got through never becomes a second recipe.
     const res = await store.createRecipe(this.request, fields);
+    // Saved: nothing is kept, also when the panel was left while the answer was on its way.
+    if (res.ok) {
+      this.free = true;
+      this.forget();
+    }
+    if (res.ok && !res.value.created && (sent !== this.firstSent || blob !== this.firstBlob)) {
+      // A first try got through with other input: the recipe exists. What was typed since then is not lost; it
+      // opens as unsaved changes of that recipe. A photo chosen since then has to be chosen again (photoNew), one
+      // taken out since then goes out of the recipe (photoGone).
+      const id = res.value.kitchenowl_id;
+      const kept = storedOf(this.draft, blob !== null, blob === null && this.firstBlob !== null);
+      if (!this.isConnected) {
+        // The panel was left meanwhile: the form of that recipe offers the input on the next visit.
+        writeDraft(draftKey(shell.hass?.user?.id, id), kept);
+        return;
+      }
+      router.hold(null);
+      handDraft(id, kept);
+      router.replace({ name: "aendern", id }, true);
+      return;
+    }
     if (!this.isConnected) return;
     if (res.ok) {
-      const { kitchenowl_id: id, created, photo_missing: lost } = res.value;
-      this.free = true;
+      const { kitchenowl_id: id, photo_missing: lost } = res.value;
       router.hold(null);
-      const text = !created && sent !== this.firstSent ? "new_saved_known" : lost ? "new_saved_no_photo" : "new_saved";
+      const text = lost ? "new_saved_no_photo" : "new_saved";
       ui.say(t(text), {
         label: t("undo"),
         // EatFresh never deletes: the recipe is taken out of sight.
@@ -1130,14 +1325,14 @@ export class ViewEdit extends LitElement {
       return;
     }
     if (this.refused(failure, now)) return;
-    ui.fail(tell("edit_failed", failure), { label: t("retry"), run: () => this.save() });
+    this.failToast = ui.fail(tell("edit_failed", failure), { label: t("retry"), run: () => this.save() });
   }
 
   /** "Trotzdem speichern": the state that is stored now is read, then what was typed here is written over it. */
   private async overwrite(): Promise<void> {
-    if (this.saving || this.recipe === null) return;
+    if (!this.live || this.saving || this.photoBusy || this.recipe === null) return;
     const id = this.recipe;
-    const faults = check(this.draft);
+    const faults = this.checkDraft();
     if (faults.size) {
       this.faults = faults;
       this.toFault();
@@ -1146,7 +1341,7 @@ export class ViewEdit extends LitElement {
     this.saving = true;
     try {
       const fresh = await store.recipeForm(id);
-      if (!this.isConnected) return;
+      if (!this.live) return;
       if (!fresh.ok) {
         ui.fail(failText(fresh.failure, "recipe_failed"), { label: t("retry"), run: () => this.overwrite() });
         return;
@@ -1162,6 +1357,8 @@ export class ViewEdit extends LitElement {
   /** "Neu laden": what was typed goes, the form shows the recipe as it is stored now. */
   private reload(): void {
     if (this.saving) return;
+    // What was typed goes: it is not offered again.
+    dropDraft(this.key);
     this.conflict = false;
     this.photoSeq += 1;
     this.photoBusy = false;
@@ -1201,6 +1398,7 @@ export class ViewEdit extends LitElement {
               <span class="words"><b>${t("photo_add")}</b><span class="meta">${t("photo_add_hint")}</span></span>
             </button>`}
         ${this.photoBusy ? html`<p class="meta working" role="status">${t("photo_busy")}</p>` : nothing} ${this.fault("photo")}
+        ${this.photoAgain && p.kind !== "new" && !this.photoBusy ? html`<p class="meta working" id="h-photo-again">${t("draft_photo_again")}</p>` : nothing}
         <input type="file" accept="image/*" hidden @change=${() => this.onFile()} />
       </div>
     </section>`;
@@ -1255,7 +1453,7 @@ export class ViewEdit extends LitElement {
       </div>
       <div class="f">
         <label class="lab" for="f-time">${t("f_time")}</label>
-        <label class="input num ${bad("time") ? "bad" : ""}" for="f-time">
+        <label class="input num ${bad("time") ? "bad" : ""}" for="f-time" style="--chars: ${[...d.time].length}">
           <input
             id="f-time"
             type="text"
@@ -1284,7 +1482,7 @@ export class ViewEdit extends LitElement {
       <h2 class="t2" id="h-ing">${t("ingredients")}</h2>
       <div class="f">
         <label class="lab" for="f-servings">${t("f_servings")}</label>
-        <label class="input num ${bad("servings") ? "bad" : ""}" for="f-servings">
+        <label class="input num ${bad("servings") ? "bad" : ""}" for="f-servings" style="--chars: ${[...d.servings].length}">
           <input
             id="f-servings"
             type="text"
@@ -1463,12 +1661,22 @@ export class ViewEdit extends LitElement {
   }
 
   private bar(): TemplateResult {
+    if (this.offer)
+      return html`<div class="bar safe">
+        <div class="ask">
+          <p role="alert" tabindex="-1">${t("draft_ask")}${this.offer.photoNew ? html` <span class="aside">${t("draft_photo")}</span>` : nothing}</p>
+          <div>
+            <button type="button" class="btn primary" @click=${() => this.restore()}>${t("draft_restore")}</button>
+            <button type="button" class="btn secondary" @click=${() => this.discardKept()}>${t("draft_discard")}</button>
+          </div>
+        </div>
+      </div>`;
     if (this.conflict)
       return html`<div class="bar safe">
         <div class="ask">
           <p role="alert" tabindex="-1">${t("changed_ask")}</p>
           <div>
-            <button type="button" class="btn primary" ?disabled=${this.saving} @click=${() => this.overwrite()}>${this.saving ? t("saving") : t("changed_save")}</button>
+            <button type="button" class="btn primary" ?disabled=${this.saving || this.photoBusy} @click=${() => this.overwrite()}>${this.saving ? t("saving") : t("changed_save")}</button>
             <button type="button" class="btn secondary" ?disabled=${this.saving} @click=${() => this.reload()}>${t("changed_reload")}</button>
           </div>
         </div>
@@ -1498,7 +1706,8 @@ export class ViewEdit extends LitElement {
           <div class="skel" aria-hidden="true"></div>
         </div>`;
     }
-    return html`<form class="form" novalidate aria-label=${t("form_label")} ?inert=${this.saving} @submit=${(e: Event) => e.preventDefault()}>
+    // While the offer stands the fields wait for its answer: input typed now would be replaced by "Wiederherstellen".
+    return html`<form class="form" novalidate aria-label=${t("form_label")} ?inert=${this.saving || !!this.offer} @submit=${(e: Event) => e.preventDefault()}>
       ${this.hero(layout)}
       <div class="top">${this.top()}</div>
       ${this.ingredients()} ${this.steps()} ${this.tags()}

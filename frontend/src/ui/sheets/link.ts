@@ -54,6 +54,10 @@ export class SheetLink extends LitElement {
         font-stretch: 100%;
         font-weight: 600;
       }
+      /* the second line reads like every other secondary line: regular weight */
+      .own .meta {
+        font-weight: 400;
+      }
       .own > .ic:last-child {
         color: var(--ef-ink-2);
       }

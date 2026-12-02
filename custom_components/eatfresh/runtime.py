@@ -845,6 +845,47 @@ class EatFreshData:
             kitchenowl_id, item_rows(items), data.get("created_at")
         )
 
+    async def _async_read_recipe(
+        self, kitchenowl_id: int
+    ) -> tuple[dict[str, Any], bool]:
+        """Read a full recipe; also say whether it may be learned.
+
+        A read that began before EatFresh wrote the recipe may show it as it
+        was before: it is not fresh, and its items must not be learned.
+        """
+        return await self.client.get_recipe_checked(kitchenowl_id)
+
+    @callback
+    def _missing_now(self, data: Mapping[str, Any]) -> list[RememberedItem]:
+        """Return the remembered items missing in a recipe, learning nothing.
+
+        For a read that is not fresh (see :meth:`_async_read_recipe`): the
+        memory stays as it is.
+        """
+        household = data.get("household_id")
+        if household is not None and household != self.household_id:
+            return []
+        items = data.get("items")
+        if not isinstance(items, list):
+            return []
+        try:
+            memory = self.store.recipe_ingredients(int(data["id"]))
+        except KeyError, TypeError, ValueError:
+            return []
+        if not memory:
+            return []
+        missing = merge_items(memory, item_rows(items))[1]
+        return [
+            RememberedItem(
+                id=None,
+                name=row["name"],
+                description=row.get("description") or "",
+                optional=bool(row.get("optional")),
+            )
+            for row in missing
+            if isinstance(row.get("name"), str)
+        ]
+
     @callback
     def _missing_of(self, recipe: Mapping[str, Any]) -> list[dict[str, Any]]:
         """Return the remembered items missing in a recipe of the list."""
@@ -887,11 +928,11 @@ class EatFreshData:
         (the names forgotten and the ones still missing).
         """
         await self.async_require_own([kitchenowl_id])
-        data = await self.client.get_recipe(kitchenowl_id)
+        data, fresh = await self._async_read_recipe(kitchenowl_id)
         household = data.get("household_id")
         if household is not None and household != self.household_id:
             raise RecipeNotFound("The recipe belongs to another household")
-        missing = self._learn_recipe(data)
+        missing = self._learn_recipe(data) if fresh else self._missing_now(data)
         wanted = None if names is None else {ingredient_key(name) for name in names}
         gone = {
             ingredient_key(row["name"])
@@ -1043,11 +1084,11 @@ class EatFreshData:
         of the recipe, the remembered ones included.
         """
         await self.async_require_own([kitchenowl_id])
-        data = await self.client.get_recipe(kitchenowl_id)
+        data, fresh = await self._async_read_recipe(kitchenowl_id)
         household = data.get("household_id")
         if household is not None and household != self.household_id:
             raise RecipeNotFound("The recipe belongs to another household")
-        missing = self._learn_recipe(data)
+        missing = self._learn_recipe(data) if fresh else self._missing_now(data)
         recipe = kitchenowl_module.recipe_to_model(data)
         if not missing:
             rows: list[tuple[str, str]] = []
@@ -1145,11 +1186,18 @@ class EatFreshData:
 
     async def _async_own_recipe(self, kitchenowl_id: int) -> dict[str, Any]:
         """Read a recipe of the own household (learns its ingredients)."""
-        data = await self.client.get_recipe(kitchenowl_id)
+        data, _fresh = await self._async_own_recipe_checked(kitchenowl_id)
+        return data
+
+    async def _async_own_recipe_checked(
+        self, kitchenowl_id: int
+    ) -> tuple[dict[str, Any], bool]:
+        """Read a recipe of the own household; also say whether it is fresh."""
+        data, fresh = await self._async_read_recipe(kitchenowl_id)
         household = data.get("household_id")
         if household is not None and household != self.household_id:
             raise RecipeNotFound("The recipe belongs to another household")
-        return data
+        return data, fresh
 
     async def async_recipe_form(self, kitchenowl_id: int) -> dict[str, Any]:
         """Return the form of a recipe as stored, with its revision (S7).
@@ -1158,12 +1206,19 @@ class EatFreshData:
         remembered ones KitchenOwl no longer has (``missing``).
         """
         await self.async_require_own([kitchenowl_id])
-        data = await self._async_own_recipe(kitchenowl_id)
-        missing = self._learn_recipe(data)
-        memory = self.store.recipe_ingredients(kitchenowl_id)
+        data, fresh = await self._async_own_recipe_checked(kitchenowl_id)
+        missing = self._learn_recipe(data) if fresh else self._missing_now(data)
+        memory: list[dict[str, Any]] | None = None
+        remembered = self.store.recipe_ingredients(kitchenowl_id)
+        if remembered is not None:
+            memory = [dict(row) for row in remembered]
+            if not fresh and isinstance(data.get("items"), list):
+                # The form shows the recipe as read (its revision belongs to
+                # it), merged with the memory here only, never stored.
+                memory = merge_items(memory, item_rows(data["items"]))[0]
         return recipe_edit.form_of(
             data,
-            None if memory is None else [dict(row) for row in memory],
+            memory,
             missing,
             self.localize_tags(kitchenowl_module._tag_names(data.get("tags"))),
         )
