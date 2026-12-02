@@ -2,7 +2,7 @@
  * Dates, durations, amounts and titles. Days are ISO strings (YYYY-MM-DD). Names of days and months come from
  * Intl in the language of Home Assistant; "today" comes from the core (see store.ts), never from here.
  */
-import { lang, locale, t, tn } from "../texts";
+import { lang, locale, t, tn } from "../../i18n";
 
 const pad = (n: number): string => String(n).padStart(2, "0");
 
@@ -134,6 +134,15 @@ const pretty = (part: string): string => {
   const n = Number(m[1].replace(",", "."));
   if (!Number.isFinite(n)) return part;
   return `${amountText(n)}${m[2] ? ` ${unitWord(m[2], n)}` : ""}${m[3]}`;
+};
+
+/**
+ * An amount text that is only a number and maybe a unit ("320g", "0.5 l", "6") as a cook reads it ("320 g", "½ l",
+ * "6"); null for any other text, which stays as the core wrote it.
+ */
+export const plainAmount = (text: string): string | null => {
+  const clean = text.trim();
+  return /^\d+(?:[.,]\d+)?[ \t]*(?:\p{L}[\p{L}.]*)?$/u.test(clean) ? pretty(clean) : null;
 };
 
 /**

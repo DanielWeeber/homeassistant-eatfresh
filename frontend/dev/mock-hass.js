@@ -58,6 +58,10 @@
 //   ?send=stop         the second entry fails because the login is refused (auth): the run stops
 //   ?send=small        the smaller pack of the first entry that has one is not added: its main product is in
 //   ?send=busy         a send is refused before it starts (picnic_busy); ?send=noread  the cart cannot be read
+//   ?send=lost         the first send runs in full, but its answer is lost on the way (the connection drops:
+//                      the call is rejected with a number as code, as Home Assistant does)
+//   ?send=nosmall      no smaller pack is remembered any more when a send runs: an entry that asks only for the
+//                      smaller pack fails with "error", and the core goes on with the next entry (no stop)
 //   ?undo=changed      the first "undo" finds fewer pieces in the cart (cart_changed, the entry becomes "maybe");
 //                      later ones work
 //   ?undo=auth         the first "undo" fails because the login is refused; later ones work
@@ -1075,7 +1079,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
         continue;
       }
       // The smaller product always comes from the store, never from the request.
-      const stored = picnicMap.get(lc(row.name))?.small;
+      const stored = sendMode.has("nosmall") ? null : picnicMap.get(lc(row.name))?.small;
       const small = stored && small_amount >= 1 ? { product_id: stored.id, name: stored.name, unit_quantity: stored.unit_quantity, price: stored.price, amount: small_amount } : null;
       if (it.amount < 1 && !small) {
         fail(item_id, "error", "No smaller product is remembered for this entry");
@@ -1534,7 +1538,12 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       return {};
     },
     "eatfresh/picnic/send": ({ items }) => {
-      if (v100) return sendV100(items);
+      if (v100) {
+        const out = sendV100(items);
+        // The core did its work; only the answer does not arrive (once).
+        if (sendMode.delete("lost")) throw Object.assign(new Error("Connection lost"), { code: 3, message: "Connection lost" });
+        return out;
+      }
       needPicnic();
       picnicCheck("picnic_send");
       if (!Array.isArray(items) || items.length > 60) throw wsError("invalid_format", "Too many items");

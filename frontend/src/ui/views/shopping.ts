@@ -3,9 +3,10 @@ import { state } from "lit/decorators.js";
 import type { WsShopDone, WsShopGroup, WsShopItem, WsShopping } from "../api/types";
 import { whenText } from "../app/actions";
 import { titleParts } from "../app/format";
+import { picnic } from "../app/picnic";
 import { link } from "../app/router";
 import { shell } from "../app/shell";
-import { addText, cartUndo, checkItem, chooseBuyer, notInCart, requestId, uncheckItem } from "../app/shop-actions";
+import { addText, cartUndo, checkItem, chooseBuyer, listFailure, notInCart, recipesOf, requestId, someNames, uncheckItem } from "../app/shop-actions";
 import { Watch, aisleName, inCart, store } from "../app/store";
 import { ui } from "../app/ui";
 import { failureCard, waiting } from "../components/blocks";
@@ -15,7 +16,7 @@ import type { EfaTabs } from "../components/controls";
 import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
-import { t, tn } from "../texts";
+import { t, tn } from "../../i18n";
 import { element } from "../define";
 
 type Mode = "laden" | "rezept";
@@ -26,7 +27,10 @@ const PULL_PX = 72;
 const lower = (s: string): string => s.trim().toLocaleLowerCase();
 const moving = (): boolean => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** One line of the list: tick box, name, amount, small photos of its recipes, and the button for its menu. */
+/**
+ * One line of the list: tick box, name, amount, small photos of its recipes, and the button for its menu. The lines
+ * below the name ("auch für …") run under name and amount, so the name keeps the width beside the amount.
+ */
 const rowCss = css`
   .rows > li {
     display: flex;
@@ -35,15 +39,47 @@ const rowCss = css`
     border-top: 1px solid var(--ef-rule);
   }
   .item {
+    --gap: 14px;
     flex: 1;
     min-width: 0;
     min-height: 56px;
     padding: 8px 0;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(45%) auto;
     align-items: center;
-    gap: 14px;
+    row-gap: 2px;
     font-size: 17px;
     line-height: 1.3;
+  }
+  .phone .item {
+    --gap: 10px;
+    min-height: 48px;
+    padding: 2px 0;
+  }
+  .item > .box {
+    grid-row: 1;
+    grid-column: 1;
+    margin-right: var(--gap);
+  }
+  .item .txt {
+    display: contents;
+  }
+  .item .name {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .item .sub {
+    grid-column: 2 / -1;
+  }
+  .item .qty {
+    grid-row: 1;
+    grid-column: 3;
+    margin-left: var(--gap);
+  }
+  .item .from {
+    grid-row: 1;
+    grid-column: 4;
+    margin-left: var(--gap);
   }
   .txt {
     flex: 1;
@@ -53,19 +89,20 @@ const rowCss = css`
   }
   .name {
     overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
   .sub {
     font-size: 14px;
     line-height: 1.3;
     color: var(--ef-ink-2);
     overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
   .qty {
     color: var(--ef-ink-2);
     font-size: 16px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    max-width: 45%;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -88,6 +125,10 @@ const rowCss = css`
   .rows .icon-btn {
     margin-right: -10px;
     color: var(--ef-ink-2);
+  }
+  /* On the phone the menu button takes a column of 32px; its target stays 44px wide. */
+  .phone .rows .icon-btn {
+    margin-left: -6px;
   }
   @media (hover: hover) {
     .rows .icon-btn:hover {
@@ -113,6 +154,11 @@ export class ViewShopping extends LitElement {
   @state() private sending = false;
   /** What the core could not read in the field ("invalid_text"); the input stays. */
   @state() private fieldError = "";
+  /**
+   * The text and request id of a free entry that failed without a clear answer: Enter with the same text sends the
+   * same id, so the core counts it once should the first call have gone through. Only in the memory of the page.
+   */
+  private unsure: { text: string; id: string } | null = null;
   @state() private showDone = memo.done;
   /** Ticked a moment ago: shown ticked before it moves to "Erledigt". */
   @state() private leaving = new Set<number>();
@@ -126,7 +172,7 @@ export class ViewShopping extends LitElement {
 
   constructor() {
     super();
-    new Watch(this, store, ui);
+    new Watch(this, store, ui, picnic);
   }
 
   connectedCallback(): void {
@@ -205,7 +251,7 @@ export class ViewShopping extends LitElement {
     const clean = text.replace(/\s+/g, " ").trim();
     if (!clean || this.sending) return;
     if (suggestion) this.input?.focus();
-    void this.send(clean, requestId(), suggestion);
+    void this.send(clean, this.unsure?.text === clean ? this.unsure.id : requestId(), suggestion);
   }
   private async send(text: string, id: string, suggestion: boolean): Promise<void> {
     if (this.sending) return;
@@ -214,12 +260,14 @@ export class ViewShopping extends LitElement {
     const res = await addText(text, id, () => void this.send(text, id, suggestion));
     this.sending = false;
     if (res.ok) {
+      this.unsure = null;
       // What was typed meanwhile stays.
       if (!suggestion && this.text.replace(/\s+/g, " ").trim() === text) this.text = "";
     } else if (res.failure.code === "invalid_text") {
+      this.unsure = null;
       this.fieldError = t("shop_invalid_add");
       if (suggestion) this.text = text;
-    }
+    } else this.unsure = { text, id };
   }
 
   /**
@@ -284,8 +332,9 @@ export class ViewShopping extends LitElement {
         margin-bottom: -2px;
         color: var(--ef-on-linen);
       }
+      /* The button stands on the centre line of the count beside it (both 44px high). */
       .desk .word-row .icon-btn {
-        margin-bottom: 8px;
+        margin-bottom: 14px;
       }
       @media (hover: hover) {
         .word-row .icon-btn:hover:not([disabled]) {
@@ -362,10 +411,13 @@ export class ViewShopping extends LitElement {
         padding: 4px var(--ef-gr) 4px var(--ef-gl);
         scrollbar-width: none;
       }
+      /* From the tablet on the suggestions stand on one line beside the field and scroll sideways, as on the phone:
+         the field keeps its height and nothing moves when it gets the focus. The padding keeps the focus ring. */
       .tablet .sugg,
       .desk .sugg {
-        flex-wrap: wrap;
-        overflow: visible;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
         margin: 0;
         padding: 4px;
       }
@@ -403,9 +455,15 @@ export class ViewShopping extends LitElement {
         margin-top: 22px;
       }
 
-      /* the list: one card under the chosen tab, its groups in one, two or three columns */
-      .list {
+      :host {
+        container: shop-view / inline-size;
+      }
+      /* the list: one card under the chosen tab, its groups in one, two or three columns; the red tab is its edge */
+      .list,
+      .panel > .msg {
         border-top: 0;
+      }
+      .list {
         padding: 10px 16px 16px;
       }
       .tablet .list,
@@ -446,12 +504,18 @@ export class ViewShopping extends LitElement {
       .tablet .cols.by {
         columns: 2;
       }
+      /* Three columns only where they are wide enough (a panel of 1280px and more). */
+      @container shop-view (max-width: 1279px) {
+        .desk .cols {
+          columns: 2;
+        }
+      }
       .group {
         break-inside: avoid;
         padding-top: 14px;
       }
       .phone .group {
-        padding-top: 6px;
+        padding-top: 1px;
       }
       .ghead {
         display: flex;
@@ -460,7 +524,7 @@ export class ViewShopping extends LitElement {
         min-height: 40px;
       }
       .phone .ghead:not(.by) {
-        min-height: 30px;
+        min-height: 26px;
       }
       .ghead h2 {
         flex: 1;
@@ -531,6 +595,25 @@ export class ViewShopping extends LitElement {
       .after .ghead {
         min-height: 44px;
       }
+      /* Below a list in columns the cards "Im Picnic-Warenkorb" and "Erledigt" keep the same columns. */
+      .tablet .after .rows {
+        columns: 2;
+        column-gap: 40px;
+        column-rule: 1px solid var(--ef-rule);
+      }
+      .desk .after .rows {
+        columns: 3;
+        column-gap: 44px;
+        column-rule: 1px solid var(--ef-rule);
+      }
+      @container shop-view (max-width: 1279px) {
+        .desk .after .rows {
+          columns: 2;
+        }
+      }
+      .after .rows > li {
+        break-inside: avoid;
+      }
       .cart .rows > li {
         min-height: 56px;
         padding: 6px 0;
@@ -545,6 +628,7 @@ export class ViewShopping extends LitElement {
         margin-right: -12px;
       }
       .cart .note {
+        max-width: 65ch;
         margin: 6px 0 4px;
         font-size: 15px;
         line-height: 1.4;
@@ -566,6 +650,7 @@ export class ViewShopping extends LitElement {
         margin-top: 0;
       }
       .done .hint {
+        max-width: 65ch;
         padding: 8px 0 10px;
         font-size: 15px;
       }
@@ -605,25 +690,11 @@ export class ViewShopping extends LitElement {
     `,
   ];
 
-  /** Recipes of an entry: their photos (cookbook) and names, once per recipe. */
-  private recipesOf(item: WsShopItem): Array<{ id: number; name: string }> {
-    const seen = new Set<number>();
-    const out: Array<{ id: number; name: string }> = [];
-    for (const f of item.from) {
-      if (seen.has(f.kitchenowl_id)) continue;
-      seen.add(f.kitchenowl_id);
-      out.push({ id: f.kitchenowl_id, name: titleParts(store.cook(f.kitchenowl_id)?.name ?? f.name ?? "").title });
-    }
-    return out;
-  }
-
   /** "auch für Linsen-Dal, Shakshuka +1": the other recipes of an entry that stands in the group of its first. */
   private alsoFor(item: WsShopItem): string {
     const own = item.group.startsWith("recipe:") ? Number(item.group.slice(7)) : null;
-    const others = this.recipesOf(item).filter((r) => r.id !== own && r.name);
-    if (!others.length) return "";
-    const names = others.slice(0, 2).map((r) => r.name).join(", ");
-    return t("shop_also_for", { names: others.length > 2 ? `${names} +${others.length - 2}` : names });
+    const others = recipesOf(item).filter((r) => r.id !== own && r.name);
+    return others.length ? t("shop_also_for", { names: someNames(others.map((r) => r.name)) }) : "";
   }
 
   private row(item: WsShopItem, by: boolean): TemplateResult {
@@ -631,7 +702,7 @@ export class ViewShopping extends LitElement {
     const busy = store.shopPending(item.item_id);
     const photos = by
       ? []
-      : this.recipesOf(item)
+      : recipesOf(item)
           .map((r) => store.cook(r.id))
           .filter((c) => !!c?.photo)
           .slice(0, 2);
@@ -734,8 +805,8 @@ export class ViewShopping extends LitElement {
         )}
         ${maybe.map(
           (i) => html`<li>
-            <span class="txt"><span class="name">${i.name}</span><span class="sub">${t("shop_maybe_short")}</span></span>
-            <button class="btn quiet small" aria-label=${t("shop_not_in_cart_for", { name: i.name })} ?disabled=${store.shopPending(i.item_id)} @click=${() => notInCart(i)}>${t("shop_not_in_cart")}</button>
+            <span class="txt"><span class="name">${i.name}</span></span>
+            <button class="btn quiet small" aria-label=${t("shop_not_in_cart_for", { name: i.name })} ?disabled=${store.shopPending(i.item_id) || !!picnic.sending} @click=${() => notInCart(i)}>${t("shop_not_in_cart")}</button>
           </li>`,
         )}
       </ul>
@@ -885,7 +956,7 @@ export class ViewShopping extends LitElement {
       <div class="body">
         <div class="panel" role="tabpanel" aria-label=${this.mode === "laden" ? t("shop_by_aisle") : t("shop_by_recipe")}>
           ${state === "error"
-            ? failureCard(store.shopFailure, "shop_failed", () => store.retryShop())
+            ? failureCard(listFailure(store.shopFailure).failure, listFailure(store.shopFailure).place, () => store.retryShop())
             : !shop
               ? this.skeleton()
               : open.length

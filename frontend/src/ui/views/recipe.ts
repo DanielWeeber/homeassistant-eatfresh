@@ -13,7 +13,7 @@ import "../components/ingredients";
 import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
-import { pieces, t, tn } from "../texts";
+import { pieces, t, tn } from "../../i18n";
 import { element } from "../define";
 
 /** A recipe as one large card: photo first, one main action at the bottom, ingredients to tick off, steps large. */

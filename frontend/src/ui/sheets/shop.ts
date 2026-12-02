@@ -1,11 +1,12 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
+import { picnic } from "../app/picnic";
 import { moveAisle, notInCart, removeItem, updateAmount } from "../app/shop-actions";
 import { Watch, aisleName, inCart, store } from "../app/store";
 import { ui } from "../app/ui";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
-import { t } from "../texts";
+import { t } from "../../i18n";
 import { sheetCss } from "./styles";
 import { element } from "../define";
 
@@ -23,13 +24,15 @@ export class SheetShopItem extends LitElement {
   @property({ type: Number }) item = 0;
   /** The amount as typed; null until the user types (the field shows the amount of the list). */
   @state() private typed: string | null = null;
+  /** The amount the field showed when the user began to type: what the change is based on (`expect`). */
+  private seen: string | null = null;
   @state() private saving = false;
   /** One sentence at the field: the core refused, or the entry was changed meanwhile. */
   @state() private said = "";
 
   constructor() {
     super();
-    new Watch(this, store);
+    new Watch(this, store, picnic);
   }
 
   static styles = [
@@ -99,11 +102,13 @@ export class SheetShopItem extends LitElement {
     }
     this.saving = true;
     this.said = "";
-    const said = await updateAmount(item, text);
+    const said = await updateAmount(item, text, this.seen ?? undefined);
     this.saving = false;
     if (said === null) ui.closeSheet();
     else {
       this.said = said;
+      // The sentence told what the list holds now: the next save is based on that.
+      this.seen = null;
       void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLInputElement>("#shop-amount")?.focus());
     }
   }
@@ -128,6 +133,7 @@ export class SheetShopItem extends LitElement {
               aria-invalid=${this.said ? "true" : "false"}
               aria-describedby=${this.said ? "shop-amount-error" : "shop-amount-hint"}
               @input=${(e: Event) => {
+                if (this.typed === null) this.seen = item.description;
                 this.typed = (e.target as HTMLInputElement).value;
                 this.said = "";
               }}
@@ -144,6 +150,7 @@ export class SheetShopItem extends LitElement {
         ${item.sent_uncertain
           ? html`<button
               class="act"
+              ?disabled=${!!picnic.sending}
               @click=${() => {
                 ui.closeSheet();
                 notInCart(item);

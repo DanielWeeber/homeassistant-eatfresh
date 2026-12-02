@@ -17,7 +17,7 @@ import { store } from "./ui/app/store";
 import { ui } from "./ui/app/ui";
 import { define } from "./ui/define";
 import { installFonts } from "./ui/fonts";
-import { setLanguage } from "./ui/texts";
+import { setLanguage } from "./i18n";
 import { TOKENS_CSS } from "./ui/tokens";
 
 const DEFAULT_PATH = "/eatfresh";

@@ -15,7 +15,7 @@ import "../components/photo";
 import "../components/recipe-card";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
-import { t, tn } from "../texts";
+import { t, tn } from "../../i18n";
 import { element } from "../define";
 
 /** The recipe sites are asked once the typing rests, and not for a letter or two. */
@@ -182,6 +182,7 @@ export class ViewRecipes extends LitElement {
 
       .panel > section:first-child > .sec-head,
       .panel > .hint,
+      .panel > .gap,
       .panel > .backrow,
       .panel > .msg,
       .panel > .said {
@@ -189,8 +190,23 @@ export class ViewRecipes extends LitElement {
       }
       .desk .panel > section:first-child > .sec-head,
       .desk .panel > .hint,
+      .desk .panel > .gap,
       .desk .panel > .backrow {
         margin-top: 28px;
+      }
+      /* nothing to show: an open place, as a free day on Woche is, with the way to fill it */
+      .gap {
+        display: grid;
+        gap: 12px;
+        justify-items: start;
+        padding: 16px 16px 18px;
+      }
+      .tablet .gap,
+      .desk .gap {
+        padding: 22px 24px 24px;
+      }
+      .gap .btn {
+        margin-left: -2px;
       }
       .grid {
         display: grid;
@@ -244,6 +260,9 @@ export class ViewRecipes extends LitElement {
       }
       .shelf > .hint {
         margin: 4px 0 14px;
+      }
+      .shelf > .gap {
+        margin-top: 4px;
       }
       /* a card that is still on its way */
       .ghost {
@@ -334,6 +353,14 @@ export class ViewRecipes extends LitElement {
     </div>`;
   }
 
+  /** Nothing stands here: an open place (dashed) that says so, and with `add` the way to put a recipe in. */
+  private gap(text: string, add = true): TemplateResult {
+    return html`<div class="slot gap">
+      <p class="hint">${text}</p>
+      ${add ? html`<button class="btn secondary small" @click=${() => ui.openSheet({ kind: "link" })}>${icon("plus", "s")} ${t("recipe_add")}</button>` : nothing}
+    </div>`;
+  }
+
   /** Cards on their way: plates in the frame of a card. */
   private ghosts(n: number, cats = false): TemplateResult {
     return html`${waiting()}
@@ -354,6 +381,8 @@ export class ViewRecipes extends LitElement {
     const found = store.find(q);
     const mine = new Set(store.saved.map((r) => r.source).filter(Boolean));
     let web: TemplateResult;
+    // Only one open place on the page offers to add a recipe: the lower one, when the web found nothing as well.
+    let webNone = false;
     if (!store.canSearch) web = html`<p class="hint">${t("pick_no_sites")}</p>`;
     else if (q.length < SEARCH_MIN) web = html`<p class="hint">${t("web_short")}</p>`;
     else if (this.webFailure)
@@ -365,14 +394,15 @@ export class ViewRecipes extends LitElement {
     else {
       const hits = (this.web.hits ?? []).filter((h) => !mine.has(h.url));
       const sites = sitesSentence(this.web.errors ?? [], (id) => store.sourceName(id));
-      web = html`${hits.length ? this.grid(hits.map(hitIdea)) : sites ? nothing : html`<p class="hint">${t("pick_web_none")}</p>`}
+      webNone = !hits.length && !sites;
+      web = html`${hits.length ? this.grid(hits.map(hitIdea)) : sites ? nothing : this.gap(t("pick_web_none"))}
         ${sites ? html`<p class="meta sites" role="status">${sites}</p>` : nothing}`;
     }
     const cook = this.cookbookState(2);
     return html`
       <section>
         <header class="sec-head"><h2 class="t2">${t("pick_in_cookbook")}</h2></header>
-        ${cook ?? (found.length ? this.grid(found.map(cookIdea)) : html`<p class="hint">${t("pick_none")}</p>`)}
+        ${cook ?? (found.length ? this.grid(found.map(cookIdea)) : this.gap(t("pick_none"), !webNone))}
       </section>
       <section>
         <header class="sec-head"><h2 class="t2">${t("pick_web")}</h2></header>
@@ -392,7 +422,9 @@ export class ViewRecipes extends LitElement {
       waitingCats ??
       (shelves.length
         ? html`<div class="grid cats">${shelves.map((s) => this.tile(s, faces.get(s.tag) ?? null))}</div>`
-        : html`<p class="hint">${store.saved.length ? t("cravings_empty") : t("cookbook_empty")}</p>`);
+        : store.saved.length
+          ? html`<p class="hint">${t("cravings_empty")}</p>`
+          : this.gap(t("cookbook_empty")));
     return html`
       ${ideasSection()}
       <section>
@@ -442,14 +474,14 @@ export class ViewRecipes extends LitElement {
     if (waitingBook) return waitingBook;
     const saved = [...store.saved].sort(byName);
     const hidden = [...store.hiddenRecipes].sort(byName);
-    if (!saved.length && !hidden.length) return html`<p class="hint">${t("cookbook_empty")}</p>`;
+    if (!saved.length && !hidden.length) return this.gap(t("cookbook_empty"));
     const shelves = store.shelves(saved);
     const values = new Set(["", ...shelves.map((s) => s.tag), ...(hidden.length ? [HIDDEN] : [])]);
     const shelf = values.has(this.shelf) ? this.shelf : "";
     const options = [
       { value: "", label: t("shelf_all"), sub: String(saved.length) },
       ...shelves.map((s) => ({ value: s.tag, label: s.tag, sub: String(s.count) })),
-      ...(hidden.length ? [{ value: HIDDEN, label: t("shelf_hidden"), sub: String(hidden.length) }] : []),
+      ...(hidden.length ? [{ value: HIDDEN, label: t("shelf_hidden"), sub: String(hidden.length), aside: true }] : []),
     ];
     const label = options.find((o) => o.value === shelf)?.label ?? "";
     let body: TemplateResult;
@@ -460,7 +492,7 @@ export class ViewRecipes extends LitElement {
       const list = shelf ? saved.filter((r) => r.tags.includes(shelf)) : saved;
       body = list.length
         ? this.grid(list.map(cookIdea), { kept: true, where: (i) => list[i].tags.find((x) => x !== shelf) ?? (hostOf(list[i].source) || t("cookbook")) })
-        : html`<p class="hint">${t("pick_cookbook_empty")}</p>`;
+        : this.gap(t("pick_cookbook_empty"));
     }
     return html`
       <h2 class="sr">${tn("cookbook_count", shelf === HIDDEN ? hidden.length : shelf ? (shelves.find((s) => s.tag === shelf)?.count ?? 0) : saved.length)}</h2>

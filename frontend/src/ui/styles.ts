@@ -390,7 +390,8 @@ export const surface = css`
     padding-right: var(--ef-gr);
   }
   .body {
-    padding-bottom: calc(var(--ef-nav-h, 0px) + var(--ef-bar-h, 0px) + 48px);
+    /* --ef-toast-room: what a toast at the bottom takes while it stands there (see app.ts) */
+    padding-bottom: calc(var(--ef-nav-h, 0px) + var(--ef-bar-h, 0px) + var(--ef-toast-room, 0px) + 48px);
   }
   .word-row {
     display: flex;

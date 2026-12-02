@@ -2,7 +2,7 @@ import { LitElement, html, type TemplateResult } from "lit";
 import { property } from "lit/decorators.js";
 import { ui } from "../app/ui";
 import { base, controls } from "../styles";
-import { t } from "../texts";
+import { t } from "../../i18n";
 import { sheetCss } from "./styles";
 import { element } from "../define";
 

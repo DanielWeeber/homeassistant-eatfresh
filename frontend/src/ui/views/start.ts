@@ -10,7 +10,7 @@ import "../components/photo";
 import { ideasCss, ideasSection } from "../components/ideas";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
-import { t, tn } from "../texts";
+import { t, tn } from "../../i18n";
 import { element } from "../define";
 
 /** Start: what is for dinner today, how the week stands, what is left to buy, and ideas. */

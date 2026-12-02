@@ -14,7 +14,7 @@ import "../sheets/recipe-menu";
 import "../sheets/shop";
 import "../sheets/tags";
 import { base, controls } from "../styles";
-import { t, tn } from "../texts";
+import { t, tn } from "../../i18n";
 import "../views/cook";
 import "../views/edit";
 import "../views/picnic";
@@ -24,8 +24,10 @@ import "../views/shopping";
 import "../views/start";
 import "../views/week";
 import { dayAndDate, longDate, titleParts } from "./format";
+import { amountSub } from "./picnic";
 import { link, router, type Route } from "./router";
 import { shell } from "./shell";
+import { dishesText } from "./shop-actions";
 import { Watch, store } from "./store";
 import { ui, type SheetSpec, type Toast } from "./ui";
 import { element } from "../define";
@@ -72,9 +74,17 @@ export class EfaFrame extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     this.offRoute = router.subscribe(() => this.onRoute());
+    // The same panel put in again: router.enter() has counted a new page while this frame was out and could not
+    // hear it. The view is built anew now, not at some later render (in the middle of a save, whose answer would
+    // then reach a view that is gone).
+    if (router.epoch !== this.page) {
+      this.page = router.epoch;
+      this.requestUpdate();
+    }
     document.addEventListener("visibilitychange", this.onReturn);
     window.addEventListener("pagehide", this.onLeave);
-    store.visit(router.route, true);
+    // Home Assistant builds the panel anew when the user comes back from another panel: that opens the view.
+    store.visit(router.route, true, true);
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -331,6 +341,26 @@ export class EfaFrame extends LitElement {
       target?.focus({ preventScroll: true });
     }
     this.hadSheet = has;
+    this.keepRoom();
+  }
+
+  /** Room the toast takes at the bottom of the page; 0 while none stands there. */
+  private toastRoom = 0;
+  /**
+   * While a toast stands at the bottom, every view leaves that much more room below its end (`--ef-toast-room`), so
+   * its last control (such as "Erledigt" under the shopping list) can stand clear of the toast. At the end of the
+   * page the page moves up by as much, so that control does not lie under the toast that just came.
+   */
+  private keepRoom(): void {
+    const toast = ui.sheet ? null : this.renderRoot.querySelector<HTMLElement>(".toast");
+    const room = toast ? Math.ceil(toast.getBoundingClientRect().height) + 12 : 0;
+    if (room === this.toastRoom) return;
+    const sc = shell.scroller;
+    const atEnd = !!sc && sc.scrollTop > 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
+    const grow = room - this.toastRoom;
+    this.toastRoom = room;
+    this.style.setProperty("--ef-toast-room", `${room}px`);
+    if (atEnd && grow > 0) shell.scrollTo(shell.scrollY() + grow);
   }
 
   private view(r: Route): TemplateResult {
@@ -412,7 +442,8 @@ export class EfaFrame extends LitElement {
       case "shop-item": {
         const item = store.shop?.items.find((i) => i.item_id === spec.id);
         heading = item?.name ?? "";
-        sub = item?.description || t("shop_no_amount");
+        // The amount stands in the field below; the head says what the entry is for.
+        sub = item ? dishesText(item) : "";
         body = html`<efa-sheet-shop-item .item=${spec.id}></efa-sheet-shop-item>`;
         break;
       }
@@ -424,7 +455,7 @@ export class EfaFrame extends LitElement {
       case "picnic-product": {
         const item = store.shop?.items.find((i) => i.item_id === spec.id);
         heading = t(spec.small ? "picnic_small_title" : "picnic_product_title", { name: item?.name ?? "" });
-        sub = spec.small ? (item?.rest ? t("picnic_small_sub", { rest: item.rest }) : "") : item?.description ? t("picnic_product_sub", { amount: item.description }) : t("shop_no_amount");
+        sub = spec.small ? (item?.rest ? t("picnic_small_sub", { rest: item.rest }) : "") : item?.description ? amountSub(item.description) : t("shop_no_amount");
         body = html`<efa-sheet-picnic-product .item=${spec.id} .small=${spec.small}></efa-sheet-picnic-product>`;
         break;
       }

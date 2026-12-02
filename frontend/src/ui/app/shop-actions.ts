@@ -5,8 +5,10 @@
  */
 import type { Failure } from "../api/errors";
 import type { WsBuyer, WsShopAdd, WsShopDone, WsShopItem } from "../api/types";
-import { t } from "../texts";
+import { t, type TextKey } from "../../i18n";
 import { tell } from "./actions";
+import { titleParts } from "./format";
+import { picnic } from "./picnic";
 import { aisleName, store, type Result } from "./store";
 import { ui, type Action } from "./ui";
 
@@ -18,6 +20,39 @@ export const requestId = (): string => {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 };
+
+/** The recipes of an entry, once each: their names as the cookbook has them now. */
+export const recipesOf = (item: WsShopItem): Array<{ id: number; name: string }> => {
+  const seen = new Set<number>();
+  const out: Array<{ id: number; name: string }> = [];
+  for (const f of item.from) {
+    if (seen.has(f.kitchenowl_id)) continue;
+    seen.add(f.kitchenowl_id);
+    out.push({ id: f.kitchenowl_id, name: titleParts(store.cook(f.kitchenowl_id)?.name ?? f.name ?? "").title });
+  }
+  return out;
+};
+
+/** Up to two names and "+n" for the rest: "Linsen-Dal, Shakshuka +1". */
+export const someNames = (names: string[]): string => {
+  const shown = names.slice(0, 2).join(", ");
+  return names.length > 2 ? `${shown} +${names.length - 2}` : shown;
+};
+
+/** "für Shakshuka mit Feta": the dishes an entry is for; "" for an entry without a recipe. */
+export const dishesText = (item: WsShopItem): string => {
+  const names = recipesOf(item)
+    .map((r) => r.name)
+    .filter(Boolean);
+  return names.length ? t("shop_for_dishes", { names: someNames(names) }) : "";
+};
+
+/**
+ * The card of a list that could not be read: the store out of reach is said of the list itself, any other code
+ * as everywhere (`failText`), else the sentence of the place.
+ */
+export const listFailure = (f: Failure | null): { failure: Failure | null; place: TextKey } =>
+  f?.code === "kitchenowl_error" ? { failure: null, place: "shop_store_down" } : { failure: f, place: "shop_failed" };
 
 /** The sentence for "entry_changed": what the list holds now. */
 export const changedText = (f: Failure): string => {
@@ -98,8 +133,8 @@ const failLine = (lead: "shop_uncheck_failed" | "shop_check_failed" | "shop_remo
  * The amount of an entry (S13). Resolves with null when it is saved (or nothing changed), else with the sentence
  * for the sheet.
  */
-export async function updateAmount(item: WsShopItem, description: string): Promise<string | null> {
-  const run = store.shopUpdate(item, description);
+export async function updateAmount(item: WsShopItem, description: string, expect?: string): Promise<string | null> {
+  const run = store.shopUpdate(item, description, expect);
   if (!run) return null;
   const res = await run;
   if (res.ok) {
@@ -155,8 +190,12 @@ export function cartUndo(item: WsShopItem): void {
   });
 }
 
-/** "Ist nicht im Warenkorb": only the mark of "maybe in the cart" goes; Picnic is not called. */
+/**
+ * "Ist nicht im Warenkorb": only the mark of "maybe in the cart" goes; Picnic is not called. Not while products go
+ * into the cart: the entry may be one of them right now.
+ */
 export function notInCart(item: WsShopItem): void {
+  if (picnic.sending) return;
   const run = store.picnicUndo(item, false);
   if (!run) return;
   void run.then((res) => {

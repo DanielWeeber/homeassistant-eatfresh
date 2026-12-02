@@ -10,7 +10,7 @@ import "../components/clamp";
 import "../components/ingredients";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
-import { t, tn } from "../texts";
+import { t, tn } from "../../i18n";
 import { element } from "../define";
 
 interface WakeLockSentinelLike {

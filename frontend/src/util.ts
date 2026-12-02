@@ -1,17 +1,5 @@
-import type { Lang, StringKey } from "./i18n";
-import { hasText, translate } from "./i18n";
+import type { Lang } from "./i18n";
 import type { Ingredient, View, WsError } from "./types";
-
-/** Format a duration in minutes for display. */
-export function formatMinutes(lang: Lang, minutes: number | null | undefined): string {
-  if (minutes == null || !Number.isFinite(minutes) || minutes <= 0) return "";
-  const total = Math.round(minutes);
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  if (h === 0) return translate(lang, "minutes", { n: m });
-  if (m === 0) return translate(lang, "hours", { h });
-  return translate(lang, "hours_minutes", { h, m });
-}
 
 /** Format an ingredient amount such as 0.5 -> "½" or 1.25 -> "1,25". */
 export function formatAmount(lang: Lang, amount: number | null): string {
@@ -81,52 +69,12 @@ export function isHttpUrl(text: string): boolean {
   }
 }
 
-/**
- * Text for a Picnic code (a reason of the status, a failed entry or the
- * translation_key `picnic_<code>` of an error), in the language of the panel.
- * Unknown codes fall back to the general Picnic error, never to English.
- */
-export function picnicText(lang: Lang, code: string | null | undefined): string {
-  const key = `picnic_code_${code ?? ""}`;
-  return translate(lang, hasText(key) ? (key as StringKey) : "picnic_code_error");
-}
-
-/** Map a WebSocket error to a translated, user friendly message. */
 /** `unscheduled_entry` or `plan_entry_lost` from `planner/set_servings` (as code or translation key), else null. */
 export function planErrorCode(err: unknown): "unscheduled_entry" | "plan_entry_lost" | null {
   const e = (err ?? {}) as WsError;
   for (const c of [e.code, e.translation_key])
     if (c === "unscheduled_entry" || c === "plan_entry_lost") return c;
   return null;
-}
-
-export function errorText(lang: Lang, err: unknown): string {
-  const e = (err ?? {}) as WsError;
-  // set_servings (0.5.0): the panel has its own words for these two codes.
-  const plan = planErrorCode(err);
-  if (plan) return translate(lang, plan === "unscheduled_entry" ? "err_unscheduled_entry" : "err_plan_entry_lost");
-  switch (e.code) {
-    case "source_error":
-      return translate(lang, "err_source_error");
-    case "source_blocked":
-      return translate(lang, "err_source_blocked");
-    case "not_found":
-      return e.translation_key === "picnic_nothing_to_undo"
-        ? picnicText(lang, "nothing_to_undo")
-        : translate(lang, "err_not_found");
-    case "kitchenowl_error":
-      return translate(lang, "err_kitchenowl_error");
-    case "kitchenowl_auth":
-      return translate(lang, "err_kitchenowl_auth");
-    case "picnic_unavailable":
-      return e.translation_key?.startsWith("picnic_")
-        ? picnicText(lang, e.translation_key.slice(7))
-        : translate(lang, "err_picnic_unavailable");
-    case "picnic_error":
-      return picnicText(lang, e.translation_key?.startsWith("picnic_") ? e.translation_key.slice(7) : "error");
-    default:
-      return e.message || translate(lang, "err_unknown");
-  }
 }
 
 /** Parse the panel sub path into a view. */
@@ -253,13 +201,4 @@ export function daysAgo(iso: string | null | undefined, zone?: string, now: Date
   const b = dayIn(now, zone).split("-").map(Number);
   const diff = Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
   return Math.max(0, diff);
-}
-
-/** "heute", "gestern", "vor 3 Tagen" (or English) for an ISO time; "" if unreadable. */
-export function relativeDay(lang: Lang, iso: string | null | undefined, zone?: string, now?: Date): string {
-  const n = daysAgo(iso, zone, now);
-  if (n == null) return "";
-  if (n === 0) return translate(lang, "day_today");
-  if (n === 1) return translate(lang, "day_yesterday");
-  return translate(lang, "day_ago", { n });
 }

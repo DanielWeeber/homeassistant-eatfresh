@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from "lit";
 import { failText, type Failure } from "../api/errors";
-import { t, type TextKey } from "../texts";
+import { t, type TextKey } from "../../i18n";
 
 /**
  * A card that says in one sentence what is wrong, with "Nochmal". `place` names the thing that did not load, for

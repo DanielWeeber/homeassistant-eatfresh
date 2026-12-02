@@ -2,18 +2,17 @@ import { LitElement, css, html, nothing, type PropertyValues, type TemplateResul
 import { property, state } from "lit/decorators.js";
 import { failText, failureOf, type Failure } from "../api/errors";
 import type { WsPicnicHit, WsPicnicProduct, WsShopItem } from "../api/types";
-import { QUERY_MAX, REST_MAX, euro, picnic, sumText } from "../app/picnic";
+import { QUERY_MAX, REST_MAX, euro, localQty, picnic, sumText } from "../app/picnic";
 import { Watch, inCart, store } from "../app/store";
 import { ui } from "../app/ui";
 import { waiting } from "../components/blocks";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
-import { lang, t } from "../texts";
+import { t } from "../../i18n";
 import { sheetCss } from "./styles";
 import { element } from "../define";
 
 const findItem = (id: number): WsShopItem | undefined => store.shop?.items.find((i) => i.item_id === id);
-const localQty = (text: string): string => (lang() === "de" ? text.replace(/(\d)\.(\d)/g, "$1,$2") : text);
 /** "1 kg · 1,49 €" */
 const packAndPrice = (p: WsPicnicProduct): string => [p.unit_quantity ?? "", p.price === null ? "" : euro(p.price)].filter(Boolean).join(" · ");
 
@@ -110,7 +109,7 @@ export class SheetPicnicProduct extends LitElement {
       .error {
         margin-top: 0;
       }
-      /* the hits: one tap remembers the product and closes the sheet */
+      /* the hits: one choice, as the aisle of an entry; one tap remembers the product and closes the sheet */
       .hits {
         margin-top: 14px;
       }
@@ -127,6 +126,25 @@ export class SheetPicnicProduct extends LitElement {
         .hit:hover {
           background: var(--ef-card-2);
         }
+      }
+      .dot {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        border: 2px solid var(--ef-ink);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      [aria-checked="true"] .dot::after {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--ef-ink);
+      }
+      [aria-checked="true"] .pn {
+        font-weight: 700;
       }
       .hit .price {
         flex: none;
@@ -223,6 +241,19 @@ export class SheetPicnicProduct extends LitElement {
     else void picnic.map(item, product);
   }
 
+  /** Arrow keys move between the hits, as in the sheet of the aisle; Space or Enter chooses. */
+  private onHitKey(e: KeyboardEvent): void {
+    const radios = [...this.renderRoot.querySelectorAll<HTMLElement>('.hits [role="radio"]')];
+    const at = radios.indexOf(e.target as HTMLElement);
+    if (at < 0) return;
+    let n = at;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") n = (at + 1) % radios.length;
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") n = (at - 1 + radios.length) % radios.length;
+    else return;
+    e.preventDefault();
+    radios[n].focus();
+  }
+
   private kept(product: WsPicnicProduct, label: string, word: string, run: () => void): TemplateResult {
     return html`<div class="kept">
       <span class="txt"><span class="pn">${product.name}</span>${packAndPrice(product) ? html`<span class="meta">${packAndPrice(product)}</span>` : nothing}</span>
@@ -300,13 +331,16 @@ export class SheetPicnicProduct extends LitElement {
           </div>`
         : nothing}
       ${this.phase === "done" && this.hits.length
-        ? html`<ul class="rows hits" aria-label=${t("picnic_hits_label")}>
-            ${this.hits.map((h) => {
+        ? html`<ul class="rows hits" role="radiogroup" aria-label=${t("picnic_hits_label")} @keydown=${this.onHitKey}>
+            ${this.hits.map((h, i) => {
               const is = current?.id === h.id;
               const pack = h.unit_quantity ?? "";
-              const mark = is ? t("picnic_current") : h.fits_rest ? t("picnic_fits_rest") : "";
+              const mark = h.fits_rest ? t("picnic_fits_rest") : "";
+              // The remembered product is the one in the tab order; without it the first hit.
+              const tab = is || (i === 0 && !this.hits.some((x) => x.id === current?.id));
               return html`<li>
-                <button class="hit" @click=${() => this.choose(item, h)}>
+                <button class="hit" role="radio" aria-checked=${is ? "true" : "false"} tabindex=${tab ? "0" : "-1"} @click=${() => this.choose(item, h)}>
+                  <span class="dot" aria-hidden="true"></span>
                   <span class="txt">
                     <span class="pn">${h.name}</span>
                     ${pack || mark ? html`<span class="meta">${pack}${pack && mark ? " · " : ""}${mark ? html`<span class="mark">${mark}</span>` : nothing}</span>` : nothing}

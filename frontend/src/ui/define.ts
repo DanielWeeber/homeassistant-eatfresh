@@ -10,7 +10,7 @@
  * This module runs before any element of the panel is registered (each of them imports it), so it sees the window
  * as the older build left it.
  */
-import { setLanguage, t } from "./texts";
+import { setLanguage, t } from "../i18n";
 
 /** Names an older build has registered: the panel (also that of 0.6.3) and the frame of the interface. */
 const OLDER = ["eatfresh-panel", "efa-frame"];

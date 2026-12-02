@@ -8,7 +8,7 @@ import { store } from "../app/store";
 import { ui } from "../app/ui";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
-import { t, type TextKey } from "../texts";
+import { t, type TextKey } from "../../i18n";
 import { sheetCss } from "./styles";
 import { element } from "../define";
 

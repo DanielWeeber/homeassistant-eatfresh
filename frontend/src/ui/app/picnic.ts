@@ -8,8 +8,9 @@
  */
 import { failText, type Failure } from "../api/errors";
 import type { WsPicnicProduct, WsPicnicSend, WsPicnicSendItem, WsShopItem, WsShopping } from "../api/types";
-import { locale, t, tn } from "../texts";
+import { lang, locale, t, tn } from "../../i18n";
 import { tell } from "./actions";
+import { plainAmount } from "./format";
 import { inCart, store } from "./store";
 import { ui, type Action } from "./ui";
 
@@ -29,6 +30,16 @@ const UNDO_ENTRY_CODES = new Set(["picnic_cart_changed", "picnic_maybe_no_undo",
 const lower = (s: string): string => s.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 const undo = (run: () => void | Promise<unknown>): Action => ({ label: t("undo"), run });
 
+/** An amount of the core ("0.5 l") as the language writes it. */
+export const localQty = (text: string): string => (lang() === "de" ? text.replace(/(\d)\.(\d)/g, "$1,$2") : text);
+/** The amount of an entry as a cook reads it: "320g" is "320 g"; text that is no plain amount stays as written. */
+export const qtyText = (text: string): string => plainAmount(text) ?? localQty(text);
+/** The line under the heading of the sheet "Produkt": "für 320 g", or "6 auf der Liste" for a bare number. */
+export const amountSub = (text: string): string => {
+  const qty = qtyText(text);
+  return /^\d+(?:[.,]\d+)?$/.test(text.trim()) ? t("picnic_product_sub_count", { n: qty }) : t("picnic_product_sub", { amount: qty });
+};
+
 let money: { locale: string; format: Intl.NumberFormat } | null = null;
 /** A price in cent as the language writes it: "1,49 €". */
 export const euro = (cents: number): string => {
@@ -38,7 +49,8 @@ export const euro = (cents: number): string => {
 
 /** What a run put into the cart, and what not. Counted in entries of the list, as the core answers. */
 export interface SendResult {
-  kind: "done" | "partial" | "failed";
+  /** "unclear": the call itself failed (no answer), so the core may have put products into the cart. */
+  kind: "done" | "partial" | "failed" | "unclear";
   /** Entries the run was asked for. */
   total: number;
   /** Entries surely in the cart (with at least their main product): what "Alles rückgängig" takes out again. */
@@ -383,6 +395,8 @@ class Picnic {
         return { name: i.name, entry };
       });
     if (!wanted.length) return;
+    // The list is not read by itself while the run goes: it would show the entry on its way as "maybe in the cart".
+    const release = store.holdShopPoll();
     this.sending = { done: 0, total: wanted.length };
     this.result = null;
     this.rowFailures.clear();
@@ -410,7 +424,7 @@ class Picnic {
       if (res.ok) {
         sent.push(...(res.value.sent ?? []));
         failed.push(...(res.value.failed ?? []));
-        if ((res.value.failed ?? []).some((f) => !f.code || !LIST_CODES.has(f.code))) stopped = true;
+        if (Picnic.stoppedIn(part.map((p) => p.entry), res.value.failed ?? [])) stopped = true;
       } else {
         broken = res.failure;
         untried += part.length;
@@ -437,8 +451,10 @@ class Picnic {
     }
 
     const sure = sent.filter((s) => !maybeIds.has(s.item_id));
+    // No answer at all (the connection, or a fault of the page): the core may have worked, so nothing is said for sure.
+    const unclear = !!broken && (broken.code === "offline" || broken.code === "unknown");
     const result: SendResult = {
-      kind: sure.length && !failed.length && !broken ? "done" : sure.length || maybeIds.size ? "partial" : "failed",
+      kind: sure.length && !failed.length && !broken ? "done" : sure.length || maybeIds.size ? "partial" : unclear ? "unclear" : "failed",
       total: wanted.length,
       sent: sure.map((s) => s.item_id),
       whole: sure.length - smallFailed.length,
@@ -454,11 +470,27 @@ class Picnic {
       result.why = first ? failText({ code: `picnic_${first.code || "error"}` }, "picnic_send_failed") : t("picnic_send_failed");
     }
     this.sending = null;
-    // The core answered for fewer entries than asked (one left the list meanwhile): the list shows what is there.
-    if (!broken && sent.length + failed.length < wanted.length) void store.loadShop(false);
+    release();
+    // The core answered for fewer entries than asked (one left the list meanwhile), or did not answer at all: the
+    // list shows what is there.
+    if (unclear || (!broken && sent.length + failed.length < wanted.length)) void store.loadShop(false);
     if (this.watchers > 0) this.result = result;
     else this.tellAway(result);
     this.emit();
+  }
+
+  /**
+   * The core stopped in this part: it reports the entries after the error as "not_tried", or the error is on the
+   * last entry of the part. "error" for an entry that asked only for a smaller pack the core does not have is about
+   * that entry alone; the core goes on after it.
+   */
+  private static stoppedIn(part: WsPicnicSendItem[], failed: WsPicnicSend["failed"]): boolean {
+    if (failed.some((f) => f.code === "not_tried")) return true;
+    const last = failed[failed.length - 1];
+    if (!last || last.item_id !== part[part.length - 1]?.item_id) return false;
+    if (last.code && LIST_CODES.has(last.code)) return false;
+    const asked = part.find((p) => p.item_id === last.item_id);
+    return !(last.code === "error" && asked && asked.amount < 1);
   }
 
   /** What the core answered, on the list at once: in the cart, or maybe there. */
@@ -482,6 +514,7 @@ class Picnic {
   /** The view is not on screen when the run ends: one line tells how it went. */
   private tellAway(r: SendResult): void {
     if (r.kind === "done") ui.say(`${tn("picnic_done", r.products)}.`);
+    else if (r.kind === "unclear") ui.fail(`${t("picnic_unclear_title")} ${t("picnic_unclear_hint")}`);
     else if (r.kind === "partial") ui.fail(t(r.other || r.smallFailed || r.why ? "picnic_partial_lead" : "picnic_partial_lead_maybe"));
     else ui.fail(`${t("picnic_failed_title")} ${r.why}`);
   }
@@ -510,13 +543,15 @@ class Picnic {
         continue;
       }
       const run = store.picnicUndo(item, true);
-      const res = run ? await run : null;
-      if (res?.ok) {
+      // A call for this entry is on its way already (a tap elsewhere): it settles the entry; the next one goes on.
+      if (!run) continue;
+      const res = await run;
+      if (res.ok) {
         back += 1;
         this.choice.set(id, false);
         continue;
       }
-      const failure: Failure = res ? res.failure : { code: "picnic_busy" };
+      const failure: Failure = res.failure;
       kept.push({ name: item.name, text: failText(failure, "shop_cart_undo_failed") });
       // What concerns this entry alone is settled (the list shows it as "maybe in the cart"); anything else may work later.
       if (!UNDO_ENTRY_CODES.has(failure.code)) {

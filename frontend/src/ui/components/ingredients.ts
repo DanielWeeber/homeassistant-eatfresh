@@ -5,7 +5,7 @@ import { Watch, type Ingredient } from "../app/store";
 import { ui } from "../app/ui";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
-import { t } from "../texts";
+import { t } from "../../i18n";
 import { element } from "../define";
 
 /** Amount for the narrow column, and what goes quietly after the name. The core has done the arithmetic. */

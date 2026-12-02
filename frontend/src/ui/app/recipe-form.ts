@@ -5,7 +5,7 @@
  */
 import type { Failure } from "../api/errors";
 import type { WsRecipeFields, WsRecipeForm } from "../api/types";
-import type { TextKey } from "../texts";
+import type { TextKey } from "../../i18n";
 
 /** Limits of the core (recipe_edit.py). Lengths count signs, as Python does. */
 export const LIMITS = { title: 128, intro: 2000, steps: 40, step: 1000, servings: 99, time: 1440, ingredients: 100, name: 128, amount: 64, tags: 30, tag: 64 } as const;

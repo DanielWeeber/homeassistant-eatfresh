@@ -6,7 +6,7 @@ import { Watch, store } from "../app/store";
 import { ui } from "../app/ui";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
-import { t } from "../texts";
+import { t } from "../../i18n";
 import { sheetCss } from "./styles";
 import { element } from "../define";
 

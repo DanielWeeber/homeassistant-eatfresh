@@ -12,7 +12,7 @@ import type { EfaTabs } from "../components/controls";
 import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
-import { t, tn } from "../texts";
+import { t, tn } from "../../i18n";
 import { element } from "../define";
 
 /** The week: every day a card with its tab, holding a dish with its photo, a note, or an empty place to fill. */

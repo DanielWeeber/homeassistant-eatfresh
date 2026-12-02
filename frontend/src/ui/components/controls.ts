@@ -4,7 +4,7 @@ import { Watch } from "../app/store";
 import { ui } from "../app/ui";
 import { icon } from "../icons";
 import { base, surface } from "../styles";
-import { t } from "../texts";
+import { t } from "../../i18n";
 import { element } from "../define";
 
 /** − 3 + */
@@ -51,6 +51,14 @@ export class EfaStepper extends LitElement {
         opacity: 0.3;
         cursor: default;
       }
+      /* The whole stepper disabled (a locked list): frame and buttons fade to 40%, the number stays readable. At its
+         minimum or maximum only the button at the end fades. */
+      .stepper.off {
+        border-color: color-mix(in srgb, var(--ef-ink) 40%, transparent);
+      }
+      .stepper.off button[disabled] {
+        opacity: 0.4;
+      }
       output {
         min-width: 34px;
         padding: 0 4px;
@@ -70,7 +78,7 @@ export class EfaStepper extends LitElement {
   }
 
   render(): TemplateResult {
-    return html`<div class="stepper" role="group" aria-label=${this.label || t("servings_label")}>
+    return html`<div class="stepper ${this.disabled ? "off" : ""}" role="group" aria-label=${this.label || t("servings_label")}>
       <button aria-label=${this.less || t("servings_less")} ?disabled=${this.disabled || this.value <= this.min} @click=${() => this.set(this.value - 1)}>${icon("minus")}</button>
       <output aria-live="polite">${this.value}${this.unit ? html` ${this.unit}` : nothing}</output>
       <button aria-label=${this.more || t("servings_more")} ?disabled=${this.disabled || this.value >= this.max} @click=${() => this.set(this.value + 1)}>${icon("plus")}</button>
@@ -156,6 +164,8 @@ export interface TabOption {
   label: string;
   /** A second, quiet word: a count. */
   sub?: string;
+  /** A tab set apart from its row (what is hidden): no plate, a dashed outline; its state shows in form, not colour. */
+  aside?: boolean;
 }
 
 /**
@@ -274,6 +284,12 @@ export class EfaTabs extends LitElement {
       .ground .tab:focus-visible {
         outline-color: var(--ef-ink);
       }
+      .ground .tab.aside:not(.on) {
+        background: transparent;
+        color: var(--ef-ink);
+        border: 2px dashed var(--ef-ink-2);
+        border-bottom: 0;
+      }
     `,
   ];
 
@@ -316,7 +332,7 @@ export class EfaTabs extends LitElement {
         <div role="tablist" aria-label=${this.label} @keydown=${this.onKey}>
           ${this.options.map((o) => {
             const on = o.value === this.value;
-            return html`<button role="tab" class="tab ${on ? "on" : ""}" aria-selected=${on ? "true" : "false"} tabindex=${on ? "0" : "-1"} @click=${() => this.pick(o.value)}>
+            return html`<button role="tab" class="tab ${on ? "on" : ""} ${o.aside ? "aside" : ""}" aria-selected=${on ? "true" : "false"} tabindex=${on ? "0" : "-1"} @click=${() => this.pick(o.value)}>
               <span>${o.label}</span> ${o.sub ? html`<span class="sub">${o.sub}</span>` : nothing}
             </button>`;
           })}

@@ -2,23 +2,25 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 import { failText, picnicText } from "../api/errors";
 import type { WsShopItem, WsShopping } from "../api/types";
-import { PIECES_MAX, SEND_MAX, euro, linePrice, packText, picnic, type SendResult, type Totals } from "../app/picnic";
+import { PIECES_MAX, SEND_MAX, euro, linePrice, localQty, packText, picnic, qtyText, type SendResult, type Totals } from "../app/picnic";
 import { link, router } from "../app/router";
-import { notInCart } from "../app/shop-actions";
+import { listFailure, notInCart } from "../app/shop-actions";
 import { Watch, inCart, store } from "../app/store";
 import { ui } from "../app/ui";
 import { failureCard, waiting } from "../components/blocks";
+import "../components/clamp";
 import "../components/controls";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
-import { lang, pieces, t, tn } from "../texts";
+import { pieces, t, tn } from "../../i18n";
 import { element } from "../define";
 
-/** The folds stay as the user left them while the panel is open; null follows the list. */
-const memo: { self: boolean | null; never: boolean } = { self: null, never: false };
-
-/** An amount of the core ("0.5 l") as the language writes it. */
-const localQty = (text: string): string => (lang() === "de" ? text.replace(/(\d)\.(\d)/g, "$1,$2") : text);
+/**
+ * The folds stay as the user left them while the panel is open; null follows the list. A choice by hand for "Kaufst
+ * du selbst" counts only while "Für Picnic" is as empty (or not) as when it was made: once nothing is left for
+ * Picnic, the fold stands open again.
+ */
+const memo: { self: boolean | null; selfEmpty: boolean; never: boolean } = { self: null, selfEmpty: false, never: false };
 
 /**
  * Picnic (/eatfresh/picnic): what goes into the Picnic cart, with its product, its pieces and what it costs,
@@ -28,6 +30,7 @@ const localQty = (text: string): string => (lang() === "de" ? text.replace(/(\d)
 @element("efa-picnic")
 export class ViewPicnic extends LitElement {
   @state() private showSelf = memo.self;
+  @state() private selfEmpty = memo.selfEmpty;
   @state() private showNever = memo.never;
   private stop: Array<() => void> = [];
 
@@ -144,6 +147,10 @@ export class ViewPicnic extends LitElement {
         gap: 12px;
         min-height: 44px;
       }
+      /* The caps label of a card is no control: on the phone it takes a line of 32px. */
+      .phone .ghead {
+        min-height: 32px;
+      }
       .ghead h2 {
         flex: 1;
         min-width: 0;
@@ -158,9 +165,54 @@ export class ViewPicnic extends LitElement {
         border-top: 1px solid var(--ef-rule);
       }
 
-      /* a row: the tick "senden" with the ingredient and its amount, below it the product, its pieces and its price */
+      /*
+       * a row on a narrow list, in two bands: the tick "senden" with the ingredient, its amount and the pieces; below
+       * it the product with its pack (a tap changes it) and the price. A smaller pack or a rest adds its own line.
+       */
       .prow {
-        padding: 4px 0 14px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 12px;
+        align-items: center;
+        padding: 0 0 4px;
+      }
+      /* The band of the product keeps a target of 44px and lies 2px into the space above and below it. */
+      .band > .prod {
+        margin-block: -2px;
+      }
+      .prow > .pick {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .below,
+      .pline.whole {
+        display: contents;
+      }
+      .pline.whole > efa-stepper {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .below > :not(.pline.whole),
+      .pline.whole > .band {
+        grid-column: 1 / -1;
+        margin-left: 42px;
+      }
+      /* product and price on one band */
+      .band {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .band > .prod {
+        flex: 1 1 auto;
+      }
+      /* the smaller pack: its band, and its pieces below it at the right */
+      .pline.small {
+        display: grid;
+        justify-items: end;
+      }
+      .pline.small > .band {
+        justify-self: stretch;
       }
       .pick {
         width: 100%;
@@ -207,37 +259,67 @@ export class ViewPicnic extends LitElement {
         color: var(--ef-ink-2);
         overflow-wrap: anywhere;
       }
-      .below {
-        display: grid;
-        gap: 10px;
-        margin-left: 42px;
-      }
-      .pline {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas: "txt price" "ctl ctl";
-        gap: 8px 12px;
-        align-items: start;
-      }
-      .ptxt {
-        grid-area: txt;
-        display: grid;
-        gap: 1px;
-      }
-      .pname {
+      /* the product: name and pack on one line on a narrow list (the name shortened by whole words); a tap changes it */
+      .prod {
+        min-width: 0;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 -8px;
+        padding: 2px 8px;
+        border-radius: 10px;
         font-size: 15px;
         line-height: 1.35;
+        transition: background-color 0.15s;
+      }
+      @media (hover: hover) {
+        .prod:hover:not([disabled]) {
+          background: var(--ef-card-2);
+        }
+        .prod:hover:not([disabled]) .pn {
+          text-decoration: underline;
+          text-decoration-thickness: 1.5px;
+          text-underline-offset: 4px;
+        }
+      }
+      .prod[disabled] {
+        cursor: default;
+      }
+      .prod[disabled] > .ic {
+        opacity: 0.4;
+      }
+      .prod .pt {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 8px;
+      }
+      /*
+       * The name takes what the pack leaves, shortened by whole words; the pack stands beside the arrow. Where that
+       * would leave the name less than about two words (a long pack, a smaller pack), the pack goes below the name.
+       */
+      .pn {
+        flex: 1 1 0;
+        min-width: min(100%, 7em);
         font-weight: 600;
-        overflow-wrap: anywhere;
       }
-      .pmeta {
-        font-size: 15px;
-        line-height: 1.35;
+      .pm {
+        flex: none;
         color: var(--ef-ink-2);
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .prod > .ic {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        color: var(--ef-ink-2);
       }
       .price {
-        grid-area: price;
+        justify-self: end;
         font-size: 16px;
         line-height: 1.3;
         font-weight: 700;
@@ -248,18 +330,10 @@ export class ViewPicnic extends LitElement {
       /* What does not go along is not part of the sum: its price steps back. So does a price Picnic did not give. */
       .prow:not(.on) .price,
       .price.none,
-      .pline.zero .pname {
+      .pline.zero .pn {
         font-weight: 500;
         color: var(--ef-ink-2);
       }
-      .ctl {
-        grid-area: ctl;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      .ctl .btn,
       .rest .btn,
       .plain .btn {
         flex: none;
@@ -280,7 +354,10 @@ export class ViewPicnic extends LitElement {
       .below .error {
         margin-top: 0;
       }
-      /* a row without a product: an open place, and the one step that fills it (quiet beside the name on a narrow list) */
+      /*
+       * a row without a product: an open place, and the one step that fills it (quiet beside the name on a narrow
+       * list). The open place and the name are one button to the same sheet, with the look of an open slot.
+       */
       .prow.empty {
         display: flex;
         align-items: center;
@@ -292,8 +369,25 @@ export class ViewPicnic extends LitElement {
         min-width: 0;
       }
       .prow.empty .below {
+        display: block;
         flex: none;
         margin-left: 0;
+      }
+      .fill .box {
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+      @media (hover: hover) {
+        .fill:hover:not([disabled]) .box.open {
+          background: var(--ef-ground-2);
+          border-style: solid;
+          border-color: var(--ef-ink);
+        }
+      }
+      .fill[disabled] {
+        cursor: default;
+      }
+      .fill[disabled] .box {
+        opacity: 0.4;
       }
       .choose {
         justify-self: start;
@@ -319,22 +413,57 @@ export class ViewPicnic extends LitElement {
         color: var(--ef-ink-2);
       }
 
-      /* from a middle width on the ingredient stands beside its product */
+      /* from a middle width on the ingredient stands beside its product, and a product line is one line */
       @container picnic-list (min-width: 560px) {
         .prow {
-          display: grid;
           grid-template-columns: minmax(170px, 0.62fr) minmax(0, 1.38fr);
           column-gap: 24px;
           align-items: start;
-          padding: 8px 0 10px;
+          padding: 6px 0 8px;
         }
         .below {
+          grid-column: 2;
+          grid-row: 1;
+          display: grid;
+          gap: 4px;
+        }
+        .pline.whole,
+        .pline.small {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto 92px;
+          grid-template-areas: "prod step price";
+          justify-items: stretch;
+          align-items: center;
+          min-height: 48px;
+          column-gap: 16px;
+        }
+        .pline > .band {
+          display: contents;
+        }
+        .band > .prod {
+          grid-area: prod;
+        }
+        .pline.whole > efa-stepper,
+        .pline.small > efa-stepper {
+          grid-area: step;
+        }
+        .band > .price {
+          grid-area: price;
+        }
+        .below > :not(.pline.whole),
+        .pline.whole > .band {
+          grid-column: auto;
           margin-left: 0;
-          padding-top: 4px;
         }
-        .pline {
-          grid-template-columns: minmax(0, 1fr) 92px;
+        /* There is room for the name on two lines, and the pack below it. */
+        .prod .pt {
+          flex-direction: column;
+          align-items: stretch;
         }
+        .pn {
+          flex: none;
+        }
+
         .prow.empty {
           display: grid;
           column-gap: 24px;
@@ -357,32 +486,12 @@ export class ViewPicnic extends LitElement {
           display: block;
         }
       }
-      /* on a wide list a row is one line: ingredient, product, pieces, price, "Ändern" */
+      /* on a wide list a row is one line: ingredient, product, pieces, price */
       @container picnic-list (min-width: 780px) {
         .prow,
         .prow.empty {
           grid-template-columns: 216px minmax(0, 1fr);
           column-gap: 20px;
-        }
-        .below {
-          padding-top: 0;
-          gap: 4px;
-        }
-        .pline {
-          grid-template-columns: minmax(0, 1fr) auto 92px auto;
-          grid-template-areas: "txt step price edit";
-          align-items: center;
-          min-height: 48px;
-          column-gap: 16px;
-        }
-        .ctl {
-          display: contents;
-        }
-        efa-stepper {
-          grid-area: step;
-        }
-        .edit {
-          grid-area: edit;
         }
       }
 
@@ -615,54 +724,63 @@ export class ViewPicnic extends LitElement {
     </header>`;
   }
 
-  private sum(totals: Totals): TemplateResult {
-    if (!totals.entries) return html`<p class="sum">${t("picnic_none_chosen")}</p>`;
+  /** What the ticked rows come to; nothing while none is ticked (the bar or the card beside the list says so). */
+  private sum(totals: Totals): TemplateResult | typeof nothing {
+    if (!totals.entries) return nothing;
     return html`<p class="sum">
       <b>${tn("picnic_products", totals.products)}</b> · ${pieces("picnic_about", { sum: html`<b>${euro(totals.cents)}</b>` })}${totals.unpriced ? ` (${tn("picnic_unpriced", totals.unpriced)})` : ""}
     </p>`;
   }
 
-  /** One product of a row: its name and pack, what its pieces cost, the pieces, and the way to another product. */
+  /**
+   * One product of a row: its name and pack (a tap opens the sheet to change it), what its pieces cost, and the
+   * pieces. On a narrow list the pieces of the main product stand on the line of the tick (see the styles).
+   */
   private line(item: WsShopItem, small: boolean, locked: boolean): TemplateResult {
     const product = (small ? item.small : item.product)!;
     const main = picnic.amountOf(item);
     const less = picnic.smallOf(item);
     const n = small ? less : main;
     const meta = [small ? t("picnic_small_tag") : "", packText(product, n)].filter(Boolean).join(" · ");
-    return html`<div class="pline ${n < 1 ? "zero" : ""}">
-      <div class="ptxt"><span class="pname">${product.name}</span>${meta ? html`<span class="pmeta">${meta}</span>` : nothing}</div>
+    return html`<div class="pline ${small ? "small" : "whole"} ${n < 1 ? "zero" : ""}">
+      <div class="band">
+      <button
+        class="prod"
+        aria-label=${t(small ? "picnic_small_change_for" : "picnic_change_for", { name: item.name })}
+        aria-haspopup="dialog"
+        ?disabled=${locked}
+        @click=${() => ui.openSheet({ kind: "picnic-product", id: item.item_id, small })}
+      >
+        <span class="pt">
+          <span class="pn"><efa-clamp .lines=${ui.layout === "phone" ? 1 : 2} .text=${product.name}></efa-clamp></span>
+          ${meta ? html`<span class="pm">${meta}</span>` : nothing}
+        </span>
+        ${icon("right", "s")}
+      </button>
       <span class="price ${n >= 1 && product.price === null ? "none" : ""}">${linePrice(product, n)}</span>
-      <div class="ctl">
-        <efa-stepper
-          .value=${n}
-          .min=${(small ? main : less) >= 1 ? 0 : 1}
-          .max=${PIECES_MAX}
-          label=${t("picnic_qty", { name: product.name })}
-          less=${t(small ? "picnic_small_less" : "picnic_less")}
-          more=${t(small ? "picnic_small_more" : "picnic_more")}
-          ?disabled=${locked}
-          @change=${(e: CustomEvent<number>) => (small ? picnic.setSmallAmount(item, e.detail) : picnic.setAmount(item, e.detail))}
-        ></efa-stepper>
-        <button
-          class="btn quiet small edit"
-          aria-label=${t(small ? "picnic_small_change_for" : "picnic_change_for", { name: item.name })}
-          aria-haspopup="dialog"
-          ?disabled=${locked}
-          @click=${() => ui.openSheet({ kind: "picnic-product", id: item.item_id, small })}
-        >
-          ${t("picnic_change")}
-        </button>
       </div>
+      <efa-stepper
+        .value=${n}
+        .min=${(small ? main : less) >= 1 ? 0 : 1}
+        .max=${PIECES_MAX}
+        label=${t("picnic_qty", { name: product.name })}
+        less=${t(small ? "picnic_small_less" : "picnic_less")}
+        more=${t(small ? "picnic_small_more" : "picnic_more")}
+        ?disabled=${locked}
+        @change=${(e: CustomEvent<number>) => (small ? picnic.setSmallAmount(item, e.detail) : picnic.setAmount(item, e.detail))}
+      ></efa-stepper>
     </div>`;
   }
 
   private row(item: WsShopItem, shop: WsShopping, locked: boolean, wanted = true): TemplateResult {
     const on = picnic.picked(item);
     const can = picnic.sendable(item) && !locked;
-    const said = item.description ? `${item.name}, ${item.description}` : item.name;
+    const qty = item.description ? qtyText(item.description) : "";
+    const said = qty ? `${item.name}, ${qty}` : item.name;
     const failure = picnic.failureOf(item.item_id);
+    const choose = (): void => ui.openSheet({ kind: "picnic-product", id: item.item_id, small: false });
     const what = html`<span class="txt">
-      <span class="what"><span class="name">${item.name}</span>${item.description ? html`<span class="qty">${item.description}</span>` : nothing}</span>
+      <span class="what"><span class="name">${item.name}</span>${qty ? html`<span class="qty">${qty}</span>` : nothing}</span>
       ${item.cart_hint ? html`<span class="sub">${t("shop_cart_hint", { qty: item.cart_hint })}</span>` : nothing}
     </span>`;
     return html`<li class="prow ${on ? "on" : ""} ${item.product ? "" : "empty"}">
@@ -670,7 +788,9 @@ export class ViewPicnic extends LitElement {
         ? html`<button class="pick ${on ? "on" : ""}" role="checkbox" aria-checked=${on ? "true" : "false"} aria-label=${t("picnic_take", { name: said })} aria-disabled=${can ? "false" : "true"} @click=${() => can && picnic.setPicked(item, !on)}>
             <span class="box">${on ? icon("check", "s") : nothing}</span>${what}
           </button>`
-        : html`<div class="pick"><span class="box open" aria-hidden="true"></span>${what}</div>`}
+        : html`<button class="pick fill" aria-label=${t("picnic_choose_for", { name: item.name })} aria-haspopup="dialog" ?disabled=${locked || !shop.picnic.search} @click=${choose}>
+            <span class="box open" aria-hidden="true"></span>${what}
+          </button>`}
       <div class="below">
         ${item.product
           ? this.line(item, false, locked)
@@ -679,7 +799,7 @@ export class ViewPicnic extends LitElement {
               aria-label=${t("picnic_choose_for", { name: item.name })}
               aria-haspopup="dialog"
               ?disabled=${locked || !shop.picnic.search}
-              @click=${() => ui.openSheet({ kind: "picnic-product", id: item.item_id, small: false })}
+              @click=${choose}
             >
               ${icon("search", "s")} ${t("picnic_choose")}
             </button>`}
@@ -730,6 +850,13 @@ export class ViewPicnic extends LitElement {
         <h2 class="t1">${icon("check")}<span>${tn("picnic_done", r.products)}</span></h2>
         <p class="hint">${t("picnic_done_hint")}</p>
         <div class="stack">${toList(primary ? "primary" : "secondary")} ${undoAll}</div>
+      </section>`;
+    if (r.kind === "unclear")
+      return html`<section class="card said" role="alert" aria-label=${t("picnic_result_label")}>
+        <h2 class="t2">${t("picnic_unclear_title")}</h2>
+        ${r.why ? html`<p>${r.why}</p>` : nothing}
+        <p class="hint">${t("picnic_unclear_hint")}</p>
+        <div class="stack">${toList(primary ? "primary" : "secondary")}</div>
       </section>`;
     if (r.kind === "failed")
       return html`<section class="card said" role="alert" aria-label=${t("picnic_result_label")}>
@@ -803,7 +930,7 @@ export class ViewPicnic extends LitElement {
       return html`<div class=${cls}>
         ${this.field()}
         <div class="body">
-          <div class="pc"><div class="main">${loadState === "error" ? failureCard(store.shopFailure, "shop_failed", () => store.retryShop()) : this.skeleton()}</div></div>
+          <div class="pc"><div class="main">${loadState === "error" ? failureCard(listFailure(store.shopFailure).failure, listFailure(store.shopFailure).place, () => store.retryShop()) : this.skeleton()}</div></div>
         </div>
       </div>`;
     if (shop.picnic.reason_code === "not_set_up")
@@ -833,11 +960,17 @@ export class ViewPicnic extends LitElement {
     const totals = picnic.totals(rest);
     const r = picnic.result;
     const desk = ui.layout === "desk";
-    const hasAction = rest.some((i) => picnic.sendable(i)) || !!picnic.sending;
-    const showSelf = this.showSelf ?? (theirs.length === 0 && !r);
+    // After a run that put everything in, with nothing ticked: the result card and its way back to the list are the
+    // view; the bar comes back once a row is ticked.
+    const settled = r?.kind === "done" && !totals.entries && !picnic.sending;
+    const hasAction = (rest.some((i) => picnic.sendable(i)) || !!picnic.sending) && !settled;
+    const empty = theirs.length === 0;
+    const byHand = this.showSelf !== null && this.selfEmpty === empty ? this.showSelf : null;
+    const showSelf = byHand ?? (empty && !r);
     const missing = available ? theirs.filter((i) => !i.product).length : 0;
     const foldSelf = (): void => {
       this.showSelf = memo.self = !showSelf;
+      this.selfEmpty = memo.selfEmpty = empty;
     };
     const foldNever = (): void => {
       this.showNever = memo.never = !this.showNever;
@@ -859,11 +992,11 @@ export class ViewPicnic extends LitElement {
                 : nothing}
             ${theirs.length || r?.kind !== "done"
               ? html`<section class="card sect" aria-label=${t("picnic_for")}>
-                  <header class="ghead"><h2 class="label">${t("picnic_for")}</h2>${theirs.length ? html`<span class="n">${theirs.length}</span>` : nothing}</header>
                   ${theirs.length
-                    ? html`<ul class="rows">${theirs.map((i) => this.row(i, shop, locked))}</ul>`
+                    ? html`<header class="ghead"><h2 class="label">${t("picnic_for")}</h2><span class="n">${theirs.length}</span></header>
+                        <ul class="rows">${theirs.map((i) => this.row(i, shop, locked))}</ul>`
                     : html`<div class="said">
-                        <h3 class="t2">${t("picnic_empty_title")}</h3>
+                        <h2 class="t2">${t("picnic_empty_title")}</h2>
                         <p class="hint">${t("picnic_empty_hint")}</p>
                         <div class="stack"><a class="btn secondary" href=${link({ name: "einkauf" })}>${t("picnic_to_list")}</a></div>
                       </div>`}
@@ -875,7 +1008,7 @@ export class ViewPicnic extends LitElement {
                   <ul class="rows plain">
                     ${maybe.map(
                       (i) => html`<li>
-                        <span class="txt"><span class="what"><span class="name">${i.name}</span>${i.description ? html`<span class="qty">${i.description}</span>` : nothing}</span>${i.product ? html`<span class="sub">${i.product.name}</span>` : nothing}</span>
+                        <span class="txt"><span class="what"><span class="name">${i.name}</span>${i.description ? html`<span class="qty">${qtyText(i.description)}</span>` : nothing}</span>${i.product ? html`<span class="sub">${i.product.name}</span>` : nothing}</span>
                         <button class="btn quiet small" aria-label=${t("shop_not_in_cart_for", { name: i.name })} ?disabled=${store.shopPending(i.item_id) || !!picnic.sending} @click=${() => notInCart(i)}>${t("shop_not_in_cart")}</button>
                       </li>`,
                     )}
@@ -901,7 +1034,7 @@ export class ViewPicnic extends LitElement {
                         <ul class="rows plain">
                           ${never.map(
                             (i) => html`<li>
-                              <span class="txt"><span class="what"><span class="name">${i.name}</span>${i.description ? html`<span class="qty">${i.description}</span>` : nothing}</span></span>
+                              <span class="txt"><span class="what"><span class="name">${i.name}</span>${i.description ? html`<span class="qty">${qtyText(i.description)}</span>` : nothing}</span></span>
                               <button class="btn quiet small" aria-label=${t("picnic_take_back_for", { name: i.name })} ?disabled=${!!picnic.sending} @click=${() => picnic.skip(i, false)}>${t("picnic_take_back")}</button>
                             </li>`,
                           )}

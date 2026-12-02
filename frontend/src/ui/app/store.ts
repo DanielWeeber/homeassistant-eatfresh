@@ -45,6 +45,7 @@ import type {
 import { addDays, dayIn, mondayOf, startServings, weekDays } from "./format";
 import { hit, own, refKey, sameRef, type RecipeRef, type Route } from "./router";
 import { shell } from "./shell";
+import { sameSource } from "./source";
 
 export type Load = "idle" | "loading" | "ready" | "error";
 
@@ -289,34 +290,6 @@ const toCook = (r: WsCollectionRecipe): CookRecipe => ({
 });
 
 /** A hit of the recipe sites as a card shows it. */
-/**
- * A comparable form of the address of a recipe page (as the core compares them, in short): scheme, "www.", case of
- * the host, a slash at the end, the fragment and tracking parameters do not matter.
- */
-export function sameSource(url: string): string {
-  const text = url.trim();
-  if (!text) return "";
-  try {
-    const u = new URL(text.includes("//") ? text : `https://${text}`);
-    const host = u.hostname.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
-    const path = u.pathname.replace(/\/+$/, "");
-    const query = [...u.searchParams.entries()]
-      .filter(([k]) => !/^(utm_.*|fbclid|gclid|ref|share)$/i.test(k))
-      .map(([k, v]) => `${k}=${v}`)
-      .sort()
-      .join("&");
-    let decoded = path;
-    try {
-      decoded = decodeURIComponent(path);
-    } catch {
-      /* keep it as it is */
-    }
-    return `${host}${u.port ? `:${u.port}` : ""}${decoded}${query ? `?${query}` : ""}`;
-  } catch {
-    return "";
-  }
-}
-
 export const hitIdea = (h: WsSearchHit): Idea => ({ ref: hit(h.key), title: h.title ?? "", photo: photoOf(h), minutes: h.total_time ?? null, sourceId: h.source ?? "", url: h.url ?? "", servings: null });
 
 const toIngredient = (i: WsIngredient, gone: Set<string>): Ingredient => {
@@ -447,6 +420,8 @@ export class Store {
   private shopAt = 0;
   /** Whether the read that failed last tidied; "Nochmal" asks the same. */
   private shopTidyAsked = true;
+  /** Reading by itself waits while this is above 0. */
+  private shopHolds = 0;
   private shopWatchers = 0;
   private shopTick = 0;
   private shopQuiet = 0;
@@ -499,8 +474,11 @@ export class Store {
     void this.fill(s, read);
   }
 
-  /** A view is on screen, or the user came back to it: read what it needs and what has grown old. */
-  visit(route: Route, returned = false): void {
+  /**
+   * A view is on screen, or the user came back to it: read what it needs and what has grown old. `opened`: the panel
+   * was built anew (Home Assistant does that when the user comes back from another panel), which counts as opening.
+   */
+  visit(route: Route, returned = false, opened = false): void {
     if (!shell.hass) return;
     this.needPlan();
     if (route.name === "start" || route.name === "woche" || route.name === "rezepte") this.needCookbook();
@@ -524,7 +502,7 @@ export class Store {
       this.needCookbook();
       if (this.shopReading) return;
       // Opening the view tidies (entries of the cart leave the list after 3 days); coming back only reads.
-      if (!returned || this.shopLoad === "idle") void this.loadShop(true);
+      if (!returned || opened || this.shopLoad === "idle") void this.loadShop(true);
       else void this.loadShop(false);
     }
     if (route.name === "rezept" || route.name === "kochen") {
@@ -539,7 +517,8 @@ export class Store {
     if (this.cookbook.state === "error") this.needCookbook();
     if (this.openStock.state === "error") void this.fill(this.openStock, () => this.api.listOpen());
     if (this.tagsStock.state === "error") void this.fill(this.tagsStock, () => this.api.tags());
-    if (this.shopLoad === "error") this.retryShop();
+    // "Nochmal" of another view: the list is only read (tidying belongs to opening the list itself).
+    if (this.shopLoad === "error") void this.loadShop(false);
   }
 
   // ------------------------------------------------------------------ plan: reading
@@ -1603,7 +1582,7 @@ export class Store {
     this.shopWatchers += 1;
     if (this.shopWatchers === 1) {
       this.shopTick = window.setInterval(() => {
-        if (document.visibilityState !== "visible" || this.shopReading || this.shopOps.some((op) => op.doneAt === null)) return;
+        if (document.visibilityState !== "visible" || this.shopReading || this.shopHolds > 0 || this.shopOps.some((op) => op.doneAt === null)) return;
         if (this.shopLoad === "ready" && Date.now() - this.shopAt >= SHOP_POLL_MS) void this.loadShop(false);
       }, SHOP_TICK_MS);
     }
@@ -1613,6 +1592,17 @@ export class Store {
       on = false;
       this.shopWatchers -= 1;
       if (this.shopWatchers === 0) window.clearInterval(this.shopTick);
+    };
+  }
+
+  /** No reading by itself until the returned function is called (while products go into the Picnic cart). */
+  holdShopPoll(): () => void {
+    this.shopHolds += 1;
+    let on = true;
+    return () => {
+      if (!on) return;
+      on = false;
+      this.shopHolds -= 1;
     };
   }
 
@@ -1739,9 +1729,8 @@ export class Store {
   }
 
   /** The amount of an entry (S13): the text shows at once; `expect` is the amount the list showed. */
-  shopUpdate(item: WsShopItem, description: string): Promise<Result<WsShopUpdate>> | null {
+  shopUpdate(item: WsShopItem, description: string, expect = item.description): Promise<Result<WsShopUpdate>> | null {
     const id = item.item_id;
-    const expect = item.description;
     return this.shopOnce(id, async () => {
       const res = await this.shopRun(
         (shop) => {

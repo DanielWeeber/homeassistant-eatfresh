@@ -1,4 +1,4 @@
-import { t, type TextKey } from "../texts";
+import { t, type TextKey } from "../../i18n";
 import type { WsError } from "./types";
 
 /** What went wrong, as the code of the core (or "offline" when Home Assistant itself is out of reach). */

@@ -8,7 +8,7 @@ import "../components/clamp";
 import "../components/controls";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
-import { t } from "../texts";
+import { t } from "../../i18n";
 import { sheetCss } from "./styles";
 import { element } from "../define";
 

@@ -37,7 +37,7 @@ import { waiting } from "../components/blocks";
 import "../components/photo";
 import { icon } from "../icons";
 import { base, controls, surface } from "../styles";
-import { t, tn, type TextKey } from "../texts";
+import { t, tn, type TextKey } from "../../i18n";
 import { element } from "../define";
 
 /** The photo of the form: the one that is stored, none, or one from the device that waits in the core. */
@@ -58,6 +58,26 @@ const PHOTO_SENTENCES: Record<string, TextKey> = {
 
 /** Unsaved input is kept in the browser this long after the last change (and at once when the page goes). */
 const KEEP_MS = 400;
+
+let pen: CanvasRenderingContext2D | null | undefined;
+/** Width the text of a field takes in its own font, in px; null where the browser cannot measure it. */
+const textWidth = (input: HTMLInputElement): number | null => {
+  if (pen === undefined) pen = document.createElement("canvas").getContext("2d");
+  if (!pen) return null;
+  const s = getComputedStyle(input);
+  pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+  return pen.measureText(input.value).width;
+};
+
+/** One save of a new recipe and its repetition after upload_expired: its number and the first try it is judged by. */
+interface Attempt {
+  request: string;
+  firstSent: string | null;
+  firstBlob: Blob | null;
+  /** The beginning of the form this try was made in (ViewEdit.round). */
+  round: number;
+  retried?: boolean;
+}
 
 const same = (a: string, b: string): boolean => a.toLocaleLowerCase() === b.toLocaleLowerCase();
 
@@ -105,6 +125,8 @@ export class ViewEdit extends LitElement {
   private firstSent: string | null = null;
   /** The photo file that first try sent (null: none). */
   private firstBlob: Blob | null = null;
+  /** Counts the beginnings of this form (start()): a save still on its way knows that the form began anew. */
+  private round = 0;
   /** The page may go without a question (saved, or the user said so). */
   private free = false;
   private photoSeq = 0;
@@ -179,9 +201,10 @@ export class ViewEdit extends LitElement {
         max-width: 46ch;
         margin-top: 6px;
       }
-      /* a number field is narrow, and grows with what was typed up to the column, so a wrong entry stays readable */
+      /* a number field is narrow, and grows with what was typed up to the column, so a wrong entry stays readable:
+         by the measured width of its text (--text), else by its number of characters */
       .input.num {
-        width: min(100%, max(112px, calc(var(--chars, 0) * 1.15ch + 44px)));
+        width: min(100%, max(112px, calc(var(--text, calc(var(--chars, 0) * 1.15ch)) + 44px)));
       }
       .input.num input {
         font-variant-numeric: tabular-nums;
@@ -362,6 +385,16 @@ export class ViewEdit extends LitElement {
         flex: 1;
         margin: 0;
       }
+      /* the place of a step: the large narrow numeral of the recipe page */
+      .step-top .n {
+        font-family: var(--ef-font-narrow);
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 800;
+        font-stretch: 78%;
+        font-variant-numeric: tabular-nums;
+        color: var(--ef-ink);
+      }
 
       /* categories: boxes to tick, in columns */
       .ticks {
@@ -476,6 +509,10 @@ export class ViewEdit extends LitElement {
       }
       .form {
         display: contents;
+      }
+      /* the fields wait for the answer to the offer: they look as they are, not to be used (as a disabled control) */
+      .form.held > * {
+        opacity: 0.4;
       }
 
       /* tablet: the card stands in the middle, as the recipe does */
@@ -659,6 +696,10 @@ export class ViewEdit extends LitElement {
       this.refit = false;
       for (const area of this.renderRoot.querySelectorAll("textarea")) this.fit(area);
     }
+    for (const input of this.renderRoot.querySelectorAll<HTMLInputElement>(".input.num input")) {
+      const width = textWidth(input);
+      if (width !== null) (input.parentElement as HTMLElement).style.setProperty("--text", `${Math.ceil(width)}px`);
+    }
     if (changedProps.has("keyboard") && this.keyboard > 0) this.keepInSight();
     if (changedProps.has("draft") || changedProps.has("photo")) this.keepSoon();
     if (this.faultDue && !this.saving) {
@@ -670,6 +711,7 @@ export class ViewEdit extends LitElement {
   // ------------------------------------------------------------------ loading
 
   private async start(): Promise<void> {
+    this.round += 1;
     this.key = draftKey(shell.hass?.user?.id, this.recipe);
     if (this.recipe === null) {
       // A form that begins anew (also the same element put in again by Home Assistant) saves with a number of its
@@ -1285,23 +1327,26 @@ export class ViewEdit extends LitElement {
     return moved;
   }
 
-  private async create(now: Clean, retried = false): Promise<void> {
+  private async create(now: Clean, attempt?: Attempt): Promise<void> {
     const fields: WsRecipeFields = filled(now.fields);
     if (this.photo.kind === "new") fields.photo = { token: this.photo.token };
     const sent = JSON.stringify({ ...fields, photo: undefined });
     // The photo counts as input too: the chosen file, the same through a new upload of it (again()).
     const blob = this.photo.kind === "new" ? this.photo.blob : null;
-    if (this.firstSent === null) {
-      this.firstSent = sent;
-      this.firstBlob = blob;
-      // Kept before it goes out: input that comes back after the page went knows what was sent, and with which number.
-      this.keepNow();
+    if (!attempt) {
+      if (this.firstSent === null) {
+        this.firstSent = sent;
+        this.firstBlob = blob;
+        // Kept before it goes out: input that comes back after the page went knows what was sent, and with which number.
+        this.keepNow();
+      }
+      attempt = { request: this.request, firstSent: this.firstSent, firstBlob: this.firstBlob, round: this.round };
     }
-    // The answer is judged by the values of this try: the form may begin anew (start()) while it is on its way.
-    const firstSent = this.firstSent;
-    const firstBlob = this.firstBlob;
+    // The number, the first try and the answer belong to this try, also to its repetition after upload_expired: the
+    // form may begin anew (start()) while it is on its way, with a number and a first try of its own.
+    const { request, firstSent, firstBlob } = attempt;
     // The same number for every try of this form: a first try that got through never becomes a second recipe.
-    const res = await store.createRecipe(this.request, fields);
+    const res = await store.createRecipe(request, fields);
     // Saved: nothing is kept, also when the panel was left while the answer was on its way.
     if (res.ok) {
       this.free = true;
@@ -1342,9 +1387,12 @@ export class ViewEdit extends LitElement {
       router.replace({ name: "rezept", ref: own(id) }, true);
       return;
     }
+    // The form began anew while this try was on its way: its input stands in the offer (kept before it went out,
+    // with its number); the fields shown now are not the ones it sent, so nothing of it is told at them or tried again.
+    if (attempt.round !== this.round) return;
     const failure = res.failure;
     if (failure.code === "upload_expired") {
-      if (!retried && (await this.again())) return this.create(now, true);
+      if (!attempt.retried && (await this.again())) return this.create(now, { ...attempt, retried: true });
       if (!this.faults.has("photo")) this.photoFault("upload_expired");
       this.toFault();
       return;
@@ -1599,7 +1647,7 @@ export class ViewEdit extends LitElement {
             const wrong = bad(`step-${s.key}`);
             return html`<li class="step">
               <div class="step-top">
-                <label class="lab" for="f-step-${s.key}">${t("step_label", { n })}</label>
+                <label class="lab" for="f-step-${s.key}"><span class="n" aria-hidden="true">${n}</span><span class="sr">${t("step_label", { n })}</span></label>
                 <button type="button" class="icon-btn" id="up-step-${s.key}" aria-label=${t("step_up", { n })} ?disabled=${i === 0} @click=${() => this.moveStep(s.key, -1)}>${icon("up")}</button>
                 <button type="button" class="icon-btn" id="down-step-${s.key}" aria-label=${t("step_down", { n })} ?disabled=${i === d.steps.length - 1} @click=${() => this.moveStep(s.key, 1)}>
                   ${icon("down")}
@@ -1732,7 +1780,7 @@ export class ViewEdit extends LitElement {
         </div>`;
     }
     // While the offer stands the fields wait for its answer: input typed now would be replaced by "Wiederherstellen".
-    return html`<form class="form" novalidate aria-label=${t("form_label")} ?inert=${this.saving || !!this.offer} @submit=${(e: Event) => e.preventDefault()}>
+    return html`<form class="form ${this.offer ? "held" : ""}" novalidate aria-label=${t("form_label")} ?inert=${this.saving || !!this.offer} @submit=${(e: Event) => e.preventDefault()}>
       ${this.hero(layout)}
       <div class="top">${this.top()}</div>
       ${this.ingredients()} ${this.steps()} ${this.tags()}

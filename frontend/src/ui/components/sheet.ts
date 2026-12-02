@@ -3,7 +3,7 @@ import { property, query } from "lit/decorators.js";
 import { shell } from "../app/shell";
 import { icon } from "../icons";
 import { base, controls } from "../styles";
-import { t } from "../texts";
+import { t } from "../../i18n";
 import { element } from "../define";
 
 /**
@@ -116,12 +116,14 @@ export class EfaSheet extends LitElement {
   firstUpdated(): void {
     this.dlg.show();
     this.dlg.focus();
-    this.addEventListener("keydown", this.onKey);
+    // On the window, not on the sheet: Escape closes it also when the focus is no longer inside (a button that had it
+    // was disabled or went away). The page behind the sheet is inert, so no other Escape is waiting there.
+    window.addEventListener("keydown", this.onKey);
     shell.lockScroll(true);
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.removeEventListener("keydown", this.onKey);
+    window.removeEventListener("keydown", this.onKey);
     shell.lockScroll(false);
   }
   private onKey = (e: KeyboardEvent): void => {

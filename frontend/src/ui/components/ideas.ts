@@ -2,7 +2,7 @@ import { css, html, nothing, type TemplateResult } from "lit";
 import { store } from "../app/store";
 import { ui } from "../app/ui";
 import { icon } from "../icons";
-import { t } from "../texts";
+import { t } from "../../i18n";
 import { waiting } from "./blocks";
 import "./recipe-card";
 

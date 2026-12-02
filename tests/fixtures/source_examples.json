@@ -1,0 +1,177 @@
+{
+  "about": "Addresses of recipe pages and their comparable form. The core (normalize_source) and the panel (frontend/src/ui/app/source.ts, sameSource) both have to give exactly this form.",
+  "examples": [
+    {
+      "url": "https://www.example.com/rezept/kuerbissuppe/",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "http://example.com/rezept/kuerbissuppe",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "example.com/rezept/kuerbissuppe",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "  HTTPS://WWW.Example.COM/rezept/kuerbissuppe#zubereitung  ",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "https://example.com./rezept/kuerbissuppe",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "https://example.com:443/rezept/kuerbissuppe",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "http://example.com:80/rezept/kuerbissuppe",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "http://example.com:443/rezept/kuerbissuppe",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "https://example.com:8443/rezept/kuerbissuppe",
+      "normalized": "example.com:8443/rezept/kuerbissuppe"
+    },
+    {
+      "url": "https://someone@example.com/rezept/kuerbissuppe",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "https://example.com/rezept/k%C3%BCrbissuppe",
+      "normalized": "example.com/rezept/kürbissuppe"
+    },
+    {
+      "url": "https://example.com/rezept/kürbissuppe",
+      "normalized": "example.com/rezept/kürbissuppe"
+    },
+    {
+      "url": "https://example.com/rezept/a%2Fb",
+      "normalized": "example.com/rezept/a%2Fb"
+    },
+    {
+      "url": "https://example.com/rezept//doppelt///",
+      "normalized": "example.com/rezept/doppelt"
+    },
+    {
+      "url": "https://example.com/rezept/kuerbissuppe/amp/",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "https://example.com/amp/rezept/kuerbissuppe",
+      "normalized": "example.com/rezept/kuerbissuppe"
+    },
+    {
+      "url": "https://example.com/AMP",
+      "normalized": "example.com"
+    },
+    {
+      "url": "https://example.com/rezept/kaputt%E0%A4%A",
+      "normalized": "example.com/rezept/kaputt�%A"
+    },
+    {
+      "url": "https://example.com/rezept/kaputt%zz",
+      "normalized": "example.com/rezept/kaputt%zz"
+    },
+    {
+      "url": "https://example.com/rezept/%FF",
+      "normalized": "example.com/rezept/�"
+    },
+    {
+      "url": "https://example.com/rezept/./teil/../suppe",
+      "normalized": "example.com/rezept/./teil/../suppe"
+    },
+    {
+      "url": "https://example.com/r?utm_source=x&utm_medium=y&fbclid=abc&gclid=1",
+      "normalized": "example.com/r"
+    },
+    {
+      "url": "https://example.com/r?id=2&utm_source=x&b=1",
+      "normalized": "example.com/r?b=1&id=2"
+    },
+    {
+      "url": "https://example.com/r?b=1&id=2",
+      "normalized": "example.com/r?b=1&id=2"
+    },
+    {
+      "url": "https://example.com/r?ID=2&Utm_Campaign=herbst",
+      "normalized": "example.com/r?ID=2"
+    },
+    {
+      "url": "https://example.com/r?pk_campaign=a&mtm_source=b&hsa_acc=c&msclkid=d&igshid=e&_ga=f&mc_cid=g&ref=pin&share=1&amp=1",
+      "normalized": "example.com/r"
+    },
+    {
+      "url": "https://example.com/r?p=123",
+      "normalized": "example.com/r?p=123"
+    },
+    {
+      "url": "https://example.com/r?s=suppe+mit+linsen",
+      "normalized": "example.com/r?s=suppe+mit+linsen"
+    },
+    {
+      "url": "https://example.com/r?s=suppe%20mit%20linsen",
+      "normalized": "example.com/r?s=suppe+mit+linsen"
+    },
+    {
+      "url": "https://example.com/r?q=a%26b&x=%C3%A4",
+      "normalized": "example.com/r?q=a%26b&x=%C3%A4"
+    },
+    {
+      "url": "https://example.com/r?flag&empty=&x=1",
+      "normalized": "example.com/r?empty=&flag=&x=1"
+    },
+    {
+      "url": "https://example.com/r?x=1&&x=0",
+      "normalized": "example.com/r?x=0&x=1"
+    },
+    {
+      "url": "https://example.com/r?name=*'()!~",
+      "normalized": "example.com/r?name=%2A%27%28%29%21~"
+    },
+    {
+      "url": "https://example.com/r?",
+      "normalized": "example.com/r"
+    },
+    {
+      "url": "https://example.com/r#?id=2",
+      "normalized": "example.com/r"
+    },
+    {
+      "url": "https://example.com",
+      "normalized": "example.com"
+    },
+    {
+      "url": "https://example.com/",
+      "normalized": "example.com"
+    },
+    {
+      "url": "www.example.com",
+      "normalized": "example.com"
+    },
+    {
+      "url": "//example.com/rezept",
+      "normalized": "example.com/rezept"
+    },
+    {
+      "url": "ftp://example.com/rezept",
+      "normalized": "example.com/rezept"
+    },
+    {
+      "url": "https://[::1]/rezept",
+      "normalized": "[::1]/rezept"
+    },
+    {
+      "url": "",
+      "normalized": ""
+    },
+    {
+      "url": "   ",
+      "normalized": ""
+    }
+  ]
+}
