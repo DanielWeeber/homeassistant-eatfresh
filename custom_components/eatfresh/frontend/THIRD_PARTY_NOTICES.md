@@ -161,10 +161,10 @@ The new interface is set in Archivo. Two font files are shipped in `custom_compo
 
 | File | Content |
 | --- | --- |
-| `archivo-latin.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo), variable font (weight 400 to 800, width 62 to 125), Latin subset |
+| `archivo-latin.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo) version 2.001, variable font (weight 100 to 900, width 62 to 125; the interface uses weight 400 to 800), Latin subset |
 | `archivo-latin-ext.woff2` | the same font, Latin Extended subset |
 
-The files are the subsets of the family as Google Fonts serves them (version 25 of its files), unchanged. The license text lies next to them in `fonts/OFL.txt` and reads:
+The files are cut from the variable font `fonts/variable/Archivo[wdth,wght].ttf` of the Archivo project, commit `211127690e8ff106c36c935f7e5e697114cff103` (the project publishes no releases or tags), with `pyftsubset` from fontTools 4.60.1 and Brotli 1.1.0. Only characters, layout features and hinting are removed; outlines, axes and metrics are those of the source. `release.json` (section `fonts`) holds the SHA-256 of the source file and of the shipped files, the code points of each file and the command to cut them again. The license text lies next to them in `fonts/OFL.txt`, byte for byte the `OFL.txt` of the same commit, and reads:
 
     Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 

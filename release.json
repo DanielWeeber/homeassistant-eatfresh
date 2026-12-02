@@ -11,5 +11,35 @@
   "new_ws_commands": ["eatfresh/planner/range", "eatfresh/shopping/summary", "eatfresh/collection/recipe_form", "eatfresh/collection/update", "eatfresh/collection/create", "eatfresh/collection/undo_update", "eatfresh/shopping/add", "eatfresh/shopping/update", "eatfresh/shopping/remove", "eatfresh/shopping/undo", "eatfresh/shopping/set_buyer"],
   "new_entities": [],
   "kitchenowl_rights_changed": true,
-  "summary": "Working branch of 1.0.0, not released: several weeks of the meal plan in one answer, single plan entries to the shopping list with on_list per entry, ingredient names and main group in the collection, photos in two widths with a cache and average colour, a count of open list entries, a second panel for the new surface; stage 2: change and create own recipes in KitchenOwl (with an own photo, a revision against changes elsewhere, undo for 10 minutes, a request id against double taps) only after a tap in the panel and never deleting anything, and a code per failed source of the search; stage 3: free entries of the shopping list (typed text read into name and amount, adding up with entries already there), changing the amount, removing without \"done\", undo for 10 minutes, the choice \"self or Picnic\" per recipe group, and the origin of each list entry (which recipes and days put it there) in eatfresh/shopping, with a switch that only reads; all only after a tap in the panel, never deleting an item or a recipe, never calling Picnic."
+  "summary": "Working branch of 1.0.0, not released: several weeks of the meal plan in one answer, single plan entries to the shopping list with on_list per entry, ingredient names and main group in the collection, photos in two widths with a cache and average colour, a count of open list entries, a second panel for the new surface; stage 2: change and create own recipes in KitchenOwl (with an own photo, a revision against changes elsewhere, undo for 10 minutes, a request id against double taps) only after a tap in the panel and never deleting anything, and a code per failed source of the search; stage 3: free entries of the shopping list (typed text read into name and amount, adding up with entries already there), changing the amount, removing without \"done\", undo for 10 minutes, the choice \"self or Picnic\" per recipe group, and the origin of each list entry (which recipes and days put it there) in eatfresh/shopping, with a switch that only reads; all only after a tap in the panel, never deleting an item or a recipe, never calling Picnic.",
+  "fonts": {
+    "files": {
+      "custom_components/eatfresh/frontend/fonts/archivo-latin.woff2": "6343d46f0452e8514792531d4541b6d57dcaf7105c15b66ebab217ae7d406978",
+      "custom_components/eatfresh/frontend/fonts/archivo-latin-ext.woff2": "464ef3da9ceec85f240de4e31a77fd0431780bf28e06a5b639adb43b6f975535",
+      "custom_components/eatfresh/frontend/fonts/OFL.txt": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b"
+    },
+    "origin": {
+      "project": "Archivo (Omnibus-Type)",
+      "version": "2.001",
+      "url": "https://github.com/Omnibus-Type/Archivo",
+      "ref": "211127690e8ff106c36c935f7e5e697114cff103",
+      "ref_note": "The project publishes no releases or tags; the files are taken from this commit of the branch master.",
+      "file": "fonts/variable/Archivo[wdth,wght].ttf",
+      "file_url": "https://github.com/Omnibus-Type/Archivo/raw/211127690e8ff106c36c935f7e5e697114cff103/fonts/variable/Archivo%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "664bbeb10522dac35c174a3860aaecad7b1ad3a0fc8b0d26888e26c824ec556d",
+      "license_file": "OFL.txt",
+      "license_sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b"
+    },
+    "subset": true,
+    "tools": {
+      "fonttools": "4.60.1",
+      "brotli": "1.1.0"
+    },
+    "command": "SOURCE_DATE_EPOCH=0 pyftsubset 'Archivo[wdth,wght].ttf' --flavor=woff2 --layout-features=ccmp,dnom,frac,liga,locl,numr,pnum,rvrn,tnum,kern,mark,mkmk --layout-scripts=DFLT,latn --no-hinting --name-IDs=0,1,2,3,4,5,6,14 --no-recalc-timestamp --drop-tables+=DSIG --glyph-names --notdef-outline --no-prune-codepage-ranges --unicodes=<unicodes> --output-file=<file>",
+    "unicodes": {
+      "archivo-latin.woff2": "000D,0020-007E,00A0-00FF,0102,0131,0152-0153,02BC,02C6,02DA,02DC,0300-0301,0303-0304,0308-0309,0323,2009,2013-2014,2018-201A,201C-201E,2022,2026,2032-2033,2039-203A,2044,20AC,2122,2191,2193,2212,2215,FEFF",
+      "archivo-latin-ext.woff2": "000D,0020,0041,00A0,00C1,0100-0130,0132-0151,0154-017F,018F,0192,019D,01A0-01A1,01AF-01B0,01C4-01DC,01E6-01E7,01EA-01EB,01FA-021B,022A-022D,0230-0233,0237,0259,0272,02B9-02BA,02BC,02C7,02C9,02DD,0300-0301,0303-0304,0308-0309,0323,1E24-1E25,1E62-1E63,1E6C-1E6D,1E80-1E85,1E9E,1EF2-1EF9,2020,20A1,20A3-20A4,20A6-20A7,20A9,20AB,20AD,20B1-20B2,20B5,20B9-20BA,20BC-20BD,2113"
+    },
+    "axes": "wght 100 to 900 (default 600), wdth 62 to 125 (default 100), unchanged from the source"
+  }
 }

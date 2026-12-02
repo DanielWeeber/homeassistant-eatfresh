@@ -37,9 +37,15 @@ FIELDS: dict[str, type] = {
     "summary": str,
 }
 
+# 1.0.0: origin and SHA-256 of the shipped font files (checked in test_v100_fonts.py).
+OPTIONAL_FIELDS: dict[str, type] = {"fonts": dict}
+
 
 def test_fields_and_types() -> None:
-    assert set(RELEASE) == set(FIELDS)
+    assert set(FIELDS) <= set(RELEASE) <= set(FIELDS) | set(OPTIONAL_FIELDS)
+    for key, kind in OPTIONAL_FIELDS.items():
+        if key in RELEASE:
+            assert isinstance(RELEASE[key], kind), key
     for key, kind in FIELDS.items():
         assert isinstance(RELEASE[key], kind), key
     # 1.0.0: a working branch carries ".devN" (never tagged or released).
