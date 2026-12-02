@@ -7,7 +7,7 @@ from typing import Final
 
 DOMAIN: Final = "eatfresh"
 NAME: Final = "EatFresh"
-VERSION: Final = "1.0.0.dev2"
+VERSION: Final = "1.0.0.dev3"
 
 REPOSITORY_URL: Final = "https://github.com/DanielWeeber/homeassistant-eatfresh"
 USER_AGENT: Final = f"EatFresh/{VERSION} (+{REPOSITORY_URL})"
@@ -173,6 +173,11 @@ ERR_UNDO_EXPIRED: Final = "undo_expired"
 ERR_PHOTO_TOO_LARGE: Final = "photo_too_large"
 ERR_PHOTO_UNREADABLE: Final = "photo_unreadable"
 ERR_INVALID_FORMAT: Final = "invalid_format"
+# 1.0.0, stage 3: free entries of the shopping list. The typed text has no
+# name or is too long; the amount text on the list is not the one the panel
+# showed (``translation_placeholders.current`` is the text on the list).
+ERR_INVALID_TEXT: Final = "invalid_text"
+ERR_ENTRY_CHANGED: Final = "entry_changed"
 
 # Picnic
 # Ingredients with a remembered product, excluded ingredients and marks of
@@ -205,3 +210,18 @@ MAX_SHOP_DEPARTMENTS: Final = 500
 CATEGORY_CACHE_TTL: Final = timedelta(minutes=5)
 # Items whose category is written after one transfer, at most.
 MAX_CATEGORY_WRITES: Final = 40
+# 1.0.0, stage 3: where an entry of the list comes from (``shop_origin``):
+# at most this many entries, contributions per entry and days per
+# contribution; the choice "self or Picnic" per group (``shop_buyers``): at
+# most this many, this many days.
+MAX_SHOP_ORIGIN: Final = 600
+MAX_ORIGIN_PARTS: Final = 12
+SHOP_ORIGIN_KEEP_DAYS: Final = 60
+MAX_SHOP_BUYERS: Final = 200
+SHOP_BUYER_KEEP_DAYS: Final = 30
+# Free entries: undo marks (memory only) for 10 minutes, at most 20, once;
+# request ids against a double tap for one hour, at most 50.
+SHOP_UNDO_TTL: Final = 600.0  # seconds
+MAX_SHOP_UNDO: Final = 20
+SHOP_REQUEST_TTL: Final = 3600.0  # seconds
+MAX_SHOP_REQUESTS: Final = 50

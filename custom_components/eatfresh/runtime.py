@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import re
 import time
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Iterable, Mapping, Sequence
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 import aiohttp
@@ -17,7 +19,7 @@ from homeassistant.util import dt as dt_util
 from yarl import URL
 
 from . import kitchenowl as kitchenowl_module
-from . import picnic, recipe_edit
+from . import picnic, recipe_edit, shop_memory
 from .categories import canonical_category, category_names, suggest_categories
 from .const import (
     CATEGORY_CACHE_TTL,
@@ -33,6 +35,9 @@ from .const import (
     DOMAIN,
     DONE_DAYS,
     ERR_ALREADY_PLANNED,
+    ERR_ENTRY_CHANGED,
+    ERR_INVALID_FORMAT,
+    ERR_INVALID_TEXT,
     ERR_ITEM_GONE,
     ERR_NOT_DONE,
     ERR_NOT_FOUND,
@@ -70,6 +75,14 @@ from .errors import (
 )
 from .http import UnsafeAddress, check_public_url, host_matches, split_url
 from .kitchenowl import ingredient_key, item_rows, merge_items, normalize_source
+from .list_text import (
+    MAX_LIST_AMOUNT,
+    MAX_LIST_TEXT,
+    check_name,
+    clean_list_text,
+    normalize_amount,
+    parse_list_text,
+)
 from .models import Ingredient, Recipe, SearchHit, split_key
 from .picnic_amount import suggest_split
 from .portions import (
@@ -142,12 +155,17 @@ class ShoppingListPartial(KitchenOwlError):
 class ShoppingEntryError(EatFreshError):
     """An entry of the shopping list cannot be ticked off or put back.
 
-    ``code`` is the WebSocket error code (the panel shows the message).
+    ``code`` is the WebSocket error code (the panel shows the message),
+    ``placeholders`` the ``translation_placeholders`` (1.0.0, stage 3:
+    ``current`` of ``entry_changed``), empty for most codes.
     """
 
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(
+        self, code: str, message: str, placeholders: dict[str, str] | None = None
+    ) -> None:
         super().__init__(message)
         self.code = code
+        self.placeholders = placeholders or {}
 
 
 @dataclass(slots=True)
@@ -416,8 +434,11 @@ class EatFreshData:
     # One run of taking old cart entries off the list at a time.
     _takeoff_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # One ticking off or putting back at a time, so two calls never write
-    # the same entry twice.
+    # the same entry twice. Every change of the list by EatFresh takes it
+    # (1.0.0, stage 3: free entries, undo and transfers as well).
     _shop_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # Counts the changes of the list that ended (see :meth:`_shop_writing`).
+    _shop_changes: int = 0
     # Running changes of servings and moves (they finish even if the caller
     # goes).
     _servings_tasks: set[asyncio.Task[None]] = field(default_factory=set)
@@ -437,6 +458,14 @@ class EatFreshData:
     )
     # One new own recipe at a time, so a double tap creates only one.
     _create_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # 1.0.0, stage 3: undo marks of free entries and the answers of their
+    # request ids (memory only, with limits).
+    shop_undo: shop_memory.ShopUndoStore = field(
+        default_factory=shop_memory.ShopUndoStore
+    )
+    shop_requests: shop_memory.ShopRequestStore = field(
+        default_factory=shop_memory.ShopRequestStore
+    )
 
     def __post_init__(self) -> None:
         """Let the memory of ingredients learn from KitchenOwl's answers.
@@ -2063,10 +2092,15 @@ class EatFreshData:
                         kitchenowl_id, from_day, to_day, servings
                     ):
                         self.store.async_move_on_list(kitchenowl_id, from_day, to_day)
+                        self.store.async_move_shop_origin(
+                            kitchenowl_id, from_day, to_day
+                        )
                         return
                     raise
-                # "On the list" goes with the entry (1.0.0).
+                # "On the list" goes with the entry (1.0.0), and so does the
+                # day of the origin of its list entries (stage 3).
                 self.store.async_move_on_list(kitchenowl_id, from_day, to_day)
+                self.store.async_move_shop_origin(kitchenowl_id, from_day, to_day)
             finally:
                 await self._async_refresh_planner()
 
@@ -2192,8 +2226,13 @@ class EatFreshData:
             entry_servings(entry_of[key], default) if key in entry_of else None
             for key, _id in planned
         ]
+        # The day of each entry goes with it, for the origin of the list
+        # entries (1.0.0, stage 3).
+        days = [date.fromisoformat(key[:10]) for key, _id in planned]
         try:
-            added = await self.async_add_to_shopping_list(recipe_ids, servings)
+            added = await self.async_add_to_shopping_list(
+                recipe_ids, servings, days=days
+            )
         except ShoppingListPartial as err:
             self.store.async_set_week_list_time(
                 week.week_start,
@@ -2221,7 +2260,7 @@ class EatFreshData:
             for offset in range(weeks)
         ]
 
-    async def async_planner_entries_to_list(
+    async def async_planner_entries_to_list(  # noqa: PLR0912, PLR0915
         self, wanted: Sequence[tuple[int, date]]
     ) -> tuple[int, list[dict[str, Any]]]:
         """Put the ingredients of single meal plan entries on the list (1.0.0).
@@ -2258,6 +2297,7 @@ class EatFreshData:
             added = 0
             first: dict[str, dict[str, Any]] = {}
             prepared = False
+            before: list[dict[str, Any]] | None = None
             stop: EatFreshError | None = None
             try:
                 for recipe_id, day in wanted:
@@ -2293,11 +2333,14 @@ class EatFreshData:
                         result["error"] = RecipeNotFound(NOT_IN_COLLECTION)
                         continue
                     if not prepared:
-                        await self.async_before_list_transfer()
+                        before = await self.async_before_list_transfer()
                         prepared = True
                     try:
                         added += await self._async_add_recipe_to_list(
-                            recipe_id, entry_servings(plan[key], default)
+                            recipe_id,
+                            entry_servings(plan[key], default),
+                            day=day,
+                            before=before,
                         )
                     except KitchenOwlAuthError as err:
                         result["error"] = stop = err
@@ -2366,6 +2409,8 @@ class EatFreshData:
         self,
         recipe_ids: list[int],
         servings: int | Sequence[int | None] | None = None,
+        *,
+        days: Sequence[date | None] | None = None,
     ) -> int:
         """Put the ingredients of KitchenOwl recipes on the shopping list.
 
@@ -2378,19 +2423,28 @@ class EatFreshData:
         The amounts are scaled to ``servings``: one number for all recipes,
         or one per recipe (same order). Where it is None, the start value of
         the recipe counts.
+
+        ``days`` (internal, 1.0.0 stage 3): the day of the meal plan of each
+        recipe (same order) for the origin of the list entries; None (the
+        recipe page, the action) means no day.
         """
         await self.async_require_own(recipe_ids)
+        before: list[dict[str, Any]] | None = None
         if recipe_ids:
-            await self.async_before_list_transfer()
+            before = await self.async_before_list_transfer()
         if servings is None or isinstance(servings, int):
             each: list[int | None] = [servings] * len(recipe_ids)
         else:
             each = list(servings) + [None] * (len(recipe_ids) - len(servings))
+        day_of = list(days or [])[: len(recipe_ids)]
+        day_of += [None] * (len(recipe_ids) - len(day_of))
         added = 0
         try:
             for done, recipe_id in enumerate(recipe_ids):
                 try:
-                    added += await self._async_add_recipe_to_list(recipe_id, each[done])
+                    added += await self._async_add_recipe_to_list(
+                        recipe_id, each[done], day=day_of[done], before=before
+                    )
                 except EatFreshError as err:
                     if done == 0:
                         raise
@@ -2403,13 +2457,19 @@ class EatFreshData:
         return added
 
     async def _async_add_recipe_to_list(
-        self, recipe_id: int, servings: int | None = None
+        self,
+        recipe_id: int,
+        servings: int | None = None,
+        *,
+        day: date | None = None,
+        before: list[dict[str, Any]] | None = None,
     ) -> int:
         """Restore missing ingredients of a recipe, then put it on the list.
 
         The recipe is read once (by the restore, else here); its ``yields``
         is the base for scaling the amounts to ``servings`` (None: the start
-        value of the recipe).
+        value of the recipe). ``day`` and ``before`` are for the origin of
+        the list entries (see :meth:`_remember_origin`).
         """
         recipe: Any = None
         if self.store.recipe_ingredients(recipe_id):
@@ -2429,23 +2489,92 @@ class EatFreshData:
                 kitchenowl_module.yields_of(recipe.get("yields")),
                 self.default_servings,
             )
-        return await self._async_send_recipe_to_list(recipe_id, recipe, servings)
+        return await self._async_send_recipe_to_list(
+            recipe_id, recipe, servings, day=day, before=before
+        )
 
     async def _async_send_recipe_to_list(
-        self, recipe_id: int, recipe: dict[str, Any], servings: int | None
+        self,
+        recipe_id: int,
+        recipe: dict[str, Any],
+        servings: int | None,
+        *,
+        day: date | None = None,
+        before: list[dict[str, Any]] | None = None,
     ) -> int:
         """Put one recipe, as just read, on the list, scaled to ``servings``.
 
         The amount texts are scaled by :func:`.kitchenowl.shopping_items`
         (``shopping_items(recipe, servings)`` gives each item with its
-        ``Scaled`` result, exactly as sent).
+        ``Scaled`` result, exactly as sent). Every way of a recipe to the
+        list passes here, so the origin of the entries is remembered here.
+
+        Under the lock of the list (1.0.0, stage 3): a change of an entry
+        (``eatfresh/shopping/update`` and the others) never writes over an
+        amount this transfer adds.
         """
-        added = await self.client.add_recipe_to_shoppinglist(
-            self.shoppinglist_id, recipe_id, recipe=recipe, servings=servings
-        )
-        self._remember_list_exact(recipe, servings)
+        async with self._shop_writing():
+            added = await self.client.add_recipe_to_shoppinglist(
+                self.shoppinglist_id, recipe_id, recipe=recipe, servings=servings
+            )
+            self._remember_list_exact(recipe, servings)
+            self._remember_origin(recipe_id, recipe, servings, day, before)
         self._queue_category_writes(recipe)
         return added
+
+    @asynccontextmanager
+    async def _shop_writing(self) -> AsyncIterator[None]:
+        """Hold the lock of the list for a change and count it when it ends.
+
+        A refresh of the list that read it while a change ran, or before a
+        change ended, does not tidy EatFresh's marks with that read (see
+        :meth:`async_shopping`).
+        """
+        async with self._shop_lock:
+            try:
+                yield
+            finally:
+                self._shop_changes += 1
+
+    def _remember_origin(
+        self,
+        recipe_id: int,
+        recipe: Mapping[str, Any],
+        servings: int | None,
+        day: date | None,
+        before: list[dict[str, Any]] | None,
+    ) -> None:
+        """Remember that a recipe (on ``day``) put its items on the list.
+
+        An item that was on the list before the transfer (``before``, the
+        list as read then) without any origin gets a part without recipe
+        first: it stays "free" as well. An item that was not on the list
+        then but is still under "Done" is a new row: the parts of the bought
+        entry go (not those of this transfer). Never raises: the transfer is
+        done.
+        """
+        try:
+            listed = {int(row["id"]) for row in before or ()}
+            started = getattr(before, "started", None)
+            bought = self.store.shop_done_ids() if started is not None else set()
+            name = recipe.get("name")
+            part = {
+                "recipe_id": int(recipe_id),
+                "name": " ".join(name.split()) if isinstance(name, str) else None,
+                "date": day.isoformat() if day is not None else None,
+            }
+            for item, _scaled in kitchenowl_module.shopping_items(recipe, servings):
+                item_id = int(item["id"])
+                parts: list[dict[str, Any]] = []
+                if item_id in listed and self.store.shop_origin(item_id) is None:
+                    parts.append({"recipe_id": None, "name": None, "date": None})
+                parts.append(part)
+                fresh = item_id not in listed and item_id in bought
+                self.store.async_add_shop_origin(
+                    item_id, parts, drop_before=started if fresh else None
+                )
+        except Exception:
+            _LOGGER.exception("Remembering the origin of the list entries failed")
 
     async def async_before_list_transfer(self) -> list[dict[str, Any]] | None:
         """Read the shopping list once before a transfer and tidy the store.
@@ -2458,21 +2587,28 @@ class EatFreshData:
         first (see :meth:`_async_take_off_cart`).
 
         Returns the rows as read (without the entries just taken off), or
-        None when reading failed. Never raises (only a cancel goes through):
-        the transfer always goes on. More tidying before a transfer belongs
-        here as well.
+        None when reading failed; ``started`` of the rows is when the read
+        began. Never raises (only a cancel goes through): the transfer
+        always goes on. More tidying before a transfer belongs here as well.
+
+        Under the lock of the list (1.0.0, stage 3), so no change by
+        EatFresh runs between the read and the tidying.
         """
-        try:
-            rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
-            if not isinstance(rows, list):
-                raise TypeError(f"unexpected list: {type(rows).__name__}")
-            rows = await self._async_take_off_cart(rows)
-            self.store.async_prune_list_exact(rows)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Reading the list before a transfer failed: %r", err)
-            self.store.async_clear_list_exact()
-            return None
-        return rows
+        async with self._shop_writing():
+            started = dt_util.utcnow()
+            try:
+                rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
+                if not isinstance(rows, list):
+                    raise TypeError(f"unexpected list: {type(rows).__name__}")
+                rows = await self._async_take_off_cart(rows)
+                self.store.async_prune_list_exact(rows)
+                # The origin of entries that left the list goes (stage 3).
+                self.store.async_prune_shop_origin(rows, started)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug("Reading the list before a transfer failed: %r", err)
+                self.store.async_clear_list_exact()
+                return None
+            return _ListBefore(rows, started)
 
     def _remember_list_exact(
         self, recipe: Mapping[str, Any], servings: int | None
@@ -2491,7 +2627,9 @@ class EatFreshData:
 
     # ----- Picnic -------------------------------------------------------
 
-    async def async_shopping(self, hass: HomeAssistant) -> dict[str, Any]:
+    async def async_shopping(
+        self, hass: HomeAssistant, *, tidy: bool = True
+    ) -> dict[str, Any]:
         """Return the shopping list with the remembered Picnic products.
 
         Reads only KitchenOwl and the store, never Picnic. Entries surely in
@@ -2508,7 +2646,15 @@ class EatFreshData:
         and ``done_days``. The categories of the household are read at most
         every few minutes, at the same time as the list; if that fails, the
         list still comes, with the names of :func:`department_name`.
+
+        1.0.0, stage 3: with ``tidy`` False nothing is written to KitchenOwl
+        (no entry of the cart leaves the list); only EatFresh's own marks
+        are tidied. Each entry has ``from``, ``free``, ``group`` and
+        ``buyer`` (see :meth:`_shop_item`); ``groups`` are the groups of
+        "by recipe" in order (see :meth:`_shop_groups`).
         """
+        started = dt_util.utcnow()
+        changes = self._shop_changes
         categories_task = asyncio.ensure_future(self._async_categories())
         try:
             rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
@@ -2516,73 +2662,22 @@ class EatFreshData:
             categories_task.cancel()
             raise
         categories = await categories_task
-        rows = await self._async_take_off_cart(rows)
-        self.store.async_prune_picnic_sent(
-            (row["id"] for row in rows), _list_texts(rows)
-        )
-        groups = ShopGroups(categories, rows, self.language)
-        items: list[dict[str, Any]] = []
-        for row in rows:
-            name = row["name"]
-            description = row.get("description") or ""
-            product: dict[str, Any] | None = None
-            small: dict[str, Any] | None = None
-            amount = 1
-            small_amount = 0
-            rest: str | None = None
-            exact = self.store.valid_list_exact(row["id"], description)
-            if (stored := self.store.picnic_product(name)) is not None:
-                product = _product_view(stored)
-                stored_small = stored.get("small")
-                small = _product_view(stored_small) if stored_small else None
-                split = suggest_split(
-                    description,
-                    stored["unit_quantity"],
-                    exact_count=exact["exact"] if exact else None,
-                    small_unit_quantity=stored_small["unit_quantity"]
-                    if stored_small
-                    else None,
-                )
-                if stored["amount"]:
-                    # A remembered fixed count wins: no split, no proposal.
-                    amount = stored["amount"]
-                else:
-                    amount, small_amount = split.amount, split.small_amount
-                    rest = split.rest
-            sent = self.store.picnic_sent(row["id"])
-            cart_hint: str | None = None
-            if sent is not None and _changed_since_sent(sent, description):
-                # The entry grew or changed after it went into the cart: it
-                # is open again, with a hint of what is in the cart.
-                cart_hint = sent["description"]
-                sent = None
-            if sent is not None:
-                # Show what went into the cart (and what "undo" takes out).
-                amount = sent["amount"]
-                sent_small = sent.get("small")
-                small = _sent_small_view(sent_small, small) if sent_small else None
-                small_amount = sent_small["amount"] if sent_small else 0
-            items.append(
-                {
-                    "item_id": row["id"],
-                    "name": name,
-                    "description": description,
-                    "product": product,
-                    "amount": amount,
-                    "skip": self.store.is_picnic_skipped(name),
-                    "sent_at": sent["at"] if sent else None,
-                    "sent_uncertain": bool(sent and sent.get("uncertain")),
-                    "cart_hint": cart_hint,
-                    "rest": rest,
-                    "exact": _exact_text(exact, description),
-                    "small": small,
-                    "small_amount": small_amount,
-                    "department": groups.department_of(
-                        row, self.store.shop_department(name)
-                    ),
-                }
+        if tidy:
+            rows = await self._async_take_off_cart(rows)
+        # A change of the list by EatFresh that ran during the read (an undo,
+        # "back on the list", a transfer) may be missing in ``rows``: then
+        # the marks are tidied by the next read, not by this one.
+        prune = changes == self._shop_changes and not self._shop_lock.locked()
+        if prune:
+            self.store.async_prune_picnic_sent(
+                (row["id"] for row in rows), _list_texts(rows)
             )
+            self.store.async_prune_shop_origin(rows, started)
+        status = picnic.async_status(hass)
+        groups = ShopGroups(categories, rows, self.language)
+        items = [self._shop_item(row, groups, status) for row in rows]
         on_list = {row["id"] for row in rows}
+        done_entries = self.store.shop_done_entries()
         done = [
             {
                 "item_id": item_id,
@@ -2591,16 +2686,570 @@ class EatFreshData:
                 "department": entry["department"],
                 "at": entry["at"],
             }
-            for item_id, entry in self.store.shop_done_entries()
+            for item_id, entry in done_entries
             if item_id not in on_list
         ]
+        # A choice "self or Picnic" lives while an entry of its group is on
+        # the list or under "Done".
+        keep = {item["group"] for item in items}
+        keep.update(self._origin_view(item_id)[2] for item_id, _entry in done_entries)
+        if prune:
+            self.store.async_prune_shop_buyers(keep, started)
         return {
-            "picnic": picnic.async_status(hass),
+            "picnic": status,
             "items": items,
             "departments": groups.departments(),
             "done": done,
             "done_days": DONE_DAYS,
+            "groups": self._shop_groups(items, status),
         }
+
+    def _shop_item(
+        self,
+        row: Mapping[str, Any],
+        groups: ShopGroups,
+        status: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        """Return one entry of the list as ``eatfresh/shopping`` gives it.
+
+        The fields up to ``department`` are those of 0.5.0. 1.0.0, stage 3:
+        ``from`` (the recipes whose ingredient EatFresh put on this entry,
+        once per recipe and day, by day, without a day last), ``free`` (a
+        part of it does not come from a recipe: a free entry, an entry that
+        was on the list without origin, or no known origin at all),
+        ``group`` (``recipe:<id>`` of the first of ``from``, else ``free``)
+        and ``buyer`` (see :meth:`_buyer_of`).
+        """
+        name = row["name"]
+        description = row.get("description") or ""
+        product: dict[str, Any] | None = None
+        small: dict[str, Any] | None = None
+        amount = 1
+        small_amount = 0
+        rest: str | None = None
+        exact = self.store.valid_list_exact(row["id"], description)
+        if (stored := self.store.picnic_product(name)) is not None:
+            product = _product_view(stored)
+            stored_small = stored.get("small")
+            small = _product_view(stored_small) if stored_small else None
+            split = suggest_split(
+                description,
+                stored["unit_quantity"],
+                exact_count=exact["exact"] if exact else None,
+                small_unit_quantity=stored_small["unit_quantity"]
+                if stored_small
+                else None,
+            )
+            if stored["amount"]:
+                # A remembered fixed count wins: no split, no proposal.
+                amount = stored["amount"]
+            else:
+                amount, small_amount = split.amount, split.small_amount
+                rest = split.rest
+        sent = self.store.picnic_sent(row["id"])
+        cart_hint: str | None = None
+        if sent is not None and _changed_since_sent(sent, description):
+            # The entry grew or changed after it went into the cart: it
+            # is open again, with a hint of what is in the cart.
+            cart_hint = sent["description"]
+            sent = None
+        if sent is not None:
+            # Show what went into the cart (and what "undo" takes out).
+            amount = sent["amount"]
+            sent_small = sent.get("small")
+            small = _sent_small_view(sent_small, small) if sent_small else None
+            small_amount = sent_small["amount"] if sent_small else 0
+        skip = self.store.is_picnic_skipped(name)
+        origin, free, group = self._origin_view(row["id"])
+        return {
+            "item_id": row["id"],
+            "name": name,
+            "description": description,
+            "product": product,
+            "amount": amount,
+            "skip": skip,
+            "sent_at": sent["at"] if sent else None,
+            "sent_uncertain": bool(sent and sent.get("uncertain")),
+            "cart_hint": cart_hint,
+            "rest": rest,
+            "exact": _exact_text(exact, description),
+            "small": small,
+            "small_amount": small_amount,
+            "department": groups.department_of(row, self.store.shop_department(name)),
+            "from": origin,
+            "free": free,
+            "group": group,
+            "buyer": self._buyer_of(group, skip, status),
+        }
+
+    def _origin_view(self, item_id: int) -> tuple[list[dict[str, Any]], bool, str]:
+        """Return ``(from, free, group)`` of an entry (see :meth:`_shop_item`)."""
+        entry = self.store.shop_origin(item_id)
+        parts = entry["from"] if entry else []
+        seen: dict[tuple[int, str | None], dict[str, Any]] = {}
+        for part in parts:
+            recipe_id = part["recipe_id"]
+            if recipe_id is None:
+                continue
+            key = (recipe_id, part["date"])
+            if key not in seen:
+                seen[key] = {
+                    "kitchenowl_id": recipe_id,
+                    "name": part["name"],
+                    "date": part["date"],
+                    "_at": _parse_time(part["at"]),
+                }
+            elif part["name"]:
+                seen[key]["name"] = part["name"]  # the name of the last transfer
+        ordered = sorted(
+            seen.values(),
+            key=lambda item: (item["date"] is None, item["date"] or "", item["_at"]),
+        )
+        origin = [
+            {"kitchenowl_id": p["kitchenowl_id"], "name": p["name"], "date": p["date"]}
+            for p in ordered
+        ]
+        free = not origin or any(part["recipe_id"] is None for part in parts)
+        group = f"recipe:{origin[0]['kitchenowl_id']}" if origin else "free"
+        return origin, free, group
+
+    def _buyer_of(self, group: str, skip: bool, status: Mapping[str, Any]) -> str:
+        """Return ``self`` or ``picnic`` for an entry of a group.
+
+        ``self`` for an ingredient never bought at Picnic, while Picnic is
+        not set up, and without a choice for the group (the default).
+        """
+        if skip or status.get("reason_code") == picnic.CODE_NOT_SET_UP:
+            return "self"
+        return self.store.shop_buyer(group) or "self"
+
+    def _shop_groups(
+        self, items: list[dict[str, Any]], status: Mapping[str, Any]
+    ) -> list[dict[str, Any]]:
+        """Return the groups of "by recipe": ``{key, kitchenowl_id, name,
+        dates, buyer, count}``.
+
+        ``count`` is the open entries of the group (not surely in the Picnic
+        cart); a group without one is left out. Recipes by their earliest
+        day, recipes without a day after them, ``free`` last. ``dates`` are
+        the days of the recipe over all entries of the list, ``name`` its
+        name at the last transfer (the newest part of any entry).
+        """
+        counts: dict[str, int] = {}
+        for item in items:
+            if item["sent_at"] is not None and not item["sent_uncertain"]:
+                continue
+            counts[item["group"]] = counts.get(item["group"], 0) + 1
+        dates: dict[int, set[str]] = {}
+        names: dict[int, tuple[datetime, str]] = {}
+        for item in items:
+            for part in item["from"]:
+                if part["date"]:
+                    dates.setdefault(part["kitchenowl_id"], set()).add(part["date"])
+            entry = self.store.shop_origin(item["item_id"])
+            for part in entry["from"] if entry else ():
+                if part["recipe_id"] is None or not part["name"]:
+                    continue
+                at = _parse_time(part["at"])
+                known = names.get(part["recipe_id"])
+                if known is None or at >= known[0]:
+                    names[part["recipe_id"]] = (at, part["name"])
+        result: list[dict[str, Any]] = []
+        for key, count in counts.items():
+            if key == "free":
+                continue
+            recipe_id = int(key.split(":", 1)[1])
+            days = sorted(dates.get(recipe_id, ()))
+            result.append(
+                {
+                    "key": key,
+                    "kitchenowl_id": recipe_id,
+                    "name": names[recipe_id][1] if recipe_id in names else None,
+                    "dates": days,
+                    "buyer": self._buyer_of(key, False, status),
+                    "count": count,
+                }
+            )
+        result.sort(
+            key=lambda group: (
+                not group["dates"],
+                group["dates"][0] if group["dates"] else "",
+                (group["name"] or "").casefold(),
+                group["kitchenowl_id"],
+            )
+        )
+        if "free" in counts:
+            result.append(
+                {
+                    "key": "free",
+                    "kitchenowl_id": None,
+                    "name": None,
+                    "dates": [],
+                    "buyer": self._buyer_of("free", False, status),
+                    "count": counts["free"],
+                }
+            )
+        return result
+
+    # ----- free entries, amount, remove, undo, "self or Picnic" (1.0.0) ----
+
+    def _picnic_status(self) -> dict[str, Any]:
+        """Return the Picnic status for an answer (Home Assistant's state)."""
+        if self.hass is None:
+            return {
+                "available": False,
+                "search": False,
+                "reason": None,
+                "reason_code": None,
+            }
+        return picnic.async_status(self.hass)
+
+    async def _async_item_answer(
+        self, rows: list[dict[str, Any]], item_id: int
+    ) -> dict[str, Any] | None:
+        """Return the entry of ``item_id`` as ``eatfresh/shopping`` gives it.
+
+        None when it is not on the list ``rows`` (as just read).
+        """
+        row = next((row for row in rows if row["id"] == item_id), None)
+        if row is None:
+            return None
+        groups = ShopGroups(await self._async_categories(), rows, self.language)
+        return self._shop_item(row, groups, self._picnic_status())
+
+    async def async_shopping_add(  # noqa: PLR0912, PLR0915
+        self, text: Any, request_id: Any, user_id: str | None = None
+    ) -> dict[str, Any]:
+        """Put a typed entry on the list (S12), only after a tap.
+
+        The text is read by :func:`.list_text.parse_list_text`; an empty
+        name or a text over 120 characters is refused (``invalid_text``)
+        before anything is asked. Under the lock of the list it is read
+        first, and the name is looked up like KitchenOwl does (lower case,
+        without spaces at the edges):
+
+        - not on the list: ``add-item-by-name`` (finds an item of that name
+          or creates one; it stays in KitchenOwl), ``added``;
+        - on the list, both with an amount: ``recipeitems`` adds the amount
+          up (never ``add-item-by-name``: it would do nothing), ``merged``;
+        - on the list without an amount: the amount text is set, ``set``;
+        - no amount typed: nothing is written, ``exists``.
+
+        The list is read again for the answer (``kitchenowl_error`` if the
+        entry is missing then). The same ``request_id`` (per user, one hour,
+        at most 50) gives the first answer again and writes nothing; after a
+        write that failed without a clear answer, the next try with the same
+        id first checks whether it went through. A new item without a
+        category gets one in the background, like after a transfer. Never
+        calls Picnic.
+        """
+        if not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id):
+            raise ShoppingEntryError(ERR_INVALID_FORMAT, self._text("request_id"))
+        clean = clean_list_text(text) if isinstance(text, str) else ""
+        if not clean or len(clean) > MAX_LIST_TEXT:
+            raise ShoppingEntryError(ERR_INVALID_TEXT, self._text("invalid_text"))
+        name, description = parse_list_text(clean)
+        if not check_name(name):
+            raise ShoppingEntryError(ERR_INVALID_TEXT, self._text("invalid_text"))
+        async with self._shop_writing():
+            if (answer := self.shop_requests.get(user_id, request_id)) is not None:
+                return answer
+            started = dt_util.utcnow()
+            rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
+            row = _row_named(rows, name)
+            before = None if row is None else row.get("description") or ""
+            if row is None:
+                status = "added"
+            elif not description:
+                status = "exists"
+            elif before:
+                status = "merged"
+            else:
+                status = "set"
+            unsure = self.shop_requests.unsure(user_id, request_id)
+            if unsure is not None and _went_through(unsure, row):
+                # The first try went through: write nothing, answer as then.
+                status, before = unsure["status"], unsure["before"]
+                written = True
+            else:
+                written = status == "exists"
+            item_id = row["id"] if row is not None else None
+            if not written:
+                # Until the answer is remembered, a new try with the same id
+                # first looks whether this one went through (by the list).
+                self.shop_requests.mark_unsure(
+                    user_id,
+                    request_id,
+                    {"status": status, "before": before, "want": description},
+                )
+                try:
+                    if status == "added":
+                        created = await self.client.add_item_by_name(
+                            self.shoppinglist_id, name, description
+                        )
+                        item_id = int(created["id"])
+                    elif status == "merged":
+                        assert row is not None
+                        await self.client.add_item_to_shoppinglist(
+                            self.shoppinglist_id, row["id"], row["name"], description
+                        )
+                    else:
+                        assert row is not None
+                        await self.client.set_list_item_description(
+                            self.shoppinglist_id, row["id"], description
+                        )
+                except KitchenOwlError as err:
+                    if unsure is None and kitchenowl_module.refused(err):
+                        # A clear "no": nothing was written by this try.
+                        self.shop_requests.forget_unsure(user_id, request_id)
+                    raise
+            if status != "exists":
+                rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
+            after = (
+                next((r for r in rows if r["id"] == item_id), None)
+                if item_id is not None
+                else None
+            ) or _row_named(rows, name)
+            if after is None:
+                raise KitchenOwlError("The entry is not on the list after writing")
+            item_id = after["id"]
+            token: str | None = None
+            if status != "exists":
+                origin_before = self.store.shop_origin(item_id)
+                # A new row ("added"): the origin of an entry bought before
+                # (under "Done") does not count for it.
+                self.store.async_add_shop_origin(
+                    item_id,
+                    [{"recipe_id": None, "name": None, "date": None}],
+                    drop_before=started if status == "added" else None,
+                )
+                token = self.shop_undo.add(
+                    shop_memory.ShopUndo(
+                        kind="add",
+                        item_id=item_id,
+                        name=after["name"],
+                        before=None if status == "added" else before,
+                        after=after.get("description") or "",
+                        origin=origin_before,
+                    )
+                )
+                if (
+                    status == "added"
+                    and after.get("category") is None
+                    and self.write_categories
+                ):
+                    # A new item: its category like after a transfer (4b).
+                    self._category_queue.setdefault(item_id, after["name"])
+                    self._start_category_writes()
+            answer = {
+                "status": status,
+                "item": await self._async_item_answer(rows, item_id),
+                "undo_token": token,
+                "parsed": {"name": name, "description": description},
+            }
+            self.shop_requests.put(user_id, request_id, answer)
+            return answer
+
+    async def async_shopping_update(
+        self, item_id: int, description: Any, expect: str | None = None
+    ) -> dict[str, Any]:
+        """Set the amount text of an entry on the list (S13), only after a tap.
+
+        Only the amount text changes, never the name. The text is trimmed
+        and written in KitchenOwl's form when it is only a number with a
+        known unit (``3 l`` -> ``3l``); at most 60 characters, empty is
+        allowed (``invalid_text``). Under the lock of the list it is read
+        first: the entry must be on it (``not_on_list``; setting the text
+        would put it back), and with ``expect`` its text must be that one
+        (``entry_changed``, the text on the list in ``current``). The same
+        text writes nothing (``undo_token`` None). Never calls Picnic.
+        """
+        if not isinstance(description, str):
+            raise ShoppingEntryError(ERR_INVALID_TEXT, self._text("invalid_amount"))
+        clean = clean_list_text(description)
+        if len(clean) > MAX_LIST_AMOUNT:
+            raise ShoppingEntryError(ERR_INVALID_TEXT, self._text("invalid_amount"))
+        text = normalize_amount(clean)
+        async with self._shop_writing():
+            rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
+            row = next((row for row in rows if row["id"] == item_id), None)
+            if row is None:
+                raise ShoppingEntryError(ERR_NOT_ON_LIST, self._text("not_on_list"))
+            current = row.get("description") or ""
+            if expect is not None and expect != current:
+                raise self._entry_changed(current)
+            token: str | None = None
+            if text != current:
+                await self.client.set_list_item_description(
+                    self.shoppinglist_id, item_id, text
+                )
+                rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
+                after = next((row for row in rows if row["id"] == item_id), None)
+                if after is None:
+                    raise KitchenOwlError("The entry is not on the list after writing")
+                token = self.shop_undo.add(
+                    shop_memory.ShopUndo(
+                        kind="update",
+                        item_id=item_id,
+                        name=after["name"],
+                        before=current,
+                        after=after.get("description") or "",
+                    )
+                )
+            return {
+                "item": await self._async_item_answer(rows, item_id),
+                "undo_token": token,
+            }
+
+    async def async_shopping_remove(
+        self, item_id: int, expect: str | None = None
+    ) -> dict[str, Any]:
+        """Take an entry off the list without "Done" (S14), only after a tap.
+
+        Read first: the entry must be on the list (``not_on_list``) and,
+        with ``expect``, have that amount text (``entry_changed``). Then the
+        same ``DELETE`` as ticking off; the item and every recipe stay. Not
+        remembered under "Done". The mark of the Picnic cart, the exact pack
+        count and the origin of the entry go into the undo mark (the cart at
+        Picnic stays as it is; Picnic is never called).
+        """
+        async with self._shop_writing():
+            rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
+            row = next((row for row in rows if row["id"] == item_id), None)
+            if row is None:
+                raise ShoppingEntryError(ERR_NOT_ON_LIST, self._text("not_on_list"))
+            current = row.get("description") or ""
+            if expect is not None and expect != current:
+                raise self._entry_changed(current)
+            await self.client.remove_from_shoppinglist(self.shoppinglist_id, item_id)
+            mark = self.store.picnic_sent(item_id)
+            exact = self.store.list_exact(item_id)
+            origin = self.store.async_pop_shop_origin(item_id)
+            self.store.async_remove_picnic_sent(item_id)
+            self.store.async_remove_list_exact(item_id)
+            await self.store.async_save_now()
+            token = self.shop_undo.add(
+                shop_memory.ShopUndo(
+                    kind="remove",
+                    item_id=item_id,
+                    name=row["name"],
+                    before=current,
+                    after=None,
+                    origin=origin,
+                    picnic=dict(mark) if mark is not None else None,
+                    exact=dict(exact) if exact is not None else None,
+                )
+            )
+            return {"item_id": item_id, "undo_token": token}
+
+    async def async_shopping_undo(  # noqa: PLR0912, PLR0915
+        self, undo_token: Any
+    ) -> dict[str, Any]:
+        """Take back S12, S13 or S14 (S15), within 10 minutes, once.
+
+        Under the lock of the list it is read first. A new entry goes off
+        the list again (only while its text is the one after S12), an old
+        text comes back (only while the text is the one after the change),
+        a removed entry comes back with ``recipeitems`` (adds up if it is on
+        the list again; ``item_gone`` when the item no longer exists). A
+        changed entry gives ``entry_changed`` and nothing is written; the
+        mark stays valid then. Origin, mark of the Picnic cart and exact
+        pack count are as before. Never calls Picnic.
+        """
+        token = undo_token if isinstance(undo_token, str) else ""
+        if self.shop_undo.get(token) is None:
+            raise ShoppingEntryError(ERR_UNDO_EXPIRED, self._text("undo_expired"))
+        async with self._shop_writing():
+            mark = self.shop_undo.get(token)
+            if mark is None:
+                raise ShoppingEntryError(ERR_UNDO_EXPIRED, self._text("undo_expired"))
+            item_id = mark.item_id
+            rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
+            row = next((row for row in rows if row["id"] == item_id), None)
+            current = None if row is None else row.get("description") or ""
+            # ``unsure`` is set just before each write: should the write fail
+            # without a clear answer, the next try sees by the list whether
+            # it went through.
+            if mark.after is not None and mark.before is None:
+                # A new entry of S12: off the list again.
+                if not (mark.unsure and row is None):
+                    if current != mark.after:
+                        raise self._entry_changed(current or "")
+                    async with _unsure_write(mark):
+                        await self.client.remove_from_shoppinglist(
+                            self.shoppinglist_id, item_id
+                        )
+                self.store.async_set_shop_origin(item_id, mark.origin)
+                self.store.async_remove_picnic_sent(item_id)
+                self.store.async_remove_list_exact(item_id)
+            elif mark.after is not None:
+                # S13 or S12 on an entry that was there: the old text back.
+                if not (mark.unsure and current == mark.before):
+                    if current != mark.after:
+                        raise self._entry_changed(current or "")
+                    async with _unsure_write(mark):
+                        await self.client.set_list_item_description(
+                            self.shoppinglist_id, item_id, mark.before or ""
+                        )
+                if mark.kind == "add":
+                    self.store.async_set_shop_origin(item_id, mark.origin)
+            else:
+                # S14: the entry back with its text (adds up if it is back).
+                if not (mark.unsure and row is not None):
+                    item = await self.client.get_item(item_id)
+                    if item is None:
+                        raise ShoppingEntryError(
+                            ERR_ITEM_GONE, self._text("undo_item_gone")
+                        )
+                    async with _unsure_write(mark):
+                        await self.client.add_item_to_shoppinglist(
+                            self.shoppinglist_id,
+                            item_id,
+                            item.get("name") or mark.name,
+                            mark.before or "",
+                        )
+                if mark.origin is not None:
+                    self.store.async_set_shop_origin(item_id, mark.origin, merge=True)
+                if mark.picnic is not None:
+                    self._picnic_restore_mark(item_id, mark.picnic)
+                if mark.exact is not None:
+                    self.store.async_put_back_list_exact(item_id, mark.exact)
+            self.shop_undo.drop(token)
+            await self.store.async_save_now()
+            item: dict[str, Any] | None = None
+            if mark.after is None or mark.before is not None:
+                try:
+                    rows = await self.client.list_shoppinglist_items(
+                        self.shoppinglist_id
+                    )
+                    item = await self._async_item_answer(rows, item_id)
+                except KitchenOwlAuthError:
+                    raise
+                except KitchenOwlError as err:
+                    # Written already: the panel reads the list again.
+                    _LOGGER.debug("Reading the list after an undo failed: %s", err)
+            return {"kind": mark.kind, "item": item}
+
+    @callback
+    def async_shopping_set_buyer(self, group: Any, buyer: Any) -> None:
+        """Remember "self" or "picnic" for a group of the list (S16).
+
+        Only in EatFresh: nothing goes to KitchenOwl or Picnic. A group that
+        is not on the list right now is taken as well and dropped by the
+        next read of the list.
+        """
+        try:
+            self.store.async_set_shop_buyer(group, buyer)
+        except ValueError:
+            raise ShoppingEntryError(
+                ERR_INVALID_FORMAT, self._text("invalid_group")
+            ) from None
+
+    def _entry_changed(self, current: str) -> ShoppingEntryError:
+        """The amount text on the list is not the one the panel showed."""
+        return ShoppingEntryError(
+            ERR_ENTRY_CHANGED, self._text("entry_changed"), {"current": current}
+        )
 
     # ----- ticking off, groups and categories (0.5.0) --------------------
 
@@ -2614,7 +3263,7 @@ class EatFreshData:
         dropped without any call to Picnic, and so is the exact pack count
         of the entry. Returns when KitchenOwl has written.
         """
-        async with self._shop_lock:
+        async with self._shop_writing():
             rows = await self.client.list_shoppinglist_items(self.shoppinglist_id)
             row = next((row for row in rows if row["id"] == item_id), None)
             if row is None:
@@ -2645,7 +3294,7 @@ class EatFreshData:
         nothing to put back (``not_done``), so the amount is written once.
         If writing fails (or is cancelled), the entry comes back.
         """
-        async with self._shop_lock:
+        async with self._shop_writing():
             done = self.store.async_pop_shop_done(item_id)
             if done is None:
                 raise ShoppingEntryError(ERR_NOT_DONE, self._text("not_done"))
@@ -2662,6 +3311,9 @@ class EatFreshData:
             except BaseException:
                 self.store.async_put_back_shop_done(item_id, done)
                 raise
+            # The entry is a new row of the list now (1.0.0, stage 3): its
+            # origin stays, the next read takes the new row.
+            self.store.async_forget_origin_row(item_id)
             await self.store.async_save_now()
 
     async def async_shopping_set_department(
@@ -3209,6 +3861,79 @@ class PlannerEntryError(ShoppingEntryError):
     """
 
 
+# Request id of a free entry (S12): 8 to 64 letters, digits or dashes.
+_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{8,64}")
+
+
+def _row_named(
+    rows: Iterable[Mapping[str, Any]], name: str
+) -> Mapping[str, Any] | None:
+    """Return the row of the list with this name, as KitchenOwl compares.
+
+    KitchenOwl looks an item up by its name in lower case without spaces
+    at the edges (measured 2.12.2026).
+    """
+    wanted = name.strip().lower()
+    return next(
+        (row for row in rows if str(row.get("name") or "").strip().lower() == wanted),
+        None,
+    )
+
+
+def _went_through(unsure: Mapping[str, Any], row: Mapping[str, Any] | None) -> bool:
+    """True when the list shows that an unsure write of S12 happened.
+
+    ``before`` is what the list showed before the first try: None when the
+    name was not on the list, else its amount text. A text that was set
+    (``set``) must be the one typed (``want``); an amount added up
+    (``merged``) can only be seen as a text other than before.
+    """
+    if row is None:
+        return False
+    if unsure.get("before") is None:
+        return True
+    text = row.get("description") or ""
+    if unsure.get("status") == "set" and "want" in unsure:
+        return text == unsure["want"]
+    return text != unsure["before"]
+
+
+class _ListBefore(list):  # type: ignore[type-arg]
+    """The list as read before a transfer, with the time the read began."""
+
+    def __init__(self, rows: Iterable[dict[str, Any]], started: datetime) -> None:
+        super().__init__(rows)
+        self.started = started
+
+
+@asynccontextmanager
+async def _unsure_write(mark: shop_memory.ShopUndo) -> AsyncIterator[None]:
+    """Mark an undo as unsure while it writes (S15).
+
+    Should the write fail without a clear answer, the next try sees by the
+    list whether it went through. A clear "no" of KitchenOwl (HTTP 4xx)
+    wrote nothing: the mark is as before then.
+    """
+    was = mark.unsure
+    mark.unsure = True
+    try:
+        yield
+    except KitchenOwlError as err:
+        if kitchenowl_module.refused(err):
+            mark.unsure = was
+        raise
+
+
+def _parse_time(value: str) -> datetime:
+    """Return an ISO time for sorting (unreadable ones first)."""
+    when = dt_util.parse_datetime(value) if isinstance(value, str) else None
+    if when is None:
+        return datetime.min.replace(tzinfo=dt_util.UTC)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=dt_util.UTC)
+    return when
+
+
 def _list_texts(rows: Iterable[Mapping[str, Any]]) -> dict[int, str]:
     """Return the amount text of each row of the list, by item id."""
     return {int(row["id"]): str(row.get("description") or "") for row in rows}
@@ -3267,6 +3992,34 @@ _SHOP_TEXTS: dict[str, tuple[str, str]] = {
         "This recipe is in the meal plan without a day as well. KitchenOwl "
         "would remove that entry when moving. Plan the recipe without a day "
         "on a day first, or take it out.",
+    ),
+    "request_id": (
+        "Die Kennung der Anfrage ist ungültig.",
+        "The request id is not valid.",
+    ),
+    "invalid_text": (
+        "Gib einen Namen mit höchstens 120 Zeichen ein.",
+        "Enter a name of at most 120 characters.",
+    ),
+    "invalid_amount": (
+        "Die Menge hat höchstens 60 Zeichen.",
+        "The amount has at most 60 characters.",
+    ),
+    "entry_changed": (
+        "Der Eintrag wurde inzwischen geändert.",
+        "The entry was changed in the meantime.",
+    ),
+    "undo_expired": (
+        "Rückgängig geht nicht mehr.",
+        "Undo is no longer possible.",
+    ),
+    "undo_item_gone": (
+        "Den Artikel gibt es nicht mehr.",
+        "The item no longer exists.",
+    ),
+    "invalid_group": (
+        "Diese Gruppe gibt es nicht.",
+        "This group does not exist.",
     ),
     "move_entry_lost": (
         "Das Verschieben hat nicht geklappt, und der Eintrag fehlt jetzt im "

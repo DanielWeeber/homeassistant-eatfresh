@@ -643,6 +643,18 @@ class ItemNotFound(KitchenOwlError):
     """KitchenOwl has no item with this id (any more)."""
 
 
+def refused(err: BaseException) -> bool:
+    """True when KitchenOwl clearly refused a request (HTTP 4xx).
+
+    Then nothing of it was written. A time-out, a lost connection, a server
+    error (5xx) or an unreadable answer leave open whether it was.
+    """
+    if isinstance(err, KitchenOwlAuthError):
+        return True
+    status = getattr(err, "http_status", None)
+    return isinstance(status, int) and 400 <= status < 500
+
+
 class PhotoRefused(KitchenOwlError):
     """KitchenOwl refused the photo file of a recipe write (HTTP 403).
 
@@ -813,6 +825,13 @@ class KitchenOwlClient:
 
     @staticmethod
     def _error_for(status: int, path: str, body: str) -> EatFreshError:
+        """Return the error of an HTTP status; it keeps it as ``http_status``."""
+        error = KitchenOwlClient._error_of_status(status, path, body)
+        error.http_status = status  # type: ignore[attr-defined]
+        return error
+
+    @staticmethod
+    def _error_of_status(status: int, path: str, body: str) -> EatFreshError:
         if status == 404 and path.startswith("/api/item/"):
             return ItemNotFound(f"The item is gone from KitchenOwl ({path})")
         # KitchenOwl answers 403 for a recipe of a household the user of the
@@ -860,6 +879,8 @@ class KitchenOwlClient:
         one of the server (by name). ``description`` is the amount text and
         is ``""`` when there is none. ``category`` is the category of the
         item (``{id, name, default_key}``, see :func:`category_of`) or None.
+        ``created_at`` (1.0.0, stage 3) is when the row was put on the list
+        (milliseconds, new each time it comes back on the list) or None.
         Rows without an id or a name are skipped.
         """
         path = f"/api/shoppinglist/{int(shoppinglist_id)}/items"
@@ -882,6 +903,7 @@ class KitchenOwlClient:
                     "name": name,
                     "description": description if isinstance(description, str) else "",
                     "category": category_of(row),
+                    "created_at": recipe_created_at(row.get("created_at")),
                 }
             )
         return items
@@ -917,6 +939,52 @@ class KitchenOwlClient:
             "optional": False,
         }
         await self._request("POST", path, json={"items": [item]})
+
+    async def add_item_by_name(
+        self, shoppinglist_id: int, name: str, description: str
+    ) -> dict:
+        """Put an entry on a list by its name (1.0.0, stage 3, free entries).
+
+        ``POST …/<id>/add-item-by-name`` finds the item of that name (lower
+        case, without spaces at the edges) or creates a new one in the
+        catalog; that item stays in KitchenOwl. Returns the item (``id``,
+        ``name``), not the row of the list. On an entry that is on the list
+        already KitchenOwl does nothing (measured), so the caller reads the
+        list first and uses this only for a name that is not on it. An empty
+        name is refused here (KitchenOwl would create a nameless item).
+        """
+        clean = name.strip()
+        if not clean or len(clean) > MAX_ITEM_NAME:
+            raise KitchenOwlError("The name of an entry needs 1 to 128 characters")
+        path = f"/api/shoppinglist/{int(shoppinglist_id)}/add-item-by-name"
+        data = self._expect(
+            await self._request(
+                "POST", path, json={"name": clean, "description": description or ""}
+            ),
+            dict,
+            path,
+        )
+        if _item_id(data.get("id")) is None:
+            raise KitchenOwlError(f"Unexpected answer from KitchenOwl ({path})")
+        return data
+
+    async def set_list_item_description(
+        self, shoppinglist_id: int, item_id: int, description: str
+    ) -> dict:
+        """Set the amount text of an entry of a list (1.0.0, stage 3).
+
+        ``POST …/<id>/item/<item id>`` with ``description`` replaces the
+        text (no adding up); the name and the category stay. KitchenOwl puts
+        the item on the list when it is not on it (measured), so the caller
+        reads the list first and calls this only for an entry on it.
+        Returns the row of the list.
+        """
+        path = f"/api/shoppinglist/{int(shoppinglist_id)}/item/{int(item_id)}"
+        return self._expect(
+            await self._request("POST", path, json={"description": description or ""}),
+            dict,
+            path,
+        )
 
     async def get_item(self, item_id: int) -> dict | None:
         """Return an item as ``{id, name, category}``, or None if it is gone."""

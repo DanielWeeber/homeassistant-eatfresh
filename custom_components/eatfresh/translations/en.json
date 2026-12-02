@@ -284,6 +284,12 @@
     },
     "photo_unreadable": {
       "message": "This photo cannot be read. Choose another one."
+    },
+    "invalid_text": {
+      "message": "Enter a name of at most 120 characters (an amount has at most 60)."
+    },
+    "entry_changed": {
+      "message": "The entry was changed in the meantime; it now says: {current}"
     }
   },
   "entity": {

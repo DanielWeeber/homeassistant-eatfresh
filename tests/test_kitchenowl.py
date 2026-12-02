@@ -159,9 +159,23 @@ async def test_list_shoppinglist_items(client, mock):
             "name": "Mehl",
             "description": "500g",
             "category": {"id": 2, "name": "Backen", "default_key": None},
+            # 1.0.0, stage 3: when the row was put on the list (or None).
+            "created_at": 1700000000000,
         },
-        {"id": 12, "name": "Eier", "description": "", "category": None},
-        {"id": 13, "name": "Pfeffer", "description": "", "category": None},
+        {
+            "id": 12,
+            "name": "Eier",
+            "description": "",
+            "category": None,
+            "created_at": None,
+        },
+        {
+            "id": 13,
+            "name": "Pfeffer",
+            "description": "",
+            "category": None,
+            "created_at": None,
+        },
     ]
     # Read only: exactly one GET, no body, no other method.
     assert len(mock.requests) == 1
@@ -191,8 +205,20 @@ async def test_list_shoppinglist_items_skips_broken_rows(client, mock):
         ],
     )
     assert await client.list_shoppinglist_items(5) == [
-        {"id": 1, "name": "Milch", "description": "1L", "category": None},
-        {"id": 7, "name": "Nummer als Text", "description": "", "category": None},
+        {
+            "id": 1,
+            "name": "Milch",
+            "description": "1L",
+            "category": None,
+            "created_at": None,
+        },
+        {
+            "id": 7,
+            "name": "Nummer als Text",
+            "description": "",
+            "category": None,
+            "created_at": None,
+        },
     ]
 
 

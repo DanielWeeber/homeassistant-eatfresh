@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0.dev2",
-  "date": "2026-12-01",
+  "version": "1.0.0.dev3",
+  "date": "2026-12-02",
   "surface_only": false,
   "core_changed": true,
   "storage_version": "1.7",
@@ -8,8 +8,8 @@
   "new_requirements": [],
   "new_outbound_hosts": [],
   "new_services": [],
-  "new_ws_commands": ["eatfresh/planner/range", "eatfresh/shopping/summary", "eatfresh/collection/recipe_form", "eatfresh/collection/update", "eatfresh/collection/create", "eatfresh/collection/undo_update"],
+  "new_ws_commands": ["eatfresh/planner/range", "eatfresh/shopping/summary", "eatfresh/collection/recipe_form", "eatfresh/collection/update", "eatfresh/collection/create", "eatfresh/collection/undo_update", "eatfresh/shopping/add", "eatfresh/shopping/update", "eatfresh/shopping/remove", "eatfresh/shopping/undo", "eatfresh/shopping/set_buyer"],
   "new_entities": [],
   "kitchenowl_rights_changed": true,
-  "summary": "Working branch of 1.0.0, not released: several weeks of the meal plan in one answer, single plan entries to the shopping list with on_list per entry, ingredient names and main group in the collection, photos in two widths with a cache and average colour, a count of open list entries, a second panel for the new surface; stage 2: change and create own recipes in KitchenOwl (with an own photo, a revision against changes elsewhere, undo for 10 minutes, a request id against double taps) only after a tap in the panel and never deleting anything, and a code per failed source of the search."
+  "summary": "Working branch of 1.0.0, not released: several weeks of the meal plan in one answer, single plan entries to the shopping list with on_list per entry, ingredient names and main group in the collection, photos in two widths with a cache and average colour, a count of open list entries, a second panel for the new surface; stage 2: change and create own recipes in KitchenOwl (with an own photo, a revision against changes elsewhere, undo for 10 minutes, a request id against double taps) only after a tap in the panel and never deleting anything, and a code per failed source of the search; stage 3: free entries of the shopping list (typed text read into name and amount, adding up with entries already there), changing the amount, removing without \"done\", undo for 10 minutes, the choice \"self or Picnic\" per recipe group, and the origin of each list entry (which recipes and days put it there) in eatfresh/shopping, with a switch that only reads; all only after a tap in the panel, never deleting an item or a recipe, never calling Picnic."
 }

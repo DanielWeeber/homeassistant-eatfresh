@@ -100,7 +100,16 @@ async def test_shopping_without_picnic(ws: WS, shopping_list: AsyncMock) -> None
         "reason": picnic.REASON_NOT_SET_UP,
         "reason_code": "not_set_up",
     }
-    assert result["items"][0] == {
+    first = dict(result["items"][0])
+    # 1.0.0, stage 3: origin, group and "self or Picnic" come on top; the
+    # fields before keep their values.
+    assert {key: first.pop(key) for key in ("from", "free", "group", "buyer")} == {
+        "from": [],
+        "free": True,
+        "group": "free",
+        "buyer": "self",
+    }
+    assert first == {
         "item_id": 101,
         "name": "Kartoffeln",
         "description": "1500g",

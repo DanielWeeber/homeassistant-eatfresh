@@ -22,11 +22,16 @@ from .const import (
     MAX_PICNIC_AMOUNT,
     MAX_PICNIC_MAP,
     MAX_PICNIC_SENT,
+    MAX_ORIGIN_PARTS,
     MAX_PICNIC_SKIP,
+    MAX_SHOP_BUYERS,
     MAX_SHOP_DEPARTMENTS,
     MAX_SHOP_DONE,
+    MAX_SHOP_ORIGIN,
     MAX_WEEK_LISTS,
     PICNIC_SENT_MAX_AGE,
+    SHOP_BUYER_KEEP_DAYS,
+    SHOP_ORIGIN_KEEP_DAYS,
     STORAGE_KEY,
     STORAGE_MINOR_VERSION,
     STORAGE_SAVE_DELAY,
@@ -98,7 +103,10 @@ class _EatFreshStore(Store[dict[str, Any]]):
         before wait in ``planner_on_list_pending`` (Monday -> time of the
         transfer) for the first read of the meal plan: then the entries of
         the week created no later than the transfer are marked (see
-        :meth:`FavoritesStore.async_apply_on_list_pending`).
+        :meth:`FavoritesStore.async_apply_on_list_pending`). Stage 3 of
+        1.0.0 (not released yet, so still 1.7) adds where list entries come
+        from (``shop_origin``) and the choice "self or Picnic" per group
+        (``shop_buyers``); a 1.7 file without them loads with both empty.
         """
         data = dict(old_data or {})
         if old_major_version == 1 and old_minor_version < 2:
@@ -137,6 +145,8 @@ class _EatFreshStore(Store[dict[str, Any]]):
                         pending[monday] = when
             data.setdefault("planner_on_list", on_list)
             data.setdefault("planner_on_list_pending", pending)
+            data.setdefault("shop_origin", {})
+            data.setdefault("shop_buyers", {})
         return data
 
 
@@ -315,8 +325,12 @@ class FavoritesStore:
         # Weeks sent completely before 1.0.0: Monday -> time of the transfer,
         # until the first read of the meal plan marks their entries.
         self._on_list_pending: dict[str, str] = {}
+        # 1.0.0, stage 3: item id -> {row, from} (see ``async_add_shop_origin``)
+        # and group ("recipe:<id>" or "free") -> {buyer, at}.
+        self._shop_origin: dict[str, dict[str, Any]] = {}
+        self._shop_buyers: dict[str, dict[str, str]] = {}
 
-    async def async_load(self) -> None:
+    async def async_load(self) -> None:  # noqa: PLR0912, PLR0915
         """Load the favorites and hidden recipes from disk.
 
         A part with the wrong shape (for example a list instead of an
@@ -402,6 +416,17 @@ class FavoritesStore:
             for key, value in _section(data, "planner_on_list_pending").items()
             if _is_iso_date(key) and isinstance(value, str)
         }
+        self._shop_origin = {}
+        for key, value in _section(data, "shop_origin").items():
+            if str(key).isdigit() and (entry := _origin_entry(value)) is not None:
+                self._shop_origin[str(int(key))] = entry
+        self._shop_origin = dict(list(self._shop_origin.items())[-MAX_SHOP_ORIGIN:])
+        self._shop_buyers = {
+            str(key): choice
+            for key, value in _section(data, "shop_buyers").items()
+            if _is_group_key(key) and (choice := _buyer_choice(value)) is not None
+        }
+        self._shop_buyers = dict(list(self._shop_buyers.items())[-MAX_SHOP_BUYERS:])
         self._ingredients = {}
         for key, value in _section(data, "ingredients").items():
             if not str(key).isdigit() or not isinstance(value, list):
@@ -460,6 +485,12 @@ class FavoritesStore:
             "planner_notes": self._kept_planner_notes(),
             "planner_on_list": self._kept_planner_on_list(),
             "planner_on_list_pending": dict(self._on_list_pending),
+            "shop_origin": {
+                key: _origin_copy(value) for key, value in self._shop_origin.items()
+            },
+            "shop_buyers": {
+                key: dict(value) for key, value in self._shop_buyers.items()
+            },
         }
 
     async def async_save_now(self) -> None:
@@ -1252,6 +1283,204 @@ class FavoritesStore:
             del self._shop_departments[next(iter(self._shop_departments))]
         self._schedule_save()
 
+    # ----- origin of list entries and "self or Picnic" (1.0.0, stage 3) ----
+
+    @callback
+    def shop_origin(self, item_id: int) -> dict[str, Any] | None:
+        """Return where a list entry comes from (a copy), or None.
+
+        ``{"row": created_at of the list row or None, "from": [{recipe_id,
+        name, date, at}]}``; ``recipe_id`` None is a free entry or an entry
+        that was on the list without origin before EatFresh added to it.
+        """
+        entry = self._shop_origin.get(str(int(item_id)))
+        return None if entry is None else _origin_copy(entry)
+
+    @callback
+    def async_add_shop_origin(
+        self,
+        item_id: int,
+        parts: Iterable[Mapping[str, Any]],
+        *,
+        drop_before: datetime | None = None,
+    ) -> None:
+        """Add contributions to the origin of a list entry (newest last).
+
+        Each part is ``{recipe_id, name, date}`` (``at`` is now). The row
+        of the list becomes unknown: the next read of the list takes its
+        ``created_at`` (an entry that comes back on the list gets a new
+        one). At most 12 parts per entry (the oldest go) and 600 entries.
+
+        ``drop_before``: the entry was not on the list when it was read at
+        that time, so it is a new row. Parts older than that belong to the
+        entry that left the list (kept while it is under "Done") and go;
+        parts added since (an earlier recipe of the same transfer) stay.
+        """
+        now = dt_util.utcnow().isoformat()
+        added = [
+            {
+                "recipe_id": _whole_or_none(part.get("recipe_id")),
+                "name": part.get("name") if isinstance(part.get("name"), str) else None,
+                "date": part.get("date") if _is_iso_date(part.get("date")) else None,
+                "at": now,
+            }
+            for part in parts
+        ]
+        if not added:
+            return
+        key = str(int(item_id))
+        entry = self._shop_origin.pop(key, None) or {"row": None, "from": []}
+        entry["row"] = None
+        kept = entry["from"]
+        if drop_before is not None:
+            kept = [p for p in kept if not _older_than(p["at"], drop_before)]
+        entry["from"] = [*kept, *added][-MAX_ORIGIN_PARTS:]
+        self._shop_origin[key] = entry
+        while len(self._shop_origin) > MAX_SHOP_ORIGIN:
+            del self._shop_origin[next(iter(self._shop_origin))]
+        self._schedule_save()
+
+    @callback
+    def async_set_shop_origin(
+        self, item_id: int, entry: Mapping[str, Any] | None, *, merge: bool = False
+    ) -> None:
+        """Put the origin of an entry back as it was (undo), None for none.
+
+        With ``merge`` the parts are added in front of an origin the entry
+        got since (it came back on the list meanwhile). The row becomes
+        unknown when the entry was put back on the list (``merge``).
+        """
+        key = str(int(item_id))
+        clean = _origin_entry(dict(entry)) if entry is not None else None
+        current = self._shop_origin.pop(key, None)
+        if merge and clean is not None:
+            parts = clean["from"] + (current["from"] if current else [])
+            clean = {"row": None, "from": parts[-MAX_ORIGIN_PARTS:]}
+        if clean is not None:
+            self._shop_origin[key] = clean
+            while len(self._shop_origin) > MAX_SHOP_ORIGIN:
+                del self._shop_origin[next(iter(self._shop_origin))]
+        if clean is not None or current is not None:
+            self._schedule_save()
+
+    @callback
+    def async_pop_shop_origin(self, item_id: int) -> dict[str, Any] | None:
+        """Take the origin of an entry out of the store and return it."""
+        entry = self._shop_origin.pop(str(int(item_id)), None)
+        if entry is None:
+            return None
+        self._schedule_save()
+        return entry
+
+    @callback
+    def async_forget_origin_row(self, item_id: int) -> None:
+        """Let the next read take the row of an entry put back on the list."""
+        entry = self._shop_origin.get(str(int(item_id)))
+        if entry is not None and entry["row"] is not None:
+            entry["row"] = None
+            self._schedule_save()
+
+    @callback
+    def async_prune_shop_origin(
+        self, rows: Iterable[Mapping[str, Any]], since: datetime
+    ) -> None:
+        """Keep the origin only of entries on the list or under "Done".
+
+        ``rows`` is the list as just read (``id``, ``created_at``), ``since``
+        when that read began: parts added since then always stay (a transfer
+        that ran during the read). An entry whose row on the list has
+        another ``created_at`` than remembered was taken off and put on
+        again by someone: its older parts go. Parts older than 60 days go.
+        """
+        created = {
+            str(int(row["id"])): _whole_or_none(row.get("created_at")) for row in rows
+        }
+        done = {key for key in self._shop_done}
+        oldest = dt_util.utcnow() - timedelta(days=SHOP_ORIGIN_KEEP_DAYS)
+        changed = False
+        for key in list(self._shop_origin):
+            entry = self._shop_origin[key]
+            parts = [p for p in entry["from"] if not _older_than(p["at"], oldest)]
+            fresh = [p for p in parts if not _older_than(p["at"], since)]
+            if key in created:
+                row = created[key]
+                if entry["row"] is not None and row is not None and row != entry["row"]:
+                    parts = fresh  # the row was set anew: only parts since the read
+                    entry["row"] = None
+                    changed = True
+                elif entry["row"] is None and row is not None and not fresh:
+                    entry["row"] = row
+                    changed = True
+            elif key not in done:
+                parts = fresh
+            if len(parts) != len(entry["from"]):
+                entry["from"] = parts
+                changed = True
+            if not entry["from"]:
+                del self._shop_origin[key]
+                changed = True
+        if changed:
+            self._schedule_save()
+
+    @callback
+    def async_move_shop_origin(
+        self, recipe_id: int, from_day: date, to_day: date
+    ) -> None:
+        """Let the day of the parts of a recipe follow a move in the plan."""
+        old, new = from_day.isoformat(), to_day.isoformat()
+        changed = False
+        for entry in self._shop_origin.values():
+            for part in entry["from"]:
+                if part["recipe_id"] == int(recipe_id) and part["date"] == old:
+                    part["date"] = new
+                    changed = True
+        if changed:
+            self._schedule_save()
+
+    @callback
+    def shop_done_ids(self) -> set[int]:
+        """Return the item ids under "Done" (not too old)."""
+        return {item_id for item_id, _row in self.shop_done_entries()}
+
+    @callback
+    def shop_buyer(self, group: str) -> str | None:
+        """Return the choice "self" or "picnic" of a group, or None."""
+        choice = self._shop_buyers.get(group)
+        return None if choice is None else choice["buyer"]
+
+    @callback
+    def async_set_shop_buyer(self, group: str, buyer: str) -> None:
+        """Remember "self" or "picnic" for a group (newest last)."""
+        if not _is_group_key(group) or buyer not in ("self", "picnic"):
+            raise ValueError("unknown group or buyer")
+        self._shop_buyers.pop(group, None)
+        self._shop_buyers[group] = {
+            "buyer": buyer,
+            "at": dt_util.utcnow().isoformat(),
+        }
+        while len(self._shop_buyers) > MAX_SHOP_BUYERS:
+            del self._shop_buyers[next(iter(self._shop_buyers))]
+        self._schedule_save()
+
+    @callback
+    def async_prune_shop_buyers(self, keep: Iterable[str], since: datetime) -> None:
+        """Keep the choices of groups with an entry, at most 30 days.
+
+        A choice made since ``since`` (the start of the read) stays.
+        """
+        wanted = set(keep)
+        oldest = dt_util.utcnow() - timedelta(days=SHOP_BUYER_KEEP_DAYS)
+        gone = [
+            key
+            for key, choice in self._shop_buyers.items()
+            if _older_than(choice["at"], oldest)
+            or (key not in wanted and _older_than(choice["at"], since))
+        ]
+        for key in gone:
+            del self._shop_buyers[key]
+        if gone:
+            self._schedule_save()
+
     # ----- exact pack counts of the list (0.5.0) -------------------------
 
     @callback
@@ -1300,6 +1529,17 @@ class FavoritesStore:
         """Forget the exact pack count of one entry (it left the list)."""
         if self._list_exact.pop(str(int(item_id)), None) is not None:
             self._schedule_save()
+
+    @callback
+    def async_put_back_list_exact(self, item_id: int, row: Mapping[str, Any]) -> None:
+        """Put a row taken off with its entry back, as it was (undo)."""
+        if (entry := _list_exact(dict(row))) is None:
+            return
+        self._list_exact.pop(str(int(item_id)), None)
+        self._list_exact[str(int(item_id))] = entry
+        while len(self._list_exact) > MAX_LIST_EXACT:
+            del self._list_exact[next(iter(self._list_exact))]
+        self._schedule_save()
 
     @callback
     def async_clear_list_exact(self) -> None:
@@ -1638,6 +1878,71 @@ def _on_list_key(value: str) -> bool:
     """Return True for a key ``YYYY-MM-DD:<id>`` with a real day."""
     match = _ON_LIST_KEY.fullmatch(value)
     return match is not None and _is_iso_date(match.group(1))
+
+
+_GROUP_KEY = re.compile(r"free|recipe:[1-9][0-9]{0,9}")
+
+
+def _is_group_key(value: Any) -> bool:
+    """True for a group of the list: ``free`` or ``recipe:<id>``."""
+    return isinstance(value, str) and _GROUP_KEY.fullmatch(value) is not None
+
+
+def _whole_or_none(value: Any) -> int | None:
+    """Return a whole number (not a bool), else None."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def _buyer_choice(value: Any) -> dict[str, str] | None:
+    """Return a stored choice "self or Picnic" if it has the right shape."""
+    if not isinstance(value, dict):
+        return None
+    buyer = value.get("buyer")
+    at = value.get("at")
+    if buyer not in ("self", "picnic"):
+        return None
+    if not isinstance(at, str) or dt_util.parse_datetime(at) is None:
+        return None
+    return {"buyer": buyer, "at": at}
+
+
+def _origin_part(value: Any) -> dict[str, Any] | None:
+    """Return a stored contribution to an origin if it has the right shape."""
+    if not isinstance(value, dict):
+        return None
+    at = value.get("at")
+    if not isinstance(at, str) or dt_util.parse_datetime(at) is None:
+        return None
+    recipe_id = _whole_or_none(value.get("recipe_id"))
+    if recipe_id is not None and recipe_id < 1:
+        return None
+    name = value.get("name")
+    day = value.get("date")
+    return {
+        "recipe_id": recipe_id,
+        "name": name if isinstance(name, str) else None,
+        "date": day if _is_iso_date(day) else None,
+        "at": at,
+    }
+
+
+def _origin_entry(value: Any) -> dict[str, Any] | None:
+    """Return a stored origin of a list entry if it has the right shape."""
+    if not isinstance(value, dict) or not isinstance(value.get("from"), list):
+        return None
+    parts = [part for raw in value["from"] if (part := _origin_part(raw)) is not None][
+        -MAX_ORIGIN_PARTS:
+    ]
+    if not parts:
+        return None
+    return {"row": _whole_or_none(value.get("row")), "from": parts}
+
+
+def _origin_copy(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a copy of an origin that shares nothing with the store."""
+    return {"row": entry["row"], "from": [dict(part) for part in entry["from"]]}
 
 
 def _section(data: dict[str, Any], name: str) -> dict[Any, Any]:

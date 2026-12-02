@@ -214,12 +214,15 @@ def _with_data(
             )
         except ShoppingEntryError as err:
             # The message is in the language of Home Assistant already.
+            # 1.0.0, stage 3: ``entry_changed`` has ``current`` (the amount
+            # text on the list); the other codes have no placeholders.
             connection.send_error(
                 msg["id"],
                 err.code,
                 error_message(err),
                 translation_key=err.code,
                 translation_domain=DOMAIN,
+                translation_placeholders=err.placeholders or None,
             )
         except picnic.PicnicError as err:
             # The panel translates the code of a Picnic error (translation_key).
@@ -276,6 +279,11 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_shopping_check,
         ws_shopping_uncheck,
         ws_shopping_set_department,
+        ws_shopping_add,
+        ws_shopping_update,
+        ws_shopping_remove,
+        ws_shopping_undo,
+        ws_shopping_set_buyer,
         ws_suggestions,
         ws_collection_recipe_form,
         ws_collection_update,
@@ -1068,7 +1076,14 @@ PICNIC_PRODUCT = vol.Schema(
 )
 
 
-@websocket_api.websocket_command({vol.Required("type"): "eatfresh/shopping"})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/shopping",
+        # 1.0.0, stage 3: False reads only (the reload every 20 seconds);
+        # True (default) takes entries of the Picnic cart off after 3 days.
+        vol.Optional("tidy", default=True): bool,
+    }
+)
 @websocket_api.async_response
 @_with_data
 async def ws_shopping(
@@ -1078,7 +1093,7 @@ async def ws_shopping(
     data: EatFreshData,
 ) -> None:
     """Return the shopping list with Picnic products. Never calls Picnic."""
-    connection.send_result(msg["id"], await data.async_shopping(hass))
+    connection.send_result(msg["id"], await data.async_shopping(hass, tidy=msg["tidy"]))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "eatfresh/shopping/summary"})
@@ -1523,3 +1538,124 @@ async def ws_collection_undo_update(
     """Take back the last change of a recipe (within 10 minutes, once)."""
     result = await data.async_undo_update(msg["undo_token"], _user_id(connection))
     connection.send_result(msg["id"], _with_image(hass, result))
+
+
+# ----- free entries of the shopping list (1.0.0, stage 3) --------------------
+#
+# Only after a tap in the panel: no action, nothing in the background. Every
+# limit is checked where the write happens (``EatFreshData.async_shopping_add``
+# and the others). None of them calls Picnic.
+
+
+def _group_key(value: Any) -> str:
+    """Validate a group of "by recipe": ``free`` or ``recipe:<id>``."""
+    if isinstance(value, str) and _GROUP_KEY.fullmatch(value):
+        return value
+    raise vol.Invalid("Expected free or recipe:<id>")
+
+
+_GROUP_KEY = re.compile(r"free|recipe:[1-9][0-9]{0,9}")
+EXPECT = vol.Any(None, str)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/shopping/add",
+        vol.Required("text"): str,
+        vol.Required("request_id"): str,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_shopping_add(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Put a typed entry on the list (``added``, ``merged``, ``set``, ``exists``)."""
+    result = await data.async_shopping_add(
+        msg["text"], msg["request_id"], _user_id(connection)
+    )
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/shopping/update",
+        vol.Required("item_id"): KITCHENOWL_ID,
+        vol.Required("description"): str,
+        vol.Optional("expect"): EXPECT,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_shopping_update(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Set the amount text of an entry on the list (never its name)."""
+    result = await data.async_shopping_update(
+        msg["item_id"], msg["description"], msg.get("expect")
+    )
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/shopping/remove",
+        vol.Required("item_id"): KITCHENOWL_ID,
+        vol.Optional("expect"): EXPECT,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_shopping_remove(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Take an entry off the list without "Done" (the item stays)."""
+    result = await data.async_shopping_remove(msg["item_id"], msg.get("expect"))
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/shopping/undo",
+        vol.Required("undo_token"): str,
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_shopping_undo(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Take back an add, a change of the amount or a remove (10 minutes, once)."""
+    connection.send_result(msg["id"], await data.async_shopping_undo(msg["undo_token"]))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "eatfresh/shopping/set_buyer",
+        vol.Required("group"): _group_key,
+        vol.Required("buyer"): vol.In(("self", "picnic")),
+    }
+)
+@websocket_api.async_response
+@_with_data
+async def ws_shopping_set_buyer(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    data: EatFreshData,
+) -> None:
+    """Remember "self" or "picnic" for a group (only in EatFresh)."""
+    data.async_shopping_set_buyer(msg["group"], msg["buyer"])
+    connection.send_result(msg["id"], {})
