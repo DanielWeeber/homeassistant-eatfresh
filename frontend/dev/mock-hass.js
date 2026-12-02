@@ -35,6 +35,36 @@
 //   ?fail=collection   the cookbook fails with an error that has no sentence of its own (the view names the place);
 //   ?fail=collection_auth  the cookbook fails because the login is gone
 //   ?hold=<command>    the first call of the command is answered only after mock.release("<command>")
+// Shopping list of the new interface (1.0.0, stage 3: eatfresh/shopping with tidy, groups and origin; add, update,
+// remove, undo, set_buyer, check, uncheck, set_department, in the shapes of the core):
+//   The list holds part of the ingredients of today's and tomorrow's dish and three things typed in.
+//   ?empty=shopping    the list is empty
+//   ?fail=shopping     the list cannot be read; ?fail=shopping_auth the store refused the login
+//   ?fail=shop_add,shop_update,shop_remove,shop_undo,set_buyer,shop_check,shop_uncheck,set_department (also ?failonce=)
+//   ?entry=changed     the next update or remove finds the amount changed elsewhere (entry_changed with the text now)
+//   ?picnic=used       one entry surely in the cart, one maybe, one whose amount grew after it went in, one in the
+//                      cart for 4 days (the next read with tidy takes it off), tomorrow's dish comes with Picnic
+//   ?picnic=none       Picnic is not set up (no choice "Selbst/Picnic", every buyer is "self")
+// Picnic of the new interface (1.0.0, stage 3; the commands answer in the shapes of the core, all products invented):
+//   ?picnic=ready      tomorrow's dish and the typed entries come with Picnic; most of them have a product: one with
+//                      a fixed count of 2, one whose last pack is needed in part (rest), one with a smaller pack
+//                      (0 of the main product), one without a price, one without a product; one ingredient of
+//                      today's dish is "Nie bei Picnic", one has a product (it does not go along by itself)
+//   ?picnic=many       65 typed entries more, each with a product, all for Picnic (a send takes two parts)
+//   ?picnic=off        Picnic is set up but not running (reason_code not_loaded); ?picnic=form  unknown_form
+//   ?picnic=nosearch   no product search (reason_code no_search)
+//   ?send=partial      the second entry of a send is not added (not_added): the run stops, the rest is not tried
+//   ?send=maybe        the second entry is maybe in the cart (maybe_sent): the run stops
+//   ?send=stop         the second entry fails because the login is refused (auth): the run stops
+//   ?send=small        the smaller pack of the first entry that has one is not added: its main product is in
+//   ?send=busy         a send is refused before it starts (picnic_busy); ?send=noread  the cart cannot be read
+//   ?undo=changed      the first "undo" finds fewer pieces in the cart (cart_changed, the entry becomes "maybe");
+//                      later ones work
+//   ?undo=auth         the first "undo" fails because the login is refused; later ones work
+//   A search finds the invented catalogue, else three invented products named after the search text; a text
+//   holding "nichts" finds nothing. ?fail=picnic_search,... and mock.failNext("eatfresh/picnic/search",
+//   "picnic_<code>") as before.
+//   At run time: mock.advance(ms) moves the clock of the page on; mock.list(), mock.done(), mock.setAmount(name, text).
 // Changing and writing recipes (1.0.0, stage 2: recipe_form, update, create, undo_update, POST /api/eatfresh/photo):
 //   ?fail=form,update,create,undo        the command fails (the store is out of reach); ?failonce= the first time only
 //   ?failonce=create_lost                the recipe is created, but the answer is lost: the next try with the same
@@ -591,6 +621,285 @@ export function createMock(params = new URLSearchParams(location.search), seed =
     picnicSent.set(506, { product_id: "p-spaghetti-1", amount: 3, at: new Date(Date.now() - 40 * 60000).toISOString() });
     cart.set("p-spaghetti-1", 3);
   }
+  // ---- 1.0.0, stage 3: the shopping list of the new interface (S12 to S17, check, uncheck, set_department), in
+  // the shapes of the core (examples in its notes). Each entry knows the recipes it came from; free entries are typed
+  // in. The aisle of an entry is guessed from its name, unless one was chosen for that name.
+  const DEPARTMENTS = [
+    ["fruits_vegetables", "🥬", "Obst und Gemüse", "Fruits and vegetables", /^(?!gehackte)(?:.*)(?:kartoffel|möhre|paprika|zucchini|zwiebel|knoblauch|tomaten$|basilikum|schnittlauch|petersilie|salbei|kürbis|zitrone|banane|apfel|äpfel|gurke|spinat|brokkoli|thymian|dill|ingwer|pilz|champignon)/i],
+    ["bread", "🍞", "Brot und Backwaren", "Bread and bakery", /brot|brötchen|baguette|toast/i],
+    ["dairy", "🥛", "Milchprodukte und Eier", "Dairy and eggs", /milch|quark|sahne|butter|käse|parmesan|feta|joghurt|eier|schmand|gouda/i],
+    ["refrigerated", "🧊", "Kühlregal", "Refrigerated", /tofu|frisch/i],
+    ["meat_fish", "🥩", "Fleisch, Wurst und Fisch", "Meat, sausage and fish", /hähnchen|hackfleisch|^hack|lachs|schinken|rind|wurst/i],
+    ["grain", "🌾", "Nudeln, Reis und Getreide", "Pasta, rice and grains", /spaghetti|penne|nudel|reis|couscous|linsen|haferflocken|spätzle/i],
+    ["canned", "🥫", "Konserven", "Canned goods", /gehackte tomaten|dose|kichererbsen|kokosmilch/i],
+    ["spices", "🧂", "Gewürze, Öl und Soßen", "Spices, oil and sauces", /öl$|salz|pfeffer|kümmel|pulver|muskat|tomatenmark|brühe|senf|zimt|curry/i],
+    ["baking", "🧁", "Backzutaten", "Baking", /mehl|zucker|backpulver/i],
+    ["freezer", "❄️", "Tiefkühl", "Frozen", /tiefkühl|erbsen/i],
+    ["drinks", "🍹", "Getränke", "Drinks", /wein|saft|wasser|kaffee|tee/i],
+    ["snacks", "🥜", "Snacks und Süßes", "Snacks and sweets", /schokolade|nüsse|chips/i],
+    ["hygiene", "🧻", "Haushalt", "Household", /klopapier|spülmittel|küchenrolle|seife/i],
+    ["other", "🛒", "Sonstiges", "Other", null],
+  ];
+  const lc = (s) => String(s ?? "").trim().toLowerCase();
+  const deptName = (key) => {
+    const d = DEPARTMENTS.find((x) => x[0] === key) ?? DEPARTMENTS[DEPARTMENTS.length - 1];
+    return `${d[1]} ${lang.startsWith("de") ? d[2] : d[3]}`;
+  };
+  // the aisle chosen for a name (eatfresh/shopping/set_department), else the guess
+  const shopDept = new Map();
+  const aisleOf = (name) => shopDept.get(lc(name)) ?? DEPARTMENTS.find((d) => d[4] && d[4].test(name))?.[0] ?? "other";
+  // item_id -> the entry as it was ticked off (stays 3 days under "Erledigt")
+  const shopDone = new Map();
+  // "recipe:<id>" or "free" -> "self" | "picnic"
+  const buyers = new Map();
+  // undo token -> what S15 needs; request id -> the first answer of S12
+  const shopUndos = new Map();
+  const shopRequests = new Map();
+  // Like the catalogue of the store: one number per name, for ever.
+  const articles = new Map();
+  let nextArticle = 801;
+  const articleId = (name) => {
+    const k = lc(name);
+    if (!articles.has(k)) articles.set(k, nextArticle++);
+    return articles.get(k);
+  };
+  // ?entry=changed: the next S13 or S14 finds the amount changed elsewhere (once)
+  let changeNext = params.get("entry") === "changed";
+  // ?picnic=ready is set up once the helpers for products exist (below)
+  let pendingReady = false;
+  const UNITS = { g: "g", gramm: "g", kg: "kg", mg: "mg", ml: "ml", cl: "cl", dl: "dl", l: "l", liter: "l", el: "EL", tl: "TL", pck: "Pck.", "pck.": "Pck.", packung: "Pck.", packungen: "Pck.", "päckchen": "Pck.", dose: "Dose", dosen: "Dosen", bund: "Bund", "stück": "Stück", stk: "Stück", prise: "Prise", zehe: "Zehe", zehen: "Zehen", becher: "Becher", flasche: "Flasche", flaschen: "Flaschen", glas: "Glas", tasse: "Tasse" };
+  const COMPACT = new Set(["g", "kg", "mg", "ml", "cl", "dl", "l"]);
+  const unitOf = (word) => (word ? UNITS[lc(word)] ?? null : null);
+  const numOf = (s) => (s === "½" ? 0.5 : Number(String(s).replace(",", ".")));
+  const fmtN = (n) => String(Math.round(n * 1000) / 1000);
+  const amountText = (n, unit) => (unit ? (COMPACT.has(unit) ? `${fmtN(n)}${unit}` : `${fmtN(n)} ${unit}`) : fmtN(n));
+  const NUM = /^(\d+(?:[.,]\d+)?|½)(?:-(\d+(?:[.,]\d+)?))?([^\d\s]*)$/u;
+  const hasLetter = (s) => /\p{L}/u.test(s);
+  /** Name and amount of a typed text, roughly like the core (R1 to R4). Null when there is no name. */
+  const parseText = (text) => {
+    const t = String(text).replace(/​/g, " ").replace(/[﻿⁠]/g, "").replace(/\s+/g, " ").trim();
+    if (!t || [...t].length > 120) return null;
+    const words = t.split(" ");
+    const take = (name, description) => {
+      const clean = name.replace(/,\s*$/, "").trim();
+      if (!clean || !hasLetter(clean) || (unitOf(clean) && words.length <= 2)) return null;
+      return { name: clean, description };
+    };
+    // R2: 2x Milch, 2 x Milch, Milch x2
+    let m = /^(\d+)\s*[x×]$/i.exec(words[0]);
+    if (m && words.length > 1) return take(words.slice(1).join(" "), m[1]);
+    if (/^\d+$/.test(words[0]) && /^[x×]$/i.test(words[1] ?? "") && words.length > 2) return take(words.slice(2).join(" "), words[0]);
+    m = /^[x×](\d+)$/i.exec(words[words.length - 1]);
+    if (m && words.length > 1) return take(words.slice(0, -1).join(" "), m[1]);
+    // In front: 2 l Milch, 500g Hack, 1 Packung Nudeln, 2-3 Äpfel (R4: the larger number); 7up is a name (R3)
+    m = NUM.exec(words[0]);
+    if (m) {
+      const n = numOf(m[2] ?? m[1]);
+      if (m[3] && !unitOf(m[3])) return take(t, "");
+      let unit = unitOf(m[3]);
+      let rest = words.slice(1);
+      if (!unit && rest.length > 1 && unitOf(rest[0])) {
+        unit = unitOf(rest[0]);
+        rest = rest.slice(1);
+      }
+      return take(rest.join(" "), amountText(n, unit));
+    }
+    // At the end (R1): Milch 2 l, Tomaten 500g, Eier 10, Zewa 2 Pck, Milch, 2 l
+    const last = words[words.length - 1];
+    const before = words[words.length - 2] ?? "";
+    if (words.length > 2 && unitOf(last) && NUM.exec(before) && !NUM.exec(before)[3]) {
+      const b = NUM.exec(before);
+      return take(words.slice(0, -2).join(" "), amountText(numOf(b[2] ?? b[1]), unitOf(last)));
+    }
+    m = NUM.exec(last);
+    if (m && words.length > 1 && (!m[3] || unitOf(m[3]))) return take(words.slice(0, -1).join(" "), amountText(numOf(m[2] ?? m[1]), unitOf(m[3])));
+    return take(t, "");
+  };
+  /** An amount of S13: number and known unit in the form the store adds up ("3 l" → "3l"), else as typed. */
+  const normalizeAmount = (text) => {
+    const t = String(text).replace(/\s+/g, " ").trim();
+    const m = /^(\d+(?:[.,]\d+)?)(?:\s*-\s*(\d+(?:[.,]\d+)?))?\s*([^\d\s]*)$/u.exec(t);
+    if (!m || (m[3] && !unitOf(m[3]))) return t;
+    return amountText(numOf(m[2] ?? m[1]), unitOf(m[3]));
+  };
+  /** Like the store: two amounts of one unit add up ("2l" + "1l" = "3L", liters in capitals as measured). */
+  const addUp = (a, b) => {
+    const pa = /^(\d+(?:\.\d+)?)\s*(\S*)$/.exec(a);
+    const pb = /^(\d+(?:\.\d+)?)\s*(\S*)$/.exec(b);
+    if (pa && pb && lc(pa[2]) === lc(pb[2])) {
+      const unit = pa[2];
+      const n = fmtN(Number(pa[1]) + Number(pb[1]));
+      if (lc(unit) === "l") return `${n}L`;
+      return unit ? (COMPACT.has(lc(unit)) ? `${n}${unit}` : `${n} ${unit}`) : n;
+    }
+    return `${a}, ${b}`;
+  };
+  /** Puts something on the list the way a transfer of a recipe does: the same name adds up, the origin is noted. */
+  const putOnList = (name, description, from = null, free = false) => {
+    let it = shopping.find((i) => lc(i.name) === lc(name));
+    if (!it) {
+      it = { item_id: articleId(name), name, description, from: [], free: false };
+      shopping.push(it);
+      shopDone.delete(it.item_id);
+    } else if (description) it.description = it.description ? addUp(it.description, description) : description;
+    if (from) it.from.push(from);
+    if (free) it.free = true;
+    return it;
+  };
+  const sentOf = (i) => {
+    const s = picnicSent.get(i.item_id);
+    if (!s) return { sent: null, hint: null };
+    // Changed after it went into the cart: open again, with what is in the cart.
+    if (s.description != null && s.description !== i.description) return { sent: null, hint: s.description };
+    return { sent: s, hint: null };
+  };
+  const isInCart = (i) => {
+    const { sent } = sentOf(i);
+    return !!sent && !sent.uncertain;
+  };
+  const originOf = (i) => {
+    const seen = new Set();
+    const out = [];
+    for (const f of i.from ?? []) {
+      const k = `${f.kitchenowl_id}@${f.date}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push({ kitchenowl_id: f.kitchenowl_id, name: f.name, date: f.date });
+    }
+    return out.sort((a, b) => (a.date === b.date ? 0 : a.date === null ? 1 : b.date === null ? -1 : a.date.localeCompare(b.date)));
+  };
+  const shopItem = (i) => {
+    const status = picnicStatus();
+    const m = picnicMap.get(lc(i.name));
+    const { sent, hint } = sentOf(i);
+    const from = originOf(i);
+    const group = from.length ? `recipe:${from[0].kitchenowl_id}` : "free";
+    const skip = picnicSkip.has(lc(i.name));
+    // Like the core: a remembered fixed count wins; without one the amount is split, with what the last pack covers.
+    let amount = 1;
+    let small_amount = 0;
+    let rest = null;
+    let small = productView(m?.small);
+    if (m) {
+      if (m.amount) amount = m.amount;
+      else ({ amount, small_amount, rest } = split(i.description, m.product.unit_quantity, m.small?.unit_quantity));
+    }
+    if (sent) {
+      // What went into the cart (and what "undo" takes out).
+      amount = sent.amount;
+      small = sent.small ? productView(sent.small) : null;
+      small_amount = sent.small?.amount ?? 0;
+    }
+    return {
+      item_id: i.item_id,
+      name: i.name,
+      description: i.description,
+      product: productView(m?.product),
+      amount,
+      skip,
+      sent_at: sent?.at ?? null,
+      sent_uncertain: !!sent?.uncertain,
+      cart_hint: hint,
+      rest,
+      exact: null,
+      small,
+      small_amount,
+      department: aisleOf(i.name),
+      from,
+      free: !from.length || !!i.free,
+      group,
+      buyer: skip || status.reason_code === "not_set_up" ? "self" : (buyers.get(group) ?? "self"),
+    };
+  };
+  const shopGroups = (items) => {
+    const status = picnicStatus();
+    const counts = new Map();
+    for (const it of items) if (!(it.sent_at && !it.sent_uncertain)) counts.set(it.group, (counts.get(it.group) ?? 0) + 1);
+    const groups = [];
+    for (const [key, count] of counts) {
+      if (key === "free") continue;
+      const id = Number(key.slice(7));
+      const dates = [...new Set(items.flatMap((it) => it.from.filter((f) => f.kitchenowl_id === id && f.date).map((f) => f.date)))].sort();
+      const name = items.flatMap((it) => it.from.filter((f) => f.kitchenowl_id === id)).map((f) => f.name).find(Boolean) ?? null;
+      groups.push({ key, kitchenowl_id: id, name, dates, buyer: status.reason_code === "not_set_up" ? "self" : (buyers.get(key) ?? "self"), count });
+    }
+    groups.sort((a, b) => (!a.dates.length - !b.dates.length) || (a.dates[0] ?? "").localeCompare(b.dates[0] ?? "") || lc(a.name).localeCompare(lc(b.name)) || a.kitchenowl_id - b.kitchenowl_id);
+    if (counts.has("free")) groups.push({ key: "free", kitchenowl_id: null, name: null, dates: [], buyer: status.reason_code === "not_set_up" ? "self" : (buyers.get("free") ?? "self"), count: counts.get("free") });
+    return groups;
+  };
+  const shopAnswer = () => {
+    const items = shopping.map(shopItem);
+    const onList = new Set(shopping.map((i) => i.item_id));
+    return {
+      picnic: picnicStatus(),
+      items,
+      departments: DEPARTMENTS.map(([key]) => ({ key, name: deptName(key) })),
+      done: [...shopDone.values()].filter((d) => !onList.has(d.item_id)).sort((a, b) => b.at.localeCompare(a.at)).map(({ item_id, name, description, department, at }) => ({ item_id, name, description, department, at })),
+      done_days: 3,
+      groups: shopGroups(items),
+    };
+  };
+  const undoToken = (entry) => {
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    shopUndos.set(token, { ...entry, at: Date.now(), used: false });
+    return token;
+  };
+  const onListOrFail = (item_id) => {
+    const it = shopping.find((i) => i.item_id === item_id);
+    if (!it) throw wsError("not_on_list", "Der Eintrag steht nicht mehr auf der Einkaufsliste.", { translation_key: "not_on_list", translation_domain: "eatfresh", translation_placeholders: null });
+    return it;
+  };
+  const changed = (current) => wsError("entry_changed", "Der Eintrag wurde inzwischen geändert.", { translation_key: "entry_changed", translation_domain: "eatfresh", translation_placeholders: { current } });
+  /** ?entry=changed: the amount was changed elsewhere, just before this call. */
+  const elsewhere = (it) => {
+    if (!changeNext) return;
+    changeNext = false;
+    it.description = it.description === "5" ? "6" : "5";
+  };
+  if (v100) {
+    shopping.length = 0;
+    picnicMap.clear();
+    picnicSent.clear();
+    cart.clear();
+    if (!empty.has("shopping") && !empty.has("list")) {
+      // What the plan put there (today's dish and tomorrow's, a part of their ingredients), and three typed in.
+      for (const [offset, n] of [[0, 6], [1, 4]]) {
+        const p = plan.find((x) => x.date === plusDays(now, offset) && x.on_list);
+        if (!p) continue;
+        for (const i of (details.get(p.id)?.ingredients ?? []).slice(0, n)) putOnList(i.name, describe(i), { kitchenowl_id: p.id, name: byId(p.id)?.name ?? null, date: p.date });
+      }
+      const de = lang.startsWith("de");
+      putOnList(de ? "Klopapier" : "Toilet paper", "", null, true);
+      putOnList(de ? "Kaffee" : "Coffee", "500g", null, true);
+      putOnList(de ? "Bananen" : "Bananas", "6", null, true);
+      if (picnicMode.has("used")) {
+        // One entry surely in the cart, one maybe, one whose amount grew after it went in, one in the cart for 4 days
+        // (it leaves the list with the next read that tidies), and tomorrow's dish comes with Picnic.
+        const product = catalog[0];
+        const ago = (days) => new Date(Date.now() - days * 86400000).toISOString();
+        const old = putOnList(de ? "Spülmittel" : "Washing-up liquid", "1 Flasche", null, true);
+        picnicSent.set(old.item_id, { product_id: product.id, amount: 1, at: ago(4), description: old.description });
+        const [first, second] = shopping;
+        if (first) picnicMap.set(lc(first.name), { product: { id: "p-erste-1", name: first.name, unit_quantity: "500 g", price: 149 }, amount: 1 });
+        const coffee = shopping.find((i) => lc(i.name) === lc(de ? "Kaffee" : "Coffee"));
+        if (coffee) picnicSent.set(coffee.item_id, { product_id: product.id, amount: 1, at: ago(1), description: coffee.description });
+        const bananas = shopping.find((i) => lc(i.name) === lc(de ? "Bananen" : "Bananas"));
+        if (bananas) picnicSent.set(bananas.item_id, { product_id: product.id, amount: 1, at: ago(0.1), description: bananas.description, uncertain: true });
+        if (second) picnicSent.set(second.item_id, { product_id: product.id, amount: 1, at: ago(0.2), description: "2" });
+        if (second) picnicMap.set(lc(second.name), { product: { id: "p-zweite-1", name: second.name, unit_quantity: "1 Stück", price: 129 }, amount: 1 });
+        const tomorrow = plan.find((x) => x.date === plusDays(now, 1) && x.on_list);
+        if (tomorrow) buyers.set(`recipe:${tomorrow.id}`, "picnic");
+      }
+      if (picnicMode.has("ready")) pendingReady = true;
+      if (picnicMode.has("many")) {
+        buyers.set("free", "picnic");
+        for (let n = 1; n <= 65; n++) {
+          const it = putOnList(`${de ? "Vorrat" : "Stock"} ${pad(n)}`, "1", null, true);
+          picnicMap.set(lc(it.name), { product: { id: `p-vorrat-${n}`, name: `${de ? "Vorratsdose" : "Storage tin"} ${pad(n)}`, unit_quantity: "1 Stück", price: 100 + n }, amount: 1 });
+        }
+      }
+    }
+  }
   // Like the core's suggest_amount: "1500g" with "500 g" packs gives 3, otherwise 1.
   const grams = (text) => {
     const t = String(text).toLowerCase().replace(",", ".");
@@ -612,13 +921,233 @@ export function createMock(params = new URLSearchParams(location.search), seed =
   const picnicStatus = () =>
     picnicMode.has("none")
       ? { available: false, search: false, reason: "The Picnic integration is not set up in Home Assistant", reason_code: "not_set_up" }
-      : picnicMode.has("nosearch")
+      : picnicMode.has("off")
+        ? { available: false, search: false, reason: "The Picnic integration is set up but not loaded", reason_code: "not_loaded" }
+        : picnicMode.has("form")
+          ? { available: false, search: false, reason: "The Picnic integration has an unknown form", reason_code: "unknown_form" }
+          : picnicMode.has("nosearch")
         ? { available: true, search: false, reason: "The Picnic integration offers no product search", reason_code: "no_search" }
         : { available: true, search: true, reason: null, reason_code: null };
   const needPicnic = () => {
-    if (!picnicStatus().available) throw wsError("picnic_unavailable", "Picnic is not set up");
+    const status = picnicStatus();
+    // Like the core: the reason is the translation key of the error ("picnic_<code>").
+    if (!status.available) throw wsError("picnic_unavailable", status.reason ?? "Picnic is not set up", v100 ? { translation_key: `picnic_${status.reason_code}`, translation_domain: "eatfresh" } : {});
   };
+  // A Picnic error as the core sends it: the code of the fault is the translation key.
+  const picnicError = (code, message, wsCode = "picnic_error") => wsError(wsCode, message, { translation_key: `picnic_${code}`, translation_domain: "eatfresh" });
+  const sendMode = new Set((params.get("send") ?? "").split(",").filter(Boolean));
+  const undoMode = new Set((params.get("undo") ?? "").split(",").filter(Boolean));
+  // ---- 1.0.0, stage 3: amounts and packs roughly like the core (picnic_amount.py), for invented products only
+  const quantityOf = (text) => {
+    const t = String(text ?? "").toLowerCase().replace(",", ".");
+    const m = t.match(/(?:(\d+)\s*x\s*)?(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/);
+    if (!m) return null;
+    const kind = m[3] === "kg" || m[3] === "g" ? "mass" : "volume";
+    return { kind, amount: Number(m[1] ?? 1) * Number(m[2]) * (m[3] === "kg" || m[3] === "l" ? 1000 : 1) };
+  };
+  const restText = (amount, kind) => {
+    const value = Math.round(amount);
+    const [big, small] = kind === "mass" ? ["kg", "g"] : ["l", "ml"];
+    return value % 1000 === 0 ? `${value / 1000} ${big}` : `${value} ${small}`;
+  };
+  /** Like suggest_split: the packs to buy, the pieces of the smaller pack, and what the last pack only has to cover. */
+  const split = (description, unit, smallUnit) => {
+    const need = quantityOf(description);
+    const pack = quantityOf(unit);
+    if (!need || !pack || need.kind !== pack.kind) return { amount: 1, small_amount: 0, rest: null };
+    const needed = need.amount / pack.amount;
+    const amount = Math.min(20, Math.max(1, Math.ceil(needed - 0.01)));
+    const last = needed - (amount - 1);
+    if (!(last > 0 && last <= 0.6 + 1e-9)) return { amount, small_amount: 0, rest: null };
+    const rest = last * pack.amount;
+    const small = quantityOf(smallUnit);
+    let count = 0;
+    if (small && small.kind === pack.kind && small.amount > 0 && small.amount < pack.amount) {
+      count = Math.ceil(rest / small.amount - 0.01);
+      if (count > 20 || count * small.amount >= pack.amount) count = 0;
+    }
+    return { amount: count ? amount - 1 : amount, small_amount: count, rest: restText(rest, pack.kind) };
+  };
+  /** Like fits_rest: a smaller pack of the same kind that covers the rest. */
+  const fitsRest = (rest, unit, main) => {
+    const [need, pack, big] = [quantityOf(rest), quantityOf(unit), quantityOf(main)];
+    if (!need || !pack || !big || need.kind !== pack.kind || pack.kind !== big.kind) return false;
+    return need.amount <= pack.amount * 1.1 && pack.amount > 0 && pack.amount < big.amount;
+  };
+  const slug = (name) => lc(name).replace(/[^a-z0-9äöüß]+/g, "-").replace(/^-|-$/g, "") || "x";
+  /**
+   * Three invented products for a name the catalogue does not know: a middle pack, a small one, a large one. What
+   * the list counts in pieces ("2", "1 Dose") comes in pieces, everything else by weight.
+   */
+  const invented = (name) => {
+    const word = String(name).trim().slice(0, 40);
+    const key = slug(word);
+    const seedOf = [...key].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 997, 7);
+    const price = 99 + (seedOf % 20) * 10;
+    const onList = shopping.find((i) => lc(i.name) === lc(word));
+    const [middle, little, large] = onList && !quantityOf(onList.description) ? ["1 Stück", "1 Stück, klein", "3 Stück"] : ["500 g", "250 g", "1 kg"];
+    const de = lang.startsWith("de");
+    return [
+      { id: `p-${key}-1`, name: word, unit_quantity: middle, price },
+      { id: `p-${key}-2`, name: `${word}, ${de ? "kleine Packung" : "small pack"}`, unit_quantity: little, price: Math.round(price * 0.6) + 9 },
+      { id: `p-${key}-3`, name: `${word}, ${de ? "Vorratspackung" : "large pack"}`, unit_quantity: large, price: Math.round(price * 1.8) - 1 },
+    ];
+  };
+  const productView = (x) => (x ? { id: x.id, name: x.name, unit_quantity: x.unit_quantity ?? null, price: x.price ?? null } : null);
   const stem = (w) => w.slice(0, Math.max(4, w.length - 2));
+  if (pendingReady) {
+    // Tomorrow's dish and what was typed in come with Picnic; today's dish is bought in the shop.
+    const tomorrow = plan.find((x) => x.date === plusDays(now, 1) && x.on_list);
+    const today = plan.find((x) => x.date === now && x.on_list);
+    const groupOf = (i) => (i.from?.length ? `recipe:${originOf(i)[0].kitchenowl_id}` : "free");
+    if (tomorrow) buyers.set(`recipe:${tomorrow.id}`, "picnic");
+    buyers.set("free", "picnic");
+    const theirs = shopping.filter((i) => groupOf(i) !== (today ? `recipe:${today.id}` : ""));
+    const mine = shopping.filter((i) => !theirs.includes(i));
+    const give = (i, at, extra = {}) => {
+      const product = invented(i.name)[at];
+      picnicMap.set(lc(i.name), { product, amount: null, ...extra });
+      return product;
+    };
+    // By weight: the first one gets a large pack, of which only a part is needed (rest); the last one gets a large
+    // pack and a smaller one that takes its place (0 of the main product). By the piece: the first one a plain
+    // product, the second a fixed count of 2, a third no price. The last entry of all has no product yet.
+    const withProduct = theirs.slice(0, -1);
+    const weighed = withProduct.filter((i) => quantityOf(i.description));
+    const counted = withProduct.filter((i) => !quantityOf(i.description));
+    weighed.forEach((i, n) => {
+      if (n === 0) give(i, 2);
+      else if (n === weighed.length - 1) give(i, 2, { small: invented(i.name)[0] });
+      else give(i, 0);
+    });
+    counted.forEach((i, n) => {
+      if (n === 1) give(i, 0, { amount: 2 });
+      else if (n === 2) picnicMap.set(lc(i.name), { product: { ...invented(i.name)[0], price: null }, amount: null });
+      else give(i, 0);
+    });
+    if (mine[0]) give(mine[0], 0);
+    if (mine[1]) picnicSkip.add(lc(mine[1].name));
+  }
+
+  /** `eatfresh/picnic/send` like the core (runtime.async_picnic_send): one entry after the other, stop at the first error. */
+  let sendRuns = 0;
+  const sendV100 = (items) => {
+    if (sendMode.has("busy")) throw picnicError("busy", "Products are being put into the Picnic cart already");
+    needPicnic();
+    picnicCheck("picnic_send");
+    const ok = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+    if (!Array.isArray(items) || items.length < 1 || items.length > 60) throw wsError("invalid_format", "length of value must be at least 1 and at most 60");
+    for (const it of items) {
+      if (!Number.isInteger(it.item_id) || typeof it.product_id !== "string" || !ok(it.amount, 20) || !ok(it.small_amount ?? 0, 20)) throw wsError("invalid_format", "Bad entry");
+      if (it.amount < 1 && (it.small_amount ?? 0) < 1) throw wsError("invalid_format", "amount or small_amount must be at least 1");
+    }
+    // The cart is read once at the start; without it the run does not start (nothing marked, nothing sent).
+    if (picnicMode.has("noread") || sendMode.has("noread")) throw picnicError("cart_unreadable", "EatFresh could not read the Picnic cart and changed nothing; try again later");
+    sendRuns += 1;
+    const sent = [];
+    const failed = [];
+    const seen = new Set();
+    let stopped = false;
+    let tried = 0;
+    let smallDone = false;
+    const fail = (item_id, code, message) => failed.push({ item_id, code, message });
+    const put = (id, n) => cart.set(id, (cart.get(id) ?? 0) + n);
+    for (const it of items) {
+      const item_id = it.item_id;
+      let small_amount = it.small_amount ?? 0;
+      if (stopped) {
+        fail(item_id, "not_tried", "Not sent: the transfer stopped at an error before");
+        continue;
+      }
+      if (seen.has(item_id)) {
+        fail(item_id, "twice", "The entry was in the request twice");
+        continue;
+      }
+      seen.add(item_id);
+      const row = shopping.find((i) => i.item_id === item_id);
+      if (!row) {
+        fail(item_id, "not_on_list", "The entry is no longer on the shopping list");
+        continue;
+      }
+      const before = picnicSent.get(item_id);
+      if (before && !(before.description != null && before.description !== row.description)) {
+        fail(item_id, "already_sent", "The entry is in the Picnic cart already");
+        continue;
+      }
+      // The smaller product always comes from the store, never from the request.
+      const stored = picnicMap.get(lc(row.name))?.small;
+      const small = stored && small_amount >= 1 ? { product_id: stored.id, name: stored.name, unit_quantity: stored.unit_quantity, price: stored.price, amount: small_amount } : null;
+      if (it.amount < 1 && !small) {
+        fail(item_id, "error", "No smaller product is remembered for this entry");
+        continue;
+      }
+      const at = new Date().toISOString();
+      tried += 1;
+      let mainIn = false;
+      if (it.amount >= 1) {
+        // Only in the first call of a page: the second entry tried goes wrong, in the way the switch says.
+        const wrong = sendRuns === 1 && tried === 2 ? ["partial", "maybe", "stop"].find((m) => sendMode.has(m) || picnicMode.has(m)) : null;
+        if (wrong) {
+          stopped = true;
+          if (wrong === "partial") fail(item_id, "not_added", "Picnic did not put the product into the cart");
+          else if (wrong === "stop") fail(item_id, "auth", "Picnic rejected the login");
+          else {
+            picnicSent.set(item_id, { product_id: it.product_id, amount: it.amount, at, uncertain: true, description: row.description });
+            fail(item_id, "maybe_sent", "Picnic's answer does not show whether the product is in the cart");
+          }
+          continue;
+        }
+        put(it.product_id, it.amount);
+        picnicSent.set(item_id, { product_id: it.product_id, amount: it.amount, at, description: row.description });
+        mainIn = true;
+      }
+      if (small) {
+        if (sendMode.has("small") && !smallDone) {
+          // The smaller pack is not added: the main product stays in the cart, the run stops.
+          smallDone = true;
+          stopped = true;
+          fail(item_id, "not_added", "Picnic did not put the product into the cart");
+          small_amount = 0;
+          if (!mainIn) continue;
+        } else {
+          put(small.product_id, small.amount);
+          picnicSent.set(item_id, { product_id: it.product_id, amount: it.amount, at, description: row.description, small });
+        }
+      }
+      sent.push({ item_id, product_id: it.product_id, amount: it.amount, small_amount: small && small_amount ? small_amount : 0 });
+    }
+    return { sent, failed };
+  };
+  /** `eatfresh/picnic/undo` like the core (runtime.async_picnic_undo). */
+  let undoRuns = 0;
+  const undoV100 = (item_id, remove = true) => {
+    picnicCheck("picnic_undo");
+    const s = picnicSent.get(item_id);
+    if (!s) throw picnicError("nothing_to_undo", "There is nothing to undo for this entry", "not_found");
+    if (remove === false) {
+      // Only the mark goes: no call to Picnic.
+      picnicSent.delete(item_id);
+      return {};
+    }
+    if (s.uncertain) throw picnicError("maybe_no_undo", "EatFresh takes nothing out for an entry that is maybe in the cart");
+    needPicnic();
+    undoRuns += 1;
+    if (undoRuns === 1 && undoMode.has("auth")) throw picnicError("auth", "Picnic rejected the login");
+    // Fewer pieces in the cart than put in: nothing is taken out, the entry becomes "maybe in the cart".
+    if (picnicMode.has("cartchanged") || (undoRuns === 1 && undoMode.has("changed"))) {
+      picnicSent.set(item_id, { ...s, uncertain: true });
+      throw picnicError("cart_changed", "The Picnic cart has fewer pieces than EatFresh put in");
+    }
+    const take = (id, n) => {
+      const left = (cart.get(id) ?? 0) - n;
+      if (left > 0) cart.set(id, left);
+      else cart.delete(id);
+    };
+    if (s.amount >= 1) take(s.product_id, s.amount);
+    if (s.small) take(s.small.product_id, s.small.amount);
+    picnicSent.delete(item_id);
+    return {};
+  };
 
   const handlers = {
     "eatfresh/sources": () => {
@@ -902,6 +1431,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
           const n = details.get(p.id)?.ingredients.length ?? 6;
           added += n;
           openCount += n;
+          for (const i of details.get(p.id)?.ingredients ?? []) putOnList(i.name, describe(i), { kitchenowl_id: p.id, name: byId(p.id)?.name ?? null, date: p.date });
           return result("added");
         });
         return { added, results };
@@ -921,8 +1451,22 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       if (ids.length) weekLists.set(w.week_start, at);
       return { added: ids.length * 6, recipes: ids.length, at: ids.length ? at : before ?? null };
     },
-    "eatfresh/shopping": () => {
+    "eatfresh/shopping": ({ tidy }) => {
       check("shopping");
+      if (fail.has("shopping_auth") || failOnce.delete("shopping_auth")) throw wsError("kitchenowl_auth", "Mock: the store refused the login");
+      if (v100) {
+        // Like the core: with tidy (the default) entries surely in the cart for 3 days leave the list first.
+        if (tidy !== false)
+          for (const [id, s] of [...picnicSent]) {
+            if (s.uncertain || Date.now() - Date.parse(s.at) <= 3 * 86400000) continue;
+            const at = shopping.findIndex((i) => i.item_id === id);
+            if (at >= 0 && (s.description == null || s.description === shopping[at].description)) {
+              shopping.splice(at, 1);
+              picnicSent.delete(id);
+            }
+          }
+        return shopAnswer();
+      }
       return {
         picnic: picnicStatus(),
         items: shopping.map((i) => {
@@ -938,27 +1482,49 @@ export function createMock(params = new URLSearchParams(location.search), seed =
         }),
       };
     },
-    "eatfresh/picnic/search": ({ query }) => {
+    "eatfresh/picnic/search": ({ query, rest = null, main_unit_quantity = null }) => {
       needPicnic();
       if (!picnicStatus().search) throw wsError("picnic_unavailable", "Search not available");
       picnicCheck("picnic_search");
       if (typeof query !== "string" || !query.trim() || query.length > 60) throw wsError("invalid_format", "Bad query");
       const words = query.toLowerCase().split(/\s+/).filter(Boolean).map(stem);
-      return { products: catalog.filter((c) => words.some((w) => c.name.toLowerCase().includes(w))).slice(0, 8) };
+      const found = catalog.filter((c) => words.some((w) => c.name.toLowerCase().includes(w))).slice(0, 8);
+      if (!v100) return { products: found };
+      // 1.0.0: every hit says whether it is a smaller pack that covers the rest (false without a rest).
+      const products = /nichts|nothing/i.test(query) ? [] : found.length ? found : invented(query.trim());
+      return { products: products.map((x) => ({ ...productView(x), fits_rest: fitsRest(rest, x.unit_quantity, main_unit_quantity) })) };
     },
     "eatfresh/picnic/map": ({ name, product, amount }) => {
       picnicCheck("picnic_map");
       const key = name.toLowerCase();
       const item = shopping.find((i) => i.name.toLowerCase() === key);
       const value = amount ?? suggest(item?.description ?? "", product.unit_quantity);
+      if (v100) {
+        // Like the core: without a count the amount is suggested anew on every read; the smaller pack stays, and
+        // "Nie bei Picnic" is not touched.
+        if (amount != null && (!Number.isInteger(amount) || amount < 1 || amount > 20)) throw wsError("invalid_format", "value must be at least 1 and at most 20");
+        if (!product || typeof product.id !== "string" || !product.name) throw wsError("invalid_format", "Bad product");
+        const old = picnicMap.get(lc(name));
+        picnicMap.set(lc(name), { product: productView(product), amount: amount ?? null, ...(old?.small ? { small: old.small } : {}) });
+        return {};
+      }
       if (value < 1 || value > 20) throw wsError("invalid_format", "Bad amount");
       picnicMap.set(key, { product, amount: value });
       picnicSkip.delete(key);
       return {};
     },
+    "eatfresh/picnic/map_small": ({ name, product }) => {
+      picnicCheck("picnic_map_small");
+      const m = picnicMap.get(lc(name));
+      // Like the core: only for an ingredient with a remembered main product.
+      if (!m) throw wsError("not_found", "No Picnic product is remembered for this ingredient");
+      if (product === null) delete m.small;
+      else m.small = productView(product);
+      return {};
+    },
     "eatfresh/picnic/unmap": ({ name }) => {
       picnicCheck("picnic_unmap");
-      picnicMap.delete(name.toLowerCase());
+      picnicMap.delete(lc(name));
       return {};
     },
     "eatfresh/picnic/skip": ({ name, skip }) => {
@@ -968,6 +1534,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       return {};
     },
     "eatfresh/picnic/send": ({ items }) => {
+      if (v100) return sendV100(items);
       needPicnic();
       picnicCheck("picnic_send");
       if (!Array.isArray(items) || items.length > 60) throw wsError("invalid_format", "Too many items");
@@ -999,6 +1566,7 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       return { sent, failed };
     },
     "eatfresh/picnic/undo": ({ item_id, remove }) => {
+      if (v100) return undoV100(item_id, remove);
       needPicnic();
       picnicCheck("picnic_undo");
       const s = picnicSent.get(item_id);
@@ -1024,12 +1592,121 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       if (fail.has("shopping")) throw wsError("kitchenowl_error", "Mock: shopping failed");
       const added = kitchenowl_ids.reduce((n, id) => n + (details.get(id)?.ingredients.length ?? 6), 0);
       openCount += added;
+      if (v100) for (const id of kitchenowl_ids) for (const i of details.get(id)?.ingredients ?? []) putOnList(i.name, describe(i), { kitchenowl_id: id, name: byId(id)?.name ?? null, date: null });
       return { added };
     },
     // 1.0.0 (S5): the number of open things, without touching the list.
     "eatfresh/shopping/summary": () => {
       check("summary");
-      return { open: openCount };
+      // 1.0.0: the open entries of the list (not those surely in the Picnic cart).
+      return { open: v100 ? shopping.filter((i) => !isInCart(i)).length : openCount };
+    },
+    // ---- 1.0.0, stage 3 (S12 to S16, check, uncheck, set_department)
+    "eatfresh/shopping/add": ({ text, request_id }) => {
+      if (typeof text !== "string" || typeof request_id !== "string") throw wsError("invalid_format", "expected str for dictionary value");
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(request_id)) throw coreError("invalid_format", "Die Kennung der Anfrage ist ungültig.");
+      // The same request again gets the first answer and writes nothing.
+      if (shopRequests.has(request_id)) return shopRequests.get(request_id);
+      check("shop_add");
+      const parsed = parseText(text);
+      if (!parsed) throw coreError("invalid_text", "Gib einen Namen mit höchstens 120 Zeichen ein.");
+      let it = shopping.find((i) => lc(i.name) === lc(parsed.name));
+      let status;
+      let undo = null;
+      if (!it) {
+        status = "added";
+        it = putOnList(parsed.name, parsed.description, null, true);
+        undo = { kind: "add", status, id: it.item_id, after: it.description };
+      } else if (it.description && parsed.description) {
+        status = "merged";
+        const before = it.description;
+        it.description = addUp(before, parsed.description);
+        it.free = true;
+        undo = { kind: "add", status, id: it.item_id, before, after: it.description };
+      } else if (parsed.description) {
+        status = "set";
+        it.description = parsed.description;
+        it.free = true;
+        undo = { kind: "add", status, id: it.item_id, before: "", after: it.description };
+      } else status = "exists";
+      const answer = { status, item: shopItem(it), undo_token: undo ? undoToken(undo) : null, parsed };
+      shopRequests.set(request_id, answer);
+      return answer;
+    },
+    "eatfresh/shopping/update": ({ item_id, description, expect }) => {
+      check("shop_update");
+      const it = onListOrFail(item_id);
+      elsewhere(it);
+      if (expect != null && expect !== it.description) throw changed(it.description);
+      const text = normalizeAmount(description);
+      if ([...text].length > 60) throw coreError("invalid_text", "Die Menge hat höchstens 60 Zeichen.");
+      if (text === it.description) return { item: shopItem(it), undo_token: null };
+      const before = it.description;
+      it.description = text;
+      return { item: shopItem(it), undo_token: undoToken({ kind: "update", id: item_id, before, after: text }) };
+    },
+    "eatfresh/shopping/remove": ({ item_id, expect }) => {
+      check("shop_remove");
+      const it = onListOrFail(item_id);
+      elsewhere(it);
+      if (expect != null && expect !== it.description) throw changed(it.description);
+      shopping.splice(shopping.indexOf(it), 1);
+      const sent = picnicSent.get(item_id) ?? null;
+      picnicSent.delete(item_id);
+      return { item_id, undo_token: undoToken({ kind: "remove", id: item_id, entry: structuredClone(it), sent }) };
+    },
+    "eatfresh/shopping/undo": ({ undo_token }) => {
+      check("shop_undo");
+      const u = shopUndos.get(undo_token);
+      if (!u || u.used || Date.now() - u.at > 600000) throw coreError("undo_expired", "Rückgängig geht nicht mehr.");
+      const it = shopping.find((i) => i.item_id === u.id);
+      if (u.kind === "remove") {
+        u.used = true;
+        if (it) it.description = it.description && u.entry.description ? addUp(it.description, u.entry.description) : it.description || u.entry.description;
+        else shopping.push(structuredClone(u.entry));
+        if (u.sent) picnicSent.set(u.id, u.sent);
+        return { kind: "remove", item: shopItem(shopping.find((i) => i.item_id === u.id)) };
+      }
+      // Changed meanwhile: nothing is written, the mark stays.
+      if (!it || it.description !== u.after) throw changed(it?.description ?? "");
+      u.used = true;
+      if (u.kind === "add" && u.status === "added") {
+        shopping.splice(shopping.indexOf(it), 1);
+        return { kind: "add", item: null };
+      }
+      it.description = u.before;
+      return { kind: u.kind, item: shopItem(it) };
+    },
+    "eatfresh/shopping/set_buyer": ({ group, buyer }) => {
+      if (typeof group !== "string" || !/^(free|recipe:[1-9]\d{0,9})$/.test(group)) throw wsError("invalid_format", `Expected free or recipe:<id> at 'group'. Got '${group}'`);
+      if (buyer !== "self" && buyer !== "picnic") throw wsError("invalid_format", "value must be one of ['picnic', 'self']");
+      check("set_buyer");
+      buyers.set(group, buyer);
+      return {};
+    },
+    "eatfresh/shopping/check": ({ item_id }) => {
+      check("shop_check");
+      const it = onListOrFail(item_id);
+      shopping.splice(shopping.indexOf(it), 1);
+      shopDone.set(item_id, { item_id, name: it.name, description: it.description, department: aisleOf(it.name), at: new Date().toISOString(), entry: structuredClone(it) });
+      return {};
+    },
+    "eatfresh/shopping/uncheck": ({ item_id }) => {
+      check("shop_uncheck");
+      const d = shopDone.get(item_id);
+      if (!d) throw wsError("not_done", "Der Eintrag steht nicht unter „Erledigt“.", { translation_key: "not_done", translation_domain: "eatfresh", translation_placeholders: null });
+      shopDone.delete(item_id);
+      const it = shopping.find((i) => lc(i.name) === lc(d.name));
+      if (it) it.description = it.description && d.description ? addUp(it.description, d.description) : it.description || d.description;
+      else shopping.push(structuredClone(d.entry));
+      return {};
+    },
+    "eatfresh/shopping/set_department": ({ item_id, name, department }) => {
+      if (!DEPARTMENTS.some((d) => d[0] === department)) throw wsError("invalid_format", "Expected the key of a group of the shopping list");
+      check("set_department");
+      onListOrFail(item_id);
+      shopDept.set(lc(name), department);
+      return {};
     },
     "eatfresh/suggestions": ({ count = 5 }) => {
       check("suggestions");
@@ -1080,6 +1757,27 @@ export function createMock(params = new URLSearchParams(location.search), seed =
       holds.delete(type);
     },
     failNext: (type, code = "kitchenowl_error", placeholders = null) => failing.set(type, { code, placeholders }),
+    // 1.0.0, stage 3: the clock of the page goes on by `ms` (the list is read again after 20 seconds).
+    advance: (ms) => {
+      const before = Date.now.bind(Date);
+      Date.now = () => before() + ms;
+    },
+    // The shopping list as the mock holds it: [{ id, name, description }], and the names under "Erledigt".
+    list: () => shopping.map((i) => ({ id: i.item_id, name: i.name, description: i.description })),
+    done: () => [...shopDone.values()].map((d) => d.name),
+    // What the mock holds about Picnic: the remembered products by name, the marks of the cart, "Nie bei Picnic",
+    // and the pieces in the invented cart by product id.
+    picnic: () => ({
+      map: Object.fromEntries([...picnicMap].map(([k, m]) => [k, { id: m.product.id, amount: m.amount ?? null, small: m.small?.id ?? null }])),
+      sent: Object.fromEntries([...picnicSent].map(([k, x]) => [k, { amount: x.amount, uncertain: !!x.uncertain, small: x.small?.amount ?? 0 }])),
+      skip: [...picnicSkip],
+      cart: Object.fromEntries(cart),
+    }),
+    // Something changes on the list elsewhere (another device): the amount of the entry of that name.
+    setAmount: (name, description) => {
+      const it = shopping.find((i) => lc(i.name) === lc(name));
+      if (it) it.description = description;
+    },
     partialNext: (type) => partial.add(type),
     touch,
     recipes: () => collection.map((r) => ({ id: r.kitchenowl_id, name: r.name })),

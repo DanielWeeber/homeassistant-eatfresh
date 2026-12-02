@@ -8,10 +8,20 @@ import type {
   WsMissingAnswer,
   WsOwnRecipe,
   WsPhoto,
+  WsBuyer,
+  WsPicnicHit,
+  WsPicnicProduct,
+  WsPicnicSend,
+  WsPicnicSendItem,
   WsPlanRange,
   WsRecipeFields,
   WsRecipeForm,
   WsSearch,
+  WsShopAdd,
+  WsShopping,
+  WsShopRemove,
+  WsShopUndo,
+  WsShopUpdate,
   WsSource,
   WsSuggestions,
   WsTags,
@@ -73,4 +83,40 @@ export interface Api {
   sources(): Promise<WsSource[]>;
   /** Number of open things on the shopping list. */
   listOpen(): Promise<number>;
+
+  // ---- shopping list (stage 3). Every call that writes is sent only after a tap.
+  /** The list with its groups (S17). `tidy` false only reads; true also takes entries of the cart off after 3 days. */
+  shopping(tidy: boolean): Promise<WsShopping>;
+  /** A free entry from a text (S12); the same `requestId` never writes twice. */
+  shopAdd(text: string, requestId: string): Promise<WsShopAdd>;
+  /** The amount of an entry (S13), only while it still reads `expect`. */
+  shopUpdate(itemId: number, description: string, expect: string): Promise<WsShopUpdate>;
+  /** Takes an entry off the list without "Erledigt" (S14), only while it still reads `expect`. */
+  shopRemove(itemId: number, expect: string): Promise<WsShopRemove>;
+  /** Takes back S12, S13 or S14 (S15, ten minutes, once). */
+  shopUndo(token: string): Promise<WsShopUndo>;
+  /** "Selbst" or "Picnic" for a group of "Nach Rezept" (S16): "recipe:<id>" or "free". */
+  setBuyer(group: string, buyer: WsBuyer): Promise<void>;
+  /** Ticks an entry off: it leaves the list and stands under "Erledigt". */
+  shopCheck(itemId: number): Promise<void>;
+  /** Puts an entry of "Erledigt" back on the list. */
+  shopUncheck(itemId: number): Promise<void>;
+  /** Puts an ingredient into another aisle (remembered by its name). */
+  setDepartment(itemId: number, name: string, department: string): Promise<void>;
+
+  // ---- Picnic (never orders; every call only after a tap)
+  /** Products for a query; with `rest` each hit says whether it is a smaller pack that covers it. */
+  picnicSearch(query: string, rest?: string | null, mainUnitQuantity?: string | null): Promise<WsPicnicHit[]>;
+  /** Remembers the product of an ingredient; `amount` 1 to 20 fixes the number of pieces. */
+  picnicMap(name: string, product: WsPicnicProduct, amount?: number): Promise<void>;
+  /** Remembers the smaller product of an ingredient, or forgets it with null. */
+  picnicMapSmall(name: string, product: WsPicnicProduct | null): Promise<void>;
+  /** Forgets the product of an ingredient. */
+  picnicUnmap(name: string): Promise<void>;
+  /** "Nie bei Picnic", or (false) back in. */
+  picnicSkip(name: string, skip: boolean): Promise<void>;
+  /** Puts products into the Picnic cart (at most 60 entries per call). Nothing is ever ordered. */
+  picnicSend(items: WsPicnicSendItem[]): Promise<WsPicnicSend>;
+  /** Takes an entry out of the cart again; with `remove` false only the mark goes ("Ist nicht im Warenkorb"). */
+  picnicUndo(itemId: number, remove?: boolean): Promise<void>;
 }

@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 import { toList } from "../app/actions";
 import { dayMonth, dayName, dayShort, hostOf, minutes, servingsText, shortTitle, titleParts } from "../app/format";
-import { OLD_SHOPPING, link, own } from "../app/router";
+import { link, own } from "../app/router";
 import { Watch, store, type PlanDay } from "../app/store";
 import { ui } from "../app/ui";
 import { failureCard, waiting } from "../components/blocks";
@@ -395,7 +395,7 @@ export class ViewStart extends LitElement {
           </a>`;
         })}
         <section class="card listc">
-          <a href=${OLD_SHOPPING}>
+          <a href=${link({ name: "einkauf" })}>
             <h2 class="t3">${open === null ? t("list_plain") : open ? tn("list_open", open) : t("list_empty")} ${icon("right", "s")}</h2>
             ${pending.length ? html`<p class="meta">${tn("list_missing", pending.length)}</p>` : nothing}
           </a>

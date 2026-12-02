@@ -7,6 +7,11 @@
  * A late answer never overwrites a newer state: every stock counts its reads, and the plan keeps the changes
  * that are on their way on top of whatever the core said last.
  * The core does the arithmetic (servings) and knows what day it is.
+ *
+ * The shopping list (stage 3) works the same way: a change shows at once and stays on top of what the core said
+ * last until a read that began after the core confirmed it has brought it. It is read anew every 20 seconds while
+ * its view is on screen, when the user comes back and after an own change, always with `tidy: false` (that only
+ * reads); only opening the view, pulling it down and "Neu laden" read with `tidy: true`.
  */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 import type { Api } from "../api/api";
@@ -26,6 +31,13 @@ import type {
   WsRecipeFields,
   WsRecipeForm,
   WsSearchHit,
+  WsShopAdd,
+  WsShopDone,
+  WsShopItem,
+  WsShopping,
+  WsShopUndo,
+  WsShopUpdate,
+  WsBuyer,
   WsSource,
   WsSuggestion,
   WsTags,
@@ -203,6 +215,19 @@ interface Slot {
   timer: number;
 }
 
+/** A change of the shopping list on its way, or done and not yet in what the core said last (like PlanOp). */
+interface ShopOp {
+  apply: (shop: WsShopping) => void;
+  /** Mark of the moment the core confirmed it; null while it is on its way. */
+  doneAt: number | null;
+}
+
+/** An entry is surely in the Picnic cart: it is off the list for the shop and stands in the card of the cart. */
+export const inCart = (i: WsShopItem): boolean => i.sent_at !== null && !i.sent_uncertain;
+
+/** The name of an aisle without the emoji the core may put in front of it (the interface draws no emoji). */
+export const aisleName = (name: string): string => name.replace(/^[^\p{L}\p{N}]+/u, "").trim() || name;
+
 interface PendingServings {
   key: EntryKey;
   box: { n: number };
@@ -213,6 +238,12 @@ interface PendingServings {
 
 /** A stock older than this is read again when its view comes up or the user returns. */
 const STALE_MS = 30_000;
+/** The shopping list is read again after this long while its view is on screen (and the page is visible). */
+export const SHOP_POLL_MS = 20_000;
+/** How often the view looks whether the list has grown old. */
+const SHOP_TICK_MS = 1_000;
+/** After the last own change of the list, it is read again (quietly) after this pause. */
+const SHOP_QUIET_MS = 700;
 /** Last week, this week and the two after it come in one answer. */
 const MAIN_WEEKS = 4;
 const IDEAS = 6;
@@ -400,6 +431,32 @@ export class Store {
   private kept = new Map<string, number>();
   ideasBusy = false;
 
+  // ---- the shopping list
+  private shopBase: WsShopping | null = null;
+  private shopShown: WsShopping | null = null;
+  private shopOps: ShopOp[] = [];
+  private shopLoad: Load = "idle";
+  private shopFail: Failure | null = null;
+  /** Counts the reads of the list: only the answer of the newest one is used. */
+  private shopReads = 0;
+  /** Reads on their way. */
+  private shopReading = 0;
+  /** Counts the confirmed changes of the list. */
+  private shopMarks = 0;
+  /** When the list was read last (or a read began). */
+  private shopAt = 0;
+  /** Whether the read that failed last tidied; "Nochmal" asks the same. */
+  private shopTidyAsked = true;
+  private shopWatchers = 0;
+  private shopTick = 0;
+  private shopQuiet = 0;
+  /** Writes of the list run one after the other, in the order of the taps (apart from the plan and recipes). */
+  private shopQueue: Promise<unknown> = Promise.resolve();
+  /** Entries with a call on its way: a second tap on them waits for nothing and sends nothing. */
+  private shopBusy = new Set<number>();
+  /** The last known form of each entry, so that one put back from "Erledigt" stands where it stood. */
+  private shopSeen = new Map<number, WsShopItem>();
+
   constructor(readonly api: Api) {}
 
   subscribe(fn: () => void): () => void {
@@ -462,6 +519,14 @@ export class Store {
       this.needCookbook();
       this.needTags();
     }
+    if (route.name === "einkauf" || route.name === "picnic") {
+      // Photos and names of the recipes, and the ingredients the field suggests.
+      this.needCookbook();
+      if (this.shopReading) return;
+      // Opening the view tidies (entries of the cart leave the list after 3 days); coming back only reads.
+      if (!returned || this.shopLoad === "idle") void this.loadShop(true);
+      else void this.loadShop(false);
+    }
     if (route.name === "rezept" || route.name === "kochen") {
       const slot = this.slots.get(refKey(this.resolve(route.ref)));
       if (slot?.recipe && slot.state === "ready" && Date.now() - slot.at >= STALE_MS) void this.loadRecipe(slot, slot.want ?? (slot.recipe.scalable ? slot.recipe.servings : null));
@@ -474,6 +539,7 @@ export class Store {
     if (this.cookbook.state === "error") this.needCookbook();
     if (this.openStock.state === "error") void this.fill(this.openStock, () => this.api.listOpen());
     if (this.tagsStock.state === "error") void this.fill(this.tagsStock, () => this.api.tags());
+    if (this.shopLoad === "error") this.retryShop();
   }
 
   // ------------------------------------------------------------------ plan: reading
@@ -1433,6 +1499,343 @@ export class Store {
         this.rereadRecipe(id);
         return fail(err);
       }
+    });
+  }
+
+  // ------------------------------------------------------------------ shopping list
+
+  /** State of the list: "loading" until it was read once, "error" when that failed. */
+  get shopState(): Load {
+    return this.shopLoad;
+  }
+  /** Why the last read failed; with a list on screen it is told quietly, the list stays. */
+  get shopFailure(): Failure | null {
+    return this.shopFail;
+  }
+  /** A read of the list is on its way. */
+  get shopBusyReading(): boolean {
+    return this.shopReading > 0;
+  }
+  /** The list as the views show it: what the core said last, plus the changes that are not in it yet. */
+  get shop(): WsShopping | null {
+    if (!this.shopBase) return null;
+    if (!this.shopShown) {
+      const b = this.shopBase;
+      const shop: WsShopping = {
+        ...b,
+        items: b.items.map((i) => ({ ...i, from: [...i.from] })),
+        done: b.done.map((d) => ({ ...d })),
+        groups: b.groups.map((g) => ({ ...g, dates: [...g.dates] })),
+        departments: [...b.departments],
+      };
+      for (const op of this.shopOps) op.apply(shop);
+      this.shopShown = shop;
+    }
+    return this.shopShown;
+  }
+  /** Picnic is set up in Home Assistant (it may still be off for a moment): then the list offers it. */
+  get picnicSetUp(): boolean {
+    const p = this.shop?.picnic;
+    return !!p && p.reason_code !== "not_set_up";
+  }
+  /** An entry with a call on its way. */
+  shopPending(id: number): boolean {
+    return this.shopBusy.has(id);
+  }
+  private shopChanged(): void {
+    this.shopShown = null;
+    this.emit();
+  }
+
+  /**
+   * Reads the list. `tidy` true only when the user opens the view, pulls it down or taps "Neu laden": then the core
+   * also takes entries of the Picnic cart off after 3 days. Everything that happens by itself reads with false.
+   */
+  async loadShop(tidy: boolean): Promise<Result> {
+    const read = ++this.shopReads;
+    const mark = this.shopMarks;
+    this.shopReading += 1;
+    this.shopAt = Date.now();
+    if (!this.shopBase) this.shopLoad = "loading";
+    this.emit();
+    try {
+      const res = await this.api.shopping(tidy);
+      if (read !== this.shopReads) return ok(undefined);
+      this.shopBase = {
+        picnic: res.picnic ?? { available: false, search: false, reason: null, reason_code: "not_set_up" },
+        items: res.items ?? [],
+        departments: res.departments ?? [],
+        done: res.done ?? [],
+        done_days: res.done_days ?? 3,
+        groups: res.groups ?? [],
+      };
+      for (const i of this.shopBase.items) this.shopSeen.set(i.item_id, i);
+      this.shopLoad = "ready";
+      this.shopFail = null;
+      this.shopAt = Date.now();
+      // A change the core confirmed before this read began is in the answer now.
+      this.shopOps = this.shopOps.filter((op) => op.doneAt === null || op.doneAt > mark);
+      this.shopChanged();
+      return ok(undefined);
+    } catch (err) {
+      const failure = failureOf(err);
+      if (read !== this.shopReads) return { ok: false, failure };
+      this.shopFail = failure;
+      this.shopTidyAsked = tidy;
+      if (!this.shopBase) this.shopLoad = "error";
+      this.emit();
+      return { ok: false, failure };
+    } finally {
+      this.shopReading -= 1;
+      this.emit();
+    }
+  }
+  /** "Nochmal" after the list could not be read: the same read again. */
+  retryShop(): void {
+    void this.loadShop(this.shopTidyAsked);
+  }
+
+  /**
+   * A view of the list is on screen: while the page is visible and nothing is on its way, the list is read again
+   * once it is 20 seconds old (quietly, `tidy: false`). Returns the function that ends it.
+   */
+  watchShop(): () => void {
+    this.shopWatchers += 1;
+    if (this.shopWatchers === 1) {
+      this.shopTick = window.setInterval(() => {
+        if (document.visibilityState !== "visible" || this.shopReading || this.shopOps.some((op) => op.doneAt === null)) return;
+        if (this.shopLoad === "ready" && Date.now() - this.shopAt >= SHOP_POLL_MS) void this.loadShop(false);
+      }, SHOP_TICK_MS);
+    }
+    let on = true;
+    return () => {
+      if (!on) return;
+      on = false;
+      this.shopWatchers -= 1;
+      if (this.shopWatchers === 0) window.clearInterval(this.shopTick);
+    };
+  }
+
+  /** After an own change: read the list once the last change is answered, quietly. */
+  private shopAfterChange(): void {
+    // The number on Start is read anew when Start comes up.
+    this.openStock.at = 0;
+    window.clearTimeout(this.shopQuiet);
+    this.shopQuiet = window.setTimeout(() => {
+      if (this.shopOps.some((op) => op.doneAt === null)) this.shopAfterChange();
+      else void this.loadShop(false);
+    }, SHOP_QUIET_MS);
+  }
+
+  /**
+   * One change of the list: `show` puts it on the screen at once (null: nothing to show before the answer), `call`
+   * sends it, `then` (optional) puts what the core answered on the screen. A refused change goes back. Changes run
+   * one after the other. Also for the view of Picnic.
+   */
+  shopRun<T>(show: ((shop: WsShopping) => void) | null, call: () => Promise<T>, then?: (value: T) => ((shop: WsShopping) => void) | null): Promise<Result<T>> {
+    const op: ShopOp | null = show ? { apply: show, doneAt: null } : null;
+    if (op) {
+      this.shopOps.push(op);
+      this.shopChanged();
+    }
+    const run = this.shopQueue.then(async (): Promise<Result<T>> => {
+      try {
+        const value = await call();
+        const after = then?.(value) ?? null;
+        if (op) this.shopOps = this.shopOps.filter((o) => o !== op);
+        const done: ShopOp = { apply: after ?? op?.apply ?? (() => undefined), doneAt: ++this.shopMarks };
+        this.shopOps.push(done);
+        this.shopChanged();
+        this.shopAfterChange();
+        return ok(value);
+      } catch (err) {
+        if (op) {
+          this.shopOps = this.shopOps.filter((o) => o !== op);
+          this.shopChanged();
+        }
+        this.shopAfterChange();
+        return fail(err);
+      }
+    });
+    this.shopQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  /** Runs a change of one entry unless one is on its way for it already (a double tap sends once). */
+  private shopOnce<T>(id: number, run: () => Promise<Result<T>>): Promise<Result<T>> | null {
+    if (this.shopBusy.has(id)) return null;
+    this.shopBusy.add(id);
+    this.emit();
+    return run().finally(() => {
+      this.shopBusy.delete(id);
+      this.emit();
+    });
+  }
+
+  /** Puts an entry (as the core answered it) on the list, in place of the one with its number. */
+  private static upsert(shop: WsShopping, item: WsShopItem): void {
+    const at = shop.items.findIndex((i) => i.item_id === item.item_id);
+    if (at >= 0) shop.items[at] = { ...item, from: [...item.from] };
+    else shop.items.push({ ...item, from: [...item.from] });
+    shop.done = shop.done.filter((d) => d.item_id !== item.item_id);
+  }
+
+  /** Ticks an entry off: it goes to "Erledigt" at once. Null when a call for it is on its way already. */
+  shopCheck(item: WsShopItem): Promise<Result> | null {
+    const id = item.item_id;
+    this.shopSeen.set(id, item);
+    const entry: WsShopDone = { item_id: id, name: item.name, description: item.description, department: item.department, at: new Date().toISOString() };
+    return this.shopOnce(id, () =>
+      this.shopRun(
+        (shop) => {
+          shop.items = shop.items.filter((i) => i.item_id !== id);
+          if (!shop.done.some((d) => d.item_id === id)) shop.done.unshift({ ...entry });
+        },
+        () => this.api.shopCheck(id),
+      ),
+    );
+  }
+
+  /** Puts an entry of "Erledigt" back on the list, where it stood before. */
+  shopUncheck(entry: WsShopDone): Promise<Result> | null {
+    const id = entry.item_id;
+    const seen = this.shopSeen.get(id);
+    const back: WsShopItem = seen
+      ? { ...seen, description: entry.description, sent_at: null, sent_uncertain: false }
+      : {
+          item_id: id,
+          name: entry.name,
+          description: entry.description,
+          product: null,
+          amount: 1,
+          skip: false,
+          sent_at: null,
+          sent_uncertain: false,
+          cart_hint: null,
+          rest: null,
+          exact: null,
+          small: null,
+          small_amount: 0,
+          department: entry.department,
+          from: [],
+          free: true,
+          group: "free",
+          buyer: "self",
+        };
+    return this.shopOnce(id, () =>
+      this.shopRun(
+        (shop) => {
+          shop.done = shop.done.filter((d) => d.item_id !== id);
+          if (!shop.items.some((i) => i.item_id === id)) shop.items.push({ ...back, from: [...back.from] });
+        },
+        () => this.api.shopUncheck(id),
+      ),
+    );
+  }
+
+  /** A free entry from a text (S12). The entry shows once the core has read the text. */
+  shopAdd(text: string, requestId: string): Promise<Result<WsShopAdd>> {
+    return this.shopRun(null, () => this.api.shopAdd(text, requestId), (res) => (shop) => Store.upsert(shop, res.item));
+  }
+
+  /** The amount of an entry (S13): the text shows at once; `expect` is the amount the list showed. */
+  shopUpdate(item: WsShopItem, description: string): Promise<Result<WsShopUpdate>> | null {
+    const id = item.item_id;
+    const expect = item.description;
+    return this.shopOnce(id, async () => {
+      const res = await this.shopRun(
+        (shop) => {
+          const i = shop.items.find((x) => x.item_id === id);
+          if (i) i.description = description;
+        },
+        () => this.api.shopUpdate(id, description, expect),
+        (value) => (shop) => Store.upsert(shop, value.item),
+      );
+      // Changed elsewhere: the list shows what is there now.
+      if (!res.ok && res.failure.code === "entry_changed") void this.loadShop(false);
+      return res;
+    });
+  }
+
+  /** Takes an entry off the list without "Erledigt" (S14). */
+  shopRemove(item: WsShopItem): Promise<Result<{ token: string }>> | null {
+    const id = item.item_id;
+    this.shopSeen.set(id, item);
+    return this.shopOnce(id, async () => {
+      const res = await this.shopRun(
+        (shop) => {
+          shop.items = shop.items.filter((i) => i.item_id !== id);
+        },
+        () => this.api.shopRemove(id, item.description),
+      );
+      if (!res.ok && res.failure.code === "entry_changed") void this.loadShop(false);
+      return res.ok ? ok({ token: res.value.undo_token }) : res;
+    });
+  }
+
+  /** Takes back S12, S13 or S14 (S15). `id` is the entry it was about: an entry taken back after being added leaves. */
+  shopUndo(token: string, id: number): Promise<Result<WsShopUndo>> {
+    return this.shopRun(
+      null,
+      async () => {
+        try {
+          return await this.api.shopUndo(token);
+        } catch (err) {
+          // Changed elsewhere: the list shows what is there now.
+          if (failureOf(err).code === "entry_changed") void this.loadShop(false);
+          throw err;
+        }
+      },
+      (res) => (shop) => {
+        if (res.item) Store.upsert(shop, res.item);
+        else shop.items = shop.items.filter((i) => i.item_id !== id);
+      },
+    );
+  }
+
+  /** "Selbst" or "Picnic" for a group of "Nach Rezept" (S16); "Nie bei Picnic" of an ingredient stays "Selbst". */
+  setBuyer(group: string, buyer: WsBuyer): Promise<Result> {
+    return this.shopRun(
+      (shop) => {
+        for (const g of shop.groups) if (g.key === group) g.buyer = buyer;
+        if (shop.picnic.reason_code === "not_set_up") return;
+        for (const i of shop.items) if (i.group === group) i.buyer = i.skip ? "self" : buyer;
+      },
+      () => this.api.setBuyer(group, buyer),
+    );
+  }
+
+  /** Puts an ingredient into another aisle; the core remembers it by name, so every entry of that name moves. */
+  setDepartment(item: WsShopItem, department: string): Promise<Result> {
+    const name = lower(item.name);
+    return this.shopRun(
+      (shop) => {
+        for (const i of shop.items) if (lower(i.name) === name) i.department = department;
+      },
+      () => this.api.setDepartment(item.item_id, item.name, department),
+    );
+  }
+
+  /**
+   * Takes an entry out of the Picnic cart again; with `remove` false only the mark goes ("Ist nicht im Warenkorb",
+   * no call to Picnic). It is open on the list again at once.
+   */
+  picnicUndo(item: WsShopItem, remove = true): Promise<Result> | null {
+    const id = item.item_id;
+    return this.shopOnce(id, async () => {
+      const res = await this.shopRun(
+        (shop) => {
+          const i = shop.items.find((x) => x.item_id === id);
+          if (i) {
+            i.sent_at = null;
+            i.sent_uncertain = false;
+          }
+        },
+        () => this.api.picnicUndo(id, remove),
+      );
+      // After an unclear answer the core may show the entry as "maybe in the cart".
+      if (!res.ok) void this.loadShop(false);
+      return res;
     });
   }
 

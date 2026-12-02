@@ -1,6 +1,6 @@
 /**
- * Routes of the panel as paths below it: /eatfresh-neu/start, /woche, /rezepte, /rezept/<number>,
- * /rezept/<number>/aendern, /rezept/neu, /treffer/<key>, /kochen/<number>. A change goes through
+ * Routes of the panel as paths below it: /eatfresh-neu/start, /woche, /rezepte, /einkauf, /picnic,
+ * /rezept/<number>, /rezept/<number>/aendern, /rezept/neu, /treffer/<key>, /kochen/<number>. A change goes through
  * history.pushState plus the event "location-changed", which tells Home Assistant to hand the panel its new
  * route; reload and the back button work as paths do.
  *
@@ -18,7 +18,7 @@ export const refKey = (ref: RecipeRef): string => (ref.kind === "own" ? `o${ref.
 export const sameRef = (a: RecipeRef, b: RecipeRef): boolean => refKey(a) === refKey(b);
 
 export type Route =
-  | { name: "start" | "woche" | "rezepte" }
+  | { name: "start" | "woche" | "rezepte" | "einkauf" | "picnic" }
   | { name: "rezept" | "kochen"; ref: RecipeRef }
   /** The form that changes a recipe of the cookbook. */
   | { name: "aendern"; id: number }
@@ -30,10 +30,6 @@ export type Route =
  * page happen; false means the page asks the user first and calls `leave` itself when the answer is yes.
  */
 export type Guard = (leave: () => void) => boolean;
-
-/** Until the last stage of 1.0.0 these places open the old interface (shopping until stage 3). */
-const OLD: Record<string, string> = { einkauf: "/eatfresh/shopping", picnic: "/eatfresh/shopping" };
-export const OLD_SHOPPING = OLD.einkauf;
 
 const encodeKey = (key: string): string => {
   let bin = "";
@@ -79,6 +75,10 @@ export const parsePath = (path: string): Route | null => {
       return parts.length === 1 ? { name: "woche" } : null;
     case "rezepte":
       return parts.length === 1 ? { name: "rezepte" } : null;
+    case "einkauf":
+      return parts.length === 1 ? { name: "einkauf" } : null;
+    case "picnic":
+      return parts.length === 1 ? { name: "picnic" } : null;
     case "rezept":
       if (parts.length === 2 && parts[1] === "neu") return { name: "neu" };
       ref = parts.length === 2 || (parts.length === 3 && parts[2] === "aendern") ? ownRef(parts[1]) : null;
@@ -139,8 +139,7 @@ class Router {
     this.epoch += 1;
     // Not in the middle of Home Assistant opening the panel: the address is set right a moment later.
     setTimeout(() => {
-      const now = this.read();
-      if (!this.forward(now) && now === "") this.name();
+      if (this.read() === "") this.name();
     }, 0);
     for (const fn of this.listeners) fn();
   }
@@ -164,17 +163,6 @@ class Router {
     return p.startsWith(`${prefix}/`) ? p.slice(prefix.length + 1) : null;
   }
 
-  /** Places that still live in the old interface: the address moves on to it. */
-  private forward(raw: string | null): boolean {
-    const key = raw === null ? "" : raw.replace(/\/+$/, "");
-    // Only the places named there: "constructor" or "__proto__" in an address are no place of the old interface.
-    const target = Object.prototype.hasOwnProperty.call(OLD, key) ? OLD[key] : undefined;
-    if (!target) return false;
-    history.replaceState(history.state, "", target);
-    changed(true);
-    return true;
-  }
-
   /** Address for a link to a route. */
   link(route: Route): string {
     return `${shell.prefix}/${pathOf(route)}`;
@@ -183,7 +171,7 @@ class Router {
   /** The address may have changed (a link, the back button, Home Assistant): follow it. */
   sync(): void {
     const raw = this.read();
-    if (raw === null || this.forward(raw)) return;
+    if (raw === null) return;
     if (raw === "") {
       // The event of the new address brings the route.
       this.name();

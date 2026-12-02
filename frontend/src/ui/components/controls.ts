@@ -16,6 +16,10 @@ export class EfaStepper extends LitElement {
   @property() label = "";
   /** Word after the number; empty shows the number alone. */
   @property() unit = "";
+  /** Names of the two buttons for screen readers; empty says servings. */
+  @property() less = "";
+  @property() more = "";
+  @property({ type: Boolean }) disabled = false;
 
   static styles = [
     base,
@@ -66,9 +70,82 @@ export class EfaStepper extends LitElement {
 
   render(): TemplateResult {
     return html`<div class="stepper" role="group" aria-label=${this.label || t("servings_label")}>
-      <button aria-label=${t("servings_less")} ?disabled=${this.value <= this.min} @click=${() => this.set(this.value - 1)}>${icon("minus")}</button>
+      <button aria-label=${this.less || t("servings_less")} ?disabled=${this.disabled || this.value <= this.min} @click=${() => this.set(this.value - 1)}>${icon("minus")}</button>
       <output aria-live="polite">${this.value}${this.unit ? html` ${this.unit}` : nothing}</output>
-      <button aria-label=${t("servings_more")} ?disabled=${this.value >= this.max} @click=${() => this.set(this.value + 1)}>${icon("plus")}</button>
+      <button aria-label=${this.more || t("servings_more")} ?disabled=${this.disabled || this.value >= this.max} @click=${() => this.set(this.value + 1)}>${icon("plus")}</button>
+    </div>`;
+  }
+}
+
+export interface SegOption {
+  value: string;
+  label: string;
+}
+
+/** Two or three choices in one ink frame; the chosen one is filled with ink. A choice, not a navigation. */
+@customElement("efa-segmented")
+export class EfaSegmented extends LitElement {
+  @property({ attribute: false }) options: SegOption[] = [];
+  @property() value = "";
+  /** Name of the group for screen readers. */
+  @property() label = "";
+  @property({ type: Boolean }) disabled = false;
+
+  static styles = [
+    base,
+    css`
+      .seg {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        border: 2px solid var(--ef-ink);
+        border-radius: 10px;
+      }
+      button {
+        min-height: 44px;
+        min-width: 0;
+        padding: 4px 10px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 650;
+        line-height: 1.2;
+        transition: background-color 0.15s, color 0.15s;
+      }
+      button + button {
+        border-left: 2px solid var(--ef-ink);
+      }
+      button:first-child {
+        border-radius: 7px 0 0 7px;
+      }
+      button:last-child {
+        border-radius: 0 7px 7px 0;
+      }
+      @media (hover: hover) {
+        button:hover:not([aria-pressed="true"]):not([disabled]) {
+          background: color-mix(in srgb, var(--ef-ink) 9%, transparent);
+        }
+      }
+      button[aria-pressed="true"] {
+        background: var(--ef-ink);
+        color: var(--ef-card);
+      }
+      button[disabled] {
+        cursor: default;
+      }
+    `,
+  ];
+
+  private pick(value: string): void {
+    if (value === this.value || this.disabled) return;
+    this.value = value;
+    this.dispatchEvent(new CustomEvent<string>("change", { detail: value }));
+  }
+
+  render(): TemplateResult {
+    return html`<div class="seg" role="group" aria-label=${this.label}>
+      ${this.options.map((o) => html`<button aria-pressed=${o.value === this.value ? "true" : "false"} ?disabled=${this.disabled} @click=${() => this.pick(o.value)}>${o.label}</button>`)}
     </div>`;
   }
 }

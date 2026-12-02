@@ -28,7 +28,15 @@ export type SheetSpec =
   /** What else can be done with a recipe of the cookbook. */
   | { kind: "recipe"; id: number; title: string }
   /** A form with unsaved input is about to be left: `leave` goes on, closing the sheet stays. */
-  | { kind: "leave"; leave: () => void };
+  | { kind: "leave"; leave: () => void }
+  /** What can be done with an entry of the shopping list (its amount, its aisle, taking it off). */
+  | { kind: "shop-item"; id: number }
+  /** The aisle of an entry of the shopping list. */
+  | { kind: "shop-aisle"; id: number }
+  /** The Picnic product of an entry of the shopping list; with `small` its smaller pack for the rest. */
+  | { kind: "picnic-product"; id: number; small: boolean }
+  /** The question before the ticked products go into the Picnic cart. */
+  | { kind: "picnic-send" };
 
 export interface Action {
   label: string;

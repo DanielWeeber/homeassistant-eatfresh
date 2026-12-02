@@ -10,10 +10,20 @@ import type {
   WsMissingAnswer,
   WsOwnRecipe,
   WsPhoto,
+  WsBuyer,
+  WsPicnicHit,
+  WsPicnicProduct,
+  WsPicnicSend,
+  WsPicnicSendItem,
   WsPlanRange,
   WsRecipeFields,
   WsRecipeForm,
   WsSearch,
+  WsShopAdd,
+  WsShopping,
+  WsShopRemove,
+  WsShopUndo,
+  WsShopUpdate,
   WsSource,
   WsSuggestions,
   WsTags,
@@ -146,4 +156,64 @@ export class HassApi implements Api {
     const res = await call<{ open?: number }>("eatfresh/shopping/summary");
     return res.open ?? 0;
   }
+
+  // ---- shopping list (stage 3)
+  shopping(tidy: boolean): Promise<WsShopping> {
+    return call<WsShopping>("eatfresh/shopping", { tidy });
+  }
+  shopAdd(text: string, requestId: string): Promise<WsShopAdd> {
+    return call<WsShopAdd>("eatfresh/shopping/add", { text, request_id: requestId });
+  }
+  shopUpdate(itemId: number, description: string, expect: string): Promise<WsShopUpdate> {
+    return call<WsShopUpdate>("eatfresh/shopping/update", { item_id: itemId, description, expect });
+  }
+  shopRemove(itemId: number, expect: string): Promise<WsShopRemove> {
+    return call<WsShopRemove>("eatfresh/shopping/remove", { item_id: itemId, expect });
+  }
+  shopUndo(token: string): Promise<WsShopUndo> {
+    return call<WsShopUndo>("eatfresh/shopping/undo", { undo_token: token });
+  }
+  async setBuyer(group: string, buyer: WsBuyer): Promise<void> {
+    await call("eatfresh/shopping/set_buyer", { group, buyer });
+  }
+  async shopCheck(itemId: number): Promise<void> {
+    await call("eatfresh/shopping/check", { item_id: itemId });
+  }
+  async shopUncheck(itemId: number): Promise<void> {
+    await call("eatfresh/shopping/uncheck", { item_id: itemId });
+  }
+  async setDepartment(itemId: number, name: string, department: string): Promise<void> {
+    await call("eatfresh/shopping/set_department", { item_id: itemId, name, department });
+  }
+
+  // ---- Picnic
+  async picnicSearch(query: string, rest?: string | null, mainUnitQuantity?: string | null): Promise<WsPicnicHit[]> {
+    const res = await call<{ products?: WsPicnicHit[] }>("eatfresh/picnic/search", {
+      query,
+      ...(rest ? { rest } : {}),
+      ...(mainUnitQuantity ? { main_unit_quantity: mainUnitQuantity } : {}),
+    });
+    return res.products ?? [];
+  }
+  async picnicMap(name: string, product: WsPicnicProduct, amount?: number): Promise<void> {
+    await call("eatfresh/picnic/map", { name, product: productOf(product), ...(amount != null ? { amount } : {}) });
+  }
+  async picnicMapSmall(name: string, product: WsPicnicProduct | null): Promise<void> {
+    await call("eatfresh/picnic/map_small", { name, product: product ? productOf(product) : null });
+  }
+  async picnicUnmap(name: string): Promise<void> {
+    await call("eatfresh/picnic/unmap", { name });
+  }
+  async picnicSkip(name: string, skip: boolean): Promise<void> {
+    await call("eatfresh/picnic/skip", { name, skip });
+  }
+  picnicSend(items: WsPicnicSendItem[]): Promise<WsPicnicSend> {
+    return call<WsPicnicSend>("eatfresh/picnic/send", { items });
+  }
+  async picnicUndo(itemId: number, remove = true): Promise<void> {
+    await call("eatfresh/picnic/undo", remove ? { item_id: itemId } : { item_id: itemId, remove: false });
+  }
 }
+
+/** A product as the core takes it (it drops other fields, a search hit's `fits_rest` among them). */
+const productOf = (p: WsPicnicProduct): WsPicnicProduct => ({ id: p.id, name: p.name, unit_quantity: p.unit_quantity ?? null, price: p.price ?? null });

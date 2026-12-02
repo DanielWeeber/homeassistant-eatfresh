@@ -9,35 +9,39 @@ import "../sheets/leave";
 import "../sheets/link";
 import "../sheets/note";
 import "../sheets/pick";
+import "../sheets/picnic";
 import "../sheets/plan";
 import "../sheets/recipe-menu";
+import "../sheets/shop";
 import "../sheets/tags";
 import { base, controls } from "../styles";
 import { t, tn } from "../texts";
 import "../views/cook";
 import "../views/edit";
+import "../views/picnic";
 import "../views/recipe";
 import "../views/recipes";
+import "../views/shopping";
 import "../views/start";
 import "../views/week";
 import { dayAndDate, longDate, titleParts } from "./format";
-import { OLD_SHOPPING, link, router, type Route } from "./router";
+import { link, router, type Route } from "./router";
 import { shell } from "./shell";
 import { Watch, store } from "./store";
 import { ui, type SheetSpec, type Toast } from "./ui";
 
 type Place = "start" | "woche" | "rezepte" | "einkauf";
 
-/** The four places of the navigation. Shopping still opens the old interface (until stage 3). */
+/** The four places of the navigation. */
 const places = (): Array<{ name: Place; label: string; icon: IconName; href: string }> => [
   { name: "start", label: t("nav_start"), icon: "home", href: link({ name: "start" }) },
   { name: "woche", label: t("nav_week"), icon: "calendar", href: link({ name: "woche" }) },
   { name: "rezepte", label: t("nav_recipes"), icon: "cards", href: link({ name: "rezepte" }) },
-  { name: "einkauf", label: t("nav_shopping"), icon: "basket", href: OLD_SHOPPING },
+  { name: "einkauf", label: t("nav_shopping"), icon: "basket", href: link({ name: "einkauf" }) },
 ];
 
 /** Place a route belongs to, for the mark in the navigation. */
-const placeOf = (r: Route): Place => (r.name === "start" || r.name === "woche" ? r.name : "rezepte");
+const placeOf = (r: Route): Place => (r.name === "start" || r.name === "woche" ? r.name : r.name === "einkauf" || r.name === "picnic" ? "einkauf" : "rezepte");
 
 const deepActive = (): HTMLElement | null => {
   let el = document.activeElement as HTMLElement | null;
@@ -336,6 +340,10 @@ export class EfaFrame extends LitElement {
         return html`<efa-view-week></efa-view-week>`;
       case "rezepte":
         return html`<efa-view-recipes></efa-view-recipes>`;
+      case "einkauf":
+        return html`<efa-view-shopping></efa-view-shopping>`;
+      case "picnic":
+        return html`<efa-picnic></efa-picnic>`;
       case "rezept":
         return html`${keyed(router.epoch, html`<efa-view-recipe .ref=${r.ref}></efa-view-recipe>`)}`;
       case "kochen":
@@ -401,6 +409,29 @@ export class EfaFrame extends LitElement {
         sub = t("leave_sub");
         body = html`<efa-sheet-leave .leave=${spec.leave}></efa-sheet-leave>`;
         break;
+      case "shop-item": {
+        const item = store.shop?.items.find((i) => i.item_id === spec.id);
+        heading = item?.name ?? "";
+        sub = item?.description || t("shop_no_amount");
+        body = html`<efa-sheet-shop-item .item=${spec.id}></efa-sheet-shop-item>`;
+        break;
+      }
+      case "shop-aisle":
+        heading = t("shop_department_title");
+        sub = store.shop?.items.find((i) => i.item_id === spec.id)?.name ?? "";
+        body = html`<efa-sheet-shop-aisle .item=${spec.id}></efa-sheet-shop-aisle>`;
+        break;
+      case "picnic-product": {
+        const item = store.shop?.items.find((i) => i.item_id === spec.id);
+        heading = t(spec.small ? "picnic_small_title" : "picnic_product_title", { name: item?.name ?? "" });
+        sub = spec.small ? (item?.rest ? t("picnic_small_sub", { rest: item.rest }) : "") : item?.description ? t("picnic_product_sub", { amount: item.description }) : t("shop_no_amount");
+        body = html`<efa-sheet-picnic-product .item=${spec.id} .small=${spec.small}></efa-sheet-picnic-product>`;
+        break;
+      }
+      case "picnic-send":
+        heading = t("picnic_confirm_title");
+        body = html`<efa-sheet-picnic-send></efa-sheet-picnic-send>`;
+        break;
     }
     // A new kind gets a new dialog, so focus and scroll start fresh.
     return html`${keyed(spec.kind, html`<efa-sheet heading=${heading} sub=${sub} edge=${edge} ?wide=${ui.layout !== "phone"} @closed=${() => ui.closeSheet()}>${body}</efa-sheet>`)}`;
@@ -452,14 +483,14 @@ export class EfaFrame extends LitElement {
 
   render(): TemplateResult {
     const r = router.route;
-    const top = r.name === "start" || r.name === "woche" || r.name === "rezepte";
+    const top = r.name === "start" || r.name === "woche" || r.name === "rezepte" || r.name === "einkauf" || r.name === "picnic";
     const cooking = r.name === "kochen";
     const tabbar = !ui.navTop && top;
     const active = placeOf(r);
     const inert = !!ui.sheet;
     // Views with a fixed action bar push the toast above it.
     const form = r.name === "aendern" || r.name === "neu";
-    const lift = !ui.navTop && r.name === "woche" ? 96 : form || (ui.layout !== "desk" && r.name === "rezept") ? 100 : 16;
+    const lift = !ui.navTop && r.name === "woche" ? 96 : form || (ui.layout !== "desk" && (r.name === "rezept" || r.name === "picnic")) ? 100 : 16;
     return html`<div class="app" style="--ef-nav-h: ${tabbar ? "calc(66px + max(12px, var(--ef-safe-bottom)))" : "0px"}">
       ${cooking ? nothing : this.head(top, active, inert)}
       <main ?inert=${inert}>${this.view(r)}</main>

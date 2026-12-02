@@ -286,3 +286,148 @@ export interface WsError {
   translation_key?: string;
   translation_placeholders?: Record<string, string>;
 }
+
+// ---- shopping list and Picnic (stage 3: S12 to S17, and the Picnic commands of 0.4.0 to 0.5.0)
+
+/** A Picnic product as EatFresh remembers it; `price` in cent, or null. */
+export interface WsPicnicProduct {
+  id: string;
+  name: string;
+  unit_quantity: string | null;
+  price: number | null;
+}
+
+/** A hit of `eatfresh/picnic/search`; `fits_rest` is true for a smaller pack that covers the rest asked for. */
+export interface WsPicnicHit extends WsPicnicProduct {
+  fits_rest?: boolean;
+}
+
+/** Whether Picnic can be used. `reason_code`: "not_set_up", "not_loaded", "unknown_form", "no_search" or null. */
+export interface WsPicnicStatus {
+  available: boolean;
+  search: boolean;
+  /** English, only a fallback. */
+  reason: string | null;
+  reason_code: string | null;
+}
+
+/** A recipe whose ingredient EatFresh put on an entry, once per recipe and day. */
+export interface WsShopOrigin {
+  kitchenowl_id: number;
+  name: string | null;
+  /** "YYYY-MM-DD", or null for a recipe put on the list without a day. */
+  date: string | null;
+}
+
+/** Who buys a group: oneself in the shop, or Picnic. */
+export type WsBuyer = "self" | "picnic";
+
+/** One open entry of the shopping list (answer of `eatfresh/shopping`, and the `item` of S12, S13 and S15). */
+export interface WsShopItem {
+  item_id: number;
+  name: string;
+  /** The amount as the list holds it ("2l", "3L", "1 Prise", ""): shown as it is, and sent back as it is in `expect`. */
+  description: string;
+  product: WsPicnicProduct | null;
+  amount: number;
+  /** "Nie bei Picnic". */
+  skip: boolean;
+  /** When it went into the Picnic cart (ISO), or null. */
+  sent_at: string | null;
+  /** Picnic did not answer clearly: it may or may not be in the cart. */
+  sent_uncertain: boolean;
+  /** Open again after the amount changed: the amount text that went into the cart, or null. */
+  cart_hint: string | null;
+  rest: string | null;
+  exact: string | null;
+  small: WsPicnicProduct | null;
+  small_amount: number;
+  /** Key of the aisle (a key of `departments`). */
+  department: string;
+  from: WsShopOrigin[];
+  /** A part of it does not come from a recipe (typed in, from another app, or of unknown origin). */
+  free: boolean;
+  /** "recipe:<id>" of the first recipe of `from`, else "free". */
+  group: string;
+  buyer: WsBuyer;
+}
+
+/** An aisle of the shopping list in shop order; the core may put an emoji in front of the name. */
+export interface WsShopDepartment {
+  key: string;
+  name: string;
+}
+
+/** An entry ticked off within the last `done_days` days. */
+export interface WsShopDone {
+  item_id: number;
+  name: string;
+  description: string;
+  department: string;
+  /** When it was ticked off (ISO, UTC). */
+  at: string;
+}
+
+/** A group of "Nach Rezept": a recipe, or "free" (last). Only groups with an open entry. */
+export interface WsShopGroup {
+  key: string;
+  kitchenowl_id: number | null;
+  /** Name of the recipe when its ingredients went on the list, or null. */
+  name: string | null;
+  dates: string[];
+  buyer: WsBuyer;
+  /** Open entries (not surely in the Picnic cart). */
+  count: number;
+}
+
+/** Answer of `eatfresh/shopping` (S17). */
+export interface WsShopping {
+  picnic: WsPicnicStatus;
+  items: WsShopItem[];
+  departments: WsShopDepartment[];
+  done: WsShopDone[];
+  done_days: number;
+  groups: WsShopGroup[];
+}
+
+/** Answer of `eatfresh/shopping/add` (S12). */
+export interface WsShopAdd {
+  status: "added" | "merged" | "set" | "exists";
+  item: WsShopItem;
+  /** null for "exists": nothing was written. */
+  undo_token: string | null;
+  /** What the core read from the text. */
+  parsed: { name: string; description: string };
+}
+
+/** Answer of `eatfresh/shopping/update` (S13); `undo_token` is null when nothing was written. */
+export interface WsShopUpdate {
+  item: WsShopItem;
+  undo_token: string | null;
+}
+
+/** Answer of `eatfresh/shopping/remove` (S14). */
+export interface WsShopRemove {
+  item_id: number;
+  undo_token: string;
+}
+
+/** Answer of `eatfresh/shopping/undo` (S15); `item` is null when the entry is not on the list afterwards. */
+export interface WsShopUndo {
+  kind: "add" | "update" | "remove";
+  item: WsShopItem | null;
+}
+
+/** One entry of `eatfresh/picnic/send`: the main product `amount` times (0 to 20), the smaller one `small_amount` times. */
+export interface WsPicnicSendItem {
+  item_id: number;
+  product_id: string;
+  amount: number;
+  small_amount?: number;
+}
+
+/** Answer of `eatfresh/picnic/send`. `code` of a failed entry is one of the Picnic codes; `message` is English. */
+export interface WsPicnicSend {
+  sent: Array<{ item_id: number; product_id: string; amount: number; small_amount?: number }>;
+  failed: Array<{ item_id: number; code?: string; message: string }>;
+}
